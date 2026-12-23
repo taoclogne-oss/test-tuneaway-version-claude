@@ -13,6 +13,8 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Minuteur** (Platine, à côté de la radio) : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.
 - **Shop jamais vide** : disques vus récemment, écoutés récemment, et « Le rayon du jour » (six disques de la Sélection, renouvelés chaque jour). Les rangées ne collent plus au bord gauche.
 - **Bibliothèque** : une section dépliée (« Tout voir ») se trie (récents, artiste, année) et se filtre ; vide, elle propose deux boutons pour commencer.
+- **Bouton « retour » du téléphone** : il ferme la fiche ouverte, puis revient à l'écran d'avant, puis à l'Atlas, au lieu de quitter l'app.
+- **Taille du texte** (Collection › Réglages) : normal, grand, très grand. Le globe et la platine ne changent pas.
 
 ## Essayé puis abandonné
 - Carte du défi en « plein cadre » : sur un iPhone, l'Amérique et le Japon étaient coupés. Remplacée par le monde entier + glisser / pincer.
@@ -21,6 +23,13 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Défi : le son qui part tout seul à la manche suivante ; pincer la carte ; le menu de partage.
 - « Ton année » : le partage de l'image.
 - Radio : l'enchaînement des disques écran verrouillé ; minuteur écran verrouillé.
+- Bouton retour : un vrai Android ; sur iPhone, le glissement depuis le bord gauche.
+- Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; pas encore sur Shop, Communauté et les fiches.
 
 ## À décider par Tao
-- (rien pour l'instant)
+- Créer le dépôt vide « test-2 » (un seul bouton) : sans lui, rien ne peut être mis en ligne.
+
+## Prochain tour
+1. Dès que le dépôt existe : `bash tools/publier.sh`, puis vérifier https://tuneaway.github.io/test-2/ (isolation active).
+2. Finir le tour des écrans en « très grand ».
+3. Vitesse (un seul gros fichier de 947 ko, 374 ko compressé), affichage sur ordinateur, « ? » du passeport à revoir à l'écran.

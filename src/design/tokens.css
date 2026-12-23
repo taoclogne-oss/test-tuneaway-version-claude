@@ -108,3 +108,6 @@ html[data-pal=galerie] body[data-view=atlas] #tabs{--bg:#09090B;--ink:#F4F4F5;--
   --tt-base:#16171a;--tt-ring:rgba(255,255,255,.16);--tt-metal:#c9c9ce;--tt-arm:#dcdce0;--tt-armshadow:rgba(0,0,0,.45);--tt-accent:var(--cop);--tt-ink:rgba(244,244,245,.55);
   --tt-key:#2a2b2f;--tt-keytop:#323338;--tt-slot:#060607;--tt-screw:#8d8d93;
   --tt-led:var(--cop)}           /* voyants « en marche », lampe stroboscopique */
+/* taille du texte (Réglages) : les petits textes grandissent plus que les titres */
+html[data-text="l"]{--fs-meta:12.5px;--fs-2xs:12.5px;--fs-xs:14px;--fs-sm:15px;--fs-md:17px;--fs-lg:20px;--fs-xl:26px;--fs-input:17px}
+html[data-text="xl"]{--fs-meta:14px;--fs-2xs:14px;--fs-xs:16px;--fs-sm:17px;--fs-md:19px;--fs-lg:22px;--fs-xl:28px;--fs-input:19px}

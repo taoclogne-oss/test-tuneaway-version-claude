@@ -218,5 +218,9 @@ export const COLLECTION: Dict = {
   "Filtrer…": ["Filter…", "Filtrar…", "Filtern…", "Filtra…", "絞り込み…"],
   "Filtrer cette liste": ["Filter this list", "Filtrar esta lista", "Diese Liste filtern", "Filtra questo elenco", "このリストを絞り込む"],
   "Récents": ["Recent", "Recientes", "Neueste", "Recenti", "新しい順"],
-  "Année": ["Year", "Año", "Jahr", "Anno", "年"]
+  "Année": ["Year", "Año", "Jahr", "Anno", "年"],
+  "Taille du texte": ["Text size", "Tamaño del texto", "Textgröße", "Dimensione del testo", "文字の大きさ"],
+  "Normal": ["Normal", "Normal", "Normal", "Normale", "標準"],
+  "Grand": ["Large", "Grande", "Groß", "Grande", "大"],
+  "Très grand": ["Very large", "Muy grande", "Sehr groß", "Molto grande", "特大"]
 };

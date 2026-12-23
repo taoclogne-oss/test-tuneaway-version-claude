@@ -82,6 +82,8 @@ function updateBadges() {
 }
 /** ouvre le Shop (al = un disque → sa fiche vinyle ; null → accueil ; rien → reste où on était) */
 export function showShop(al?: Album | null) { if (al) markViewed(al); if (al !== undefined) curAl = al; if (curAl) renderAlbum(curAl); else renderShop(); }
+/** une fiche vinyle est ouverte dans le Shop (bouton « retour » du téléphone) */
+export const shopDeep = () => !!curAl;
 export const shopKey = (al: Album) => akey(al);
 
 const row2 = (b: string, s: string) => { const d = el("div"); d.append(el("b", "", b), el("span", "", s)); return d; };

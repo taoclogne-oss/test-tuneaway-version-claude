@@ -27,6 +27,7 @@ import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
 import {langPicker} from "../../i18n/lang-picker";
+import {textPicker} from "../../app/text-size";
 import {isStandalone, openInstall, onComputer} from "../onboarding/install";
 import {startTour} from "../onboarding/tour";
 import {accountReady, accountUser, onAccount} from "../account/account";
@@ -355,6 +356,8 @@ function drawSet(b: HTMLElement) {
   b.appendChild(finishPicker({preview: true, toast: true}));
   row(T("Pressage du vinyle"), T("Noir, couleur, cristal, marbré ou splatter : à voir en direct sur la platine."), btn("pill", T("Régler"), () => { NAV.go("deck"); openPressage(); }));
   row(T("Craquement du vinyle"), T("Un léger souffle superposé, jamais mélangé au son."), sw(!!SET.crackle, v => { SET.crackle = v; saveSet(); (setCrackle as (v: boolean) => void)(v); }));
+  b.appendChild(sec("", T("Taille du texte")));
+  b.appendChild(textPicker());
   b.appendChild(sec("", T("Découverte")));
   row(T("Revoir les disques déjà proposés"), T("{0} disques mémorisés · d'habitude, ils ne reviennent jamais.", {0: seenCount()}), sw(!!SET.showSeen, v => { SET.showSeen = v; saveSet(); }));
   const clr = btn("pill ghost", T("Effacer"), () => { if (clr.dataset.a) { clearSeen(); toast(T("Mémoire des propositions effacée")); showColl(); } else { clr.dataset.a = "1"; clr.textContent = T("Confirmer"); } });

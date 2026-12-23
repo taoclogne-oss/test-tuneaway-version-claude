@@ -91,3 +91,6 @@ body.hasmini #v-bac{padding-bottom:68px}
 .bac-pick .gs-row{padding-left:10px}
 /* bouton toujours visible en bas de la fiche, même au milieu de la liste */
 .bac-pick-go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom, 0px));z-index:2;margin-top:16px}
+/* texte agrandi : la tranche du disque a une hauteur fixe, ses deux lignes gardent leur taille */
+html[data-text] .rec-top b{font-size:14px}
+html[data-text] .rec-top span{font-size:11px}
