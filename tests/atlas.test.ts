@@ -96,7 +96,7 @@ describe("écran Atlas", () => {
     expect(text(V, ".brand .kick")).toMatch(/^Atlas · 10 scènes · \d{3,4} genres$/);   // 394 + genres ajoutés le 06/12
     const chips = [...V.querySelectorAll<HTMLButtonElement>(".a-decs .dchip")].map(b => b.textContent);
     expect(chips[0]).toBe("Toutes"); expect(chips).toContain("70s"); expect(chips).toContain("80s");
-    expect([...V.querySelectorAll(".dbtn span")].map(s => s.textContent)).toEqual(["Ailleurs", "Avion"]);
+    expect([...V.querySelectorAll(".dbtn span")].map(s => s.textContent)).toEqual(["Ailleurs", "Avion", "Défi"]);
     expect(V.textContent).not.toMatch(/taxi/i);                                  // le mot « taxi » est banni
   });
 

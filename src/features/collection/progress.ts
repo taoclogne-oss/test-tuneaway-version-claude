@@ -4,7 +4,7 @@
    écoutes sur la platine (journal), fiches ouvertes dans l'Atlas, vols en Avion, vinyles « Je l'ai »,
    bacs créés, disques mis de côté, coups de cœur, avis écrits.
    ===================================================================== */
-import {log, explore, owned, crates, side, hearts, reviewCount, type LogEntry, type Explore} from "../../core/store";
+import {ld, log, explore, owned, crates, side, hearts, reviewCount, type LogEntry, type Explore} from "../../core/store";
 import {worldById} from "../../data/mondial";
 import {WORLD_ARTISTS} from "../../data/mondial-artistes";
 import {SCENE_ORDER} from "../../data/genres";
@@ -16,10 +16,11 @@ export const GRADES: [string, number][] = [[tk("Débutant"), 0], [tk("Initié"),
 export const XP_RULES: [keyof Activity, number, string][] = [
   ["albums", 10, tk("disque écouté")], ["countries", 25, tk("nouveau pays")], ["decades", 15, tk("nouvelle décennie")], ["genres", 20, tk("nouveau genre")],
   ["vinyls", 15, tk("vinyle « Je l'ai »")], ["flights", 20, tk("vol en Avion")], ["crates", 10, tk("bac créé")], ["reviews", 25, tk("avis écrit")],
+  ["quiz", 15, tk("défi du jour terminé")],
   ["kept", 3, tk("disque mis de côté")], ["hearts", 3, tk("coup de cœur")]];
 
-export interface Activity { albums: number; countries: number; decades: number; genres: number; families: number; vinyls: number; flights: number; crates: number; reviews: number; kept: number; hearts: number; rareHeard: number; signedHeard: number }
-export interface Sources { log: LogEntry[]; explore: Explore; vinyls: number; crates: number; reviews: number; kept: number; hearts: number }
+export interface Activity { albums: number; countries: number; decades: number; genres: number; families: number; vinyls: number; flights: number; crates: number; reviews: number; kept: number; hearts: number; quiz: number; rareHeard: number; signedHeard: number }
+export interface Sources { log: LogEntry[]; explore: Explore; vinyls: number; crates: number; reviews: number; kept: number; hearts: number; quiz?: number }
 
 const isRare = (id: string) => { const a = WORLD_ARTISTS.get(id); return !!a && a.length <= 3; };
 /** ce que tu as fait, compté sans doublon (pur : testé) */
@@ -33,7 +34,7 @@ export function activity(s: Sources): Activity {
   Object.keys(s.explore.sc).forEach(id => genres.add(id));
   Object.keys(s.explore.g).forEach(id => { genres.add(id); const w = worldById.get(id); if (w) families.add(w.fam); });
   return {albums: albums.size, countries: countries.size, decades: decades.size, genres: genres.size, families: families.size, vinyls: s.vinyls, flights: s.explore.fl,
-    crates: s.crates, reviews: s.reviews, kept: s.kept, hearts: s.hearts, rareHeard: rare.size, signedHeard: SCENE_ORDER.filter(id => heardScenes.has(id)).length};
+    crates: s.crates, reviews: s.reviews, kept: s.kept, hearts: s.hearts, quiz: s.quiz || 0, rareHeard: rare.size, signedHeard: SCENE_ORDER.filter(id => heardScenes.has(id)).length};
 }
 /** XP totale */
 export const xpOf = (a: Activity) => XP_RULES.reduce((t, [k, pts]) => t + a[k] * pts, 0);
@@ -70,7 +71,7 @@ export function stamps(a: Activity): Stamp[] {
 
 /** tout, d'après tes données actuelles */
 export function myProgress() {
-  const a = activity({log: log(), explore: explore(), vinyls: owned().length, crates: crates().length, reviews: reviewCount(), kept: side().length, hearts: hearts().length});
+  const a = activity({log: log(), explore: explore(), vinyls: owned().length, crates: crates().length, reviews: reviewCount(), kept: side().length, hearts: hearts().length, quiz: Object.keys(ld<{days?: object}>("quiz", {}).days || {}).length});
   const xp = xpOf(a);
   return {a, xp, grade: gradeOf(xp), variety: variety(a), stamps: stamps(a)};
 }

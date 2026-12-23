@@ -11,5 +11,6 @@ import {ACCOUNT} from "./dict/account";
 import {PUBLIC} from "./dict/public";
 import {LEGAL} from "./dict/legal";
 import {DISCOGS} from "./dict/discogs";
-export const PARTS: Record<string, Dict> = {GENERAL, PLATINE, COMMUNITY, COLLECTION, SHOP, ONBOARDING, ACCOUNT, PUBLIC, DISCOGS, LEGAL};
-export const UI: Dict = Object.assign({}, GENERAL, PLATINE, COMMUNITY, COLLECTION, SHOP, ONBOARDING, ACCOUNT, PUBLIC, DISCOGS, LEGAL);
+import {QUIZ} from "./dict/quiz";
+export const PARTS: Record<string, Dict> = {GENERAL, PLATINE, COMMUNITY, COLLECTION, SHOP, ONBOARDING, ACCOUNT, PUBLIC, DISCOGS, LEGAL, QUIZ};
+export const UI: Dict = Object.assign({}, GENERAL, PLATINE, COMMUNITY, COLLECTION, SHOP, ONBOARDING, ACCOUNT, PUBLIC, DISCOGS, LEGAL, QUIZ);

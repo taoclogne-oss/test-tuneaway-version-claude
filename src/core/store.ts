@@ -251,6 +251,8 @@ export function logPlay(al: Album, info: PlayInfo) {
   LOG = LOG.slice(0, 1500); sv("log", LOG); emit("log");
 }
 export const log = () => LOG;
+/** l'XP a changé ailleurs que dans le journal (défi) : redessine les écrans concernés */
+export const notifyLog = () => emit("log");
 export function weekBounds(d = new Date()): [Date, Date] {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), dow = (x.getDay() + 6) % 7;
   const a = new Date(+x - dow * 864e5), b = new Date(+a + 7 * 864e5); return [a, b];
