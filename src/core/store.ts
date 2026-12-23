@@ -241,13 +241,13 @@ export function setTarget(al: Album, v: number) {
 }
 
 /* ---------- journal d'écoute (passeport hebdomadaire) ---------- */
-export interface LogEntry { k: string; t: number; a: string; al: string; cover: string | null; y: number | null; c: string | null; sc: string | null; g: string | null }
+export interface LogEntry { k: string; t: number; a: string; al: string; cover: string | null; y: number | null; c: string | null; sc: string | null; g: string | null; /** identifiant et source du disque, pour le relancer sans le rechercher (absents des vieilles entrées) */ id?: string; src?: string | null }
 export interface PlayInfo { y?: number | null; c?: string | null; sc?: string | null; g?: string | null }
 let LOG: LogEntry[] = ld("log", []);
 export function logPlay(al: Album, info: PlayInfo) {
   const k = akey(al), now = Date.now();
   if (LOG.length && LOG[0].k === k && now - LOG[0].t < 3 * 3600e3) return;   // même disque, même session : une seule entrée
-  LOG.unshift({k, t: now, a: al.a, al: al.t, cover: al.cover || null, y: info.y || null, c: info.c || null, sc: info.sc || null, g: info.g || null});
+  LOG.unshift({k, t: now, a: al.a, al: al.t, cover: al.cover || null, y: info.y || null, c: info.c || null, sc: info.sc || null, g: info.g || null, ...(al.id ? {id: String(al.id), src: al.src || null} : {})});
   LOG = LOG.slice(0, 1500); sv("log", LOG); emit("log");
 }
 export const log = () => LOG;

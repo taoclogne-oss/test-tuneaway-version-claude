@@ -142,3 +142,6 @@ body.hasmini .a-dock{bottom:calc(var(--tab) + var(--sb) + 74px)}
 .wg-nb span{font:500 var(--fs-meta) var(--mono);color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.08em;text-transform:uppercase}
 /* retour d'appui : système commun (style.css) */
 
+.sc-radio{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:6px 20px 0;padding:10px 14px;background:var(--card);text-align:left;transition:transform var(--dur-press) var(--ease-out)}
+.sc-radio:active{transform:scale(.98)}.sc-radio svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--cop);stroke-width:1.6}
+.sc-radio div{flex:1;min-width:0;display:flex;flex-direction:column}.sc-radio b{font:700 var(--fs-md)/1.25 var(--disp)}.sc-radio span{font-size:var(--fs-sm);color:var(--mut)}.sc-radio i{font-style:normal;color:var(--cop2)}

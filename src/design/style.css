@@ -125,6 +125,7 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 .lrow .cov{width:50px;flex:none;box-shadow:none}
 .lrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
 .lrow b{font:650 var(--fs-md)/1.25 var(--disp);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow i{font-style:normal}
 .lrow span{font-size:var(--fs-sm);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow.big .cov{width:64px}
 

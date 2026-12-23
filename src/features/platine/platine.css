@@ -186,14 +186,14 @@ html.vy-nomask .rg-press{display:none}
 .lpop.on{opacity:1;transform:none}
 .lpop.out{transition-duration:.12s;pointer-events:none}
 .lpop .kick{padding:0 16px 10px}
-.lrow{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;color:var(--ink);text-decoration:none;font-size:var(--fs-md);font-weight:600;border-top:1px solid var(--line);-webkit-touch-callout:none}
-.lrow svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.lrow svg .f{fill:currentColor;stroke:none}
-.lrow span{flex:1}
-.lrow i{font-style:normal;color:var(--mut)}
-.lrow:active{background:var(--card3)}
-.lrow:focus-visible{outline:2px solid var(--cop);outline-offset:-2px}
-@media (hover:hover) and (pointer:fine){.lrow:hover{background:var(--card3)}}
+.lpop .lrow{width:100%;margin:0;display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;color:var(--ink);text-decoration:none;font-size:var(--fs-md);font-weight:600;border-top:1px solid var(--line);-webkit-touch-callout:none}
+.lpop .lrow svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lpop .lrow svg .f{fill:currentColor;stroke:none}
+.lpop .lrow span{flex:1}
+.lpop .lrow i{font-style:normal;color:var(--mut)}
+.lpop .lrow:active{background:var(--card3)}
+.lpop .lrow:focus-visible{outline:2px solid var(--cop);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.lpop .lrow:hover{background:var(--card3)}}
 @media (prefers-reduced-motion:reduce){.lpop{transform:none!important}}
 /* appli de streaming absente (Tuneaway installé sur iPhone) : proposer le site web */
 .lfall{padding:8px 0 calc(18px + var(--sb,0px))}
@@ -243,3 +243,6 @@ html.vy-nomask .rg-press{display:none}
 .vyp-oph span+span{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;color:var(--mut)}
 .vyp-op input{width:100%;height:30px;margin:0;accent-color:var(--cop)}
 @media (hover:hover) and (pointer:fine){.vyp-chip:hover{color:var(--ink)}}
+.dk-radio{display:flex;gap:8px;margin:8px 20px 0}
+.dk-radio .tog{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}.dk-radio .tog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-radio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}

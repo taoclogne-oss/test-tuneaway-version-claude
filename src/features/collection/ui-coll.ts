@@ -32,6 +32,9 @@ import {startTour} from "../onboarding/tour";
 import {accountReady, accountUser, onAccount} from "../account/account";
 import {drawAccount} from "../account/ui-account";
 import {drawDiscogs, initDiscogs} from "./ui-discogs";
+import {recentRow, historySheet, logRow} from "./history";
+import {recapCard} from "./ui-recap";
+import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 
 type Tab = "bib" | "pass" | "crates" | "set";
 type Shelf = "hearts" | "side" | "vinyls";
@@ -161,6 +164,8 @@ const BIB_LIMIT: Record<Shelf, number> = {hearts: 4, side: 6, vinyls: 4};
 let openShelf: Shelf | null = null;
 function drawBib(b: HTMLElement) {
   const H = hearts(), L = side(), O = owned();
+  /* derniers disques écoutés, à relancer (ce n'est pas un rangement : pas de compteur, mais tout le journal derrière) */
+  if (log().length) { const h = sec("", T("Écoutés récemment")); h.classList.add("hs-head"); h.appendChild(btn("lnk", T("Journal"), () => historySheet())); b.append(h, recentRow()); }
   if (!H.length && !L.length && !O.length) {
     b.appendChild(emptyState({icon: ICON.vinyl, title: T("Ta bibliothèque est vide"),
       text: T("Pendant l'écoute, le cœur garde un morceau et le marque-page met un disque de côté. Sur la fiche vinyle (Shop) : « Je l'ai ».")}));
@@ -205,7 +210,7 @@ function drawPass(b: HTMLElement) {
   [[g.a.countries, T("pays")], [g.a.genres, T("genres")], [g.a.decades, T("décennies")], [g.a.flights, T("vols")]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", String(l))); big.appendChild(d); });
   card.appendChild(big);
   card.appendChild(el("p", "pline", T("Variété musicale : {0}/100", {0: g.variety})));
-  b.appendChild(card);
+  b.append(recapCard(), card);
   /* tampons mérités (et ceux qui restent à gagner, avec la façon de les obtenir) */
   b.appendChild(sec("", T("Tampons"), g.stamps.filter(s => s.got).length + "/" + g.stamps.length));
   const ts = el("div", "tampons");
@@ -243,35 +248,24 @@ function drawWeek(b: HTMLElement) {
   b.appendChild(card);
   const sh = btn("big cop", null, () => sharePass(w)); sh.innerHTML = ICON.share + "<span>" + T("Partager mon passeport de la semaine") + "</span>"; b.appendChild(sh);
   b.appendChild(sec("", T("Écoutes de la semaine"), w.items.length));
-  w.items.slice(0, 30).forEach(e => { const r = el("div", "lrow"); const d = el("div"); d.append(el("b", "", e.al), el("span", "", e.a + (e.y ? " · " + e.y : "") + (e.c ? " · " + cname(e.c) : ""))); r.append(cover({cover: e.cover, a: e.a, t: e.al}), d); b.appendChild(r); });
+  w.items.slice(0, 8).forEach(e => b.appendChild(logRow(e)));
+  if (log().length > Math.min(8, w.items.length)) b.appendChild(btn("big ghost", T("Tout le journal"), () => historySheet()));
   if (!w.items.length) b.appendChild(el("p", "empty sm", T("Écoute un disque pour tamponner ton passeport.")));
   const prev = [1, 2, 3].map(k => weekStats(new Date(Date.now() - k * 7 * 864e5))).filter(x => x.n);
   if (prev.length) { b.appendChild(sec("", T("Semaines précédentes"))); prev.forEach(x => b.appendChild(el("p", "pline", T("{0} → {1} · {2} pays · {3} décennies · {4} genres nouveaux", {0: f(x.from), 1: f(x.to), 2: x.countries.length, 3: x.decades.length, 4: x.fresh.length})))); }
 }
 type Week = ReturnType<typeof weekStats>;
-function passPNG(w: Week): Promise<Blob | null> {
-  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d")!;
-  c.fillStyle = "#141517"; c.fillRect(0, 0, W, H);
-  const g = c.createRadialGradient(W * .8, H * .15, 10, W * .8, H * .15, W); g.addColorStop(0, "rgba(201,138,91,.22)"); g.addColorStop(1, "rgba(201,138,91,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.strokeStyle = "#C98A5B"; c.lineWidth = 3; c.strokeRect(48, 48, W - 96, H - 96); c.lineWidth = 1; c.strokeRect(62, 62, W - 124, H - 124);
-  const sans = '-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif', mono = 'ui-monospace,"SF Mono",Menlo,monospace';
-  c.fillStyle = "#EDE7DD"; c.font = `600 64px ${sans}`; c.fillText("Tuneaway", 110, 190);
-  c.fillStyle = "#C98A5B"; c.font = `500 26px ${mono}`; c.fillText("PASSEPORT · SEMAINE DU " + w.from.toLocaleDateString(locale()).toUpperCase(), 110, 240);
-  if (SET.name) { c.fillStyle = "#9A958C"; c.font = `500 28px ${sans}`; c.fillText(SET.name + " · " + T(myProgress().grade.name), 110, 285); }
-  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 110 + i * 300; c.fillStyle = "#EDE7DD"; c.font = `700 150px ${sans}`; c.fillText(String(n), x, 470); c.fillStyle = "#9A958C"; c.font = `500 32px ${sans}`; c.fillText(l, x, 520); });
-  c.font = `600 30px ${mono}`; let x = 110, y = 640;
-  w.countries.slice(0, 14).forEach((cc, i) => { const t = cname(cc).toUpperCase(), tw = c.measureText(t).width + 56; if (x + tw > W - 110) { x = 110; y += 96; } c.save(); c.translate(x + tw / 2, y); c.rotate(((i * 37) % 9 - 4) * Math.PI / 180); c.strokeStyle = "#C98A5B"; c.lineWidth = 3; c.beginPath(); if (c.roundRect) c.roundRect(-tw / 2, -34, tw, 68, 34); else c.rect(-tw / 2, -34, tw, 68); c.stroke(); c.fillStyle = "#E0A877"; c.textAlign = "center"; c.fillText(t, 0, 11); c.restore(); x += tw + 22; });
-  c.textAlign = "left"; c.fillStyle = "#EDE7DD"; c.font = `500 34px ${sans}`;
-  if (w.decades.length) c.fillText(T("Époques : {0}", {0: w.decades.map(decName).join(" · ")}), 110, y + 130);
-  if (w.fresh.length) c.fillText(T("Nouveau : {0}", {0: w.fresh.slice(0, 4).map(sceneName).join(" · ")}), 110, y + 186);
-  c.fillStyle = "#9A958C"; c.font = `500 26px ${mono}`; c.fillText(T("ATLAS MUSICAL · LIEU × ÉPOQUE × GENRE"), 110, H - 110);
-  return new Promise(res => cv.toBlob(res, "image/png"));
-}
-/** partage un fichier (feuille de partage iPhone) ; sinon le télécharge */
-async function shareFile(blob: Blob, name: string, type: string, text: string) {
-  const file = new File([blob], name, {type});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+async function passPNG(w: Week): Promise<Blob | null> {
+  const W = 1080, H = 1350, f = (d: Date) => fmtDate(d, {day: "numeric", month: "short"}), {cv, c} = await poster(W, H, T("Semaine du {0} au {1}", {0: f(w.from), 1: f(w.to)}), T("Passeport Tuneaway"));
+  if (SET.name) text(c, SET.name + " · " + T(myProgress().grade.name), 80, 330, 650, 36, INK, {max: W - 160});
+  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 80 + i * 320; text(c, String(n), x - 6, 530, 800, 180, COP); text(c, l.toUpperCase(), x, 580, 500, 25, MUT, {font: MONO, max: 300}); });
+  let x = 80, y = 690; c.font = `500 28px ${MONO}`;
+  w.countries.slice(0, 14).forEach(cc => { const t = cname(cc).toUpperCase(); c.font = `500 28px ${MONO}`; const tw = c.measureText(t).width + 44; if (x + tw > W - 80) { x = 80; y += 80; } c.fillStyle = "#1A1A1F"; c.fillRect(x, y - 42, tw, 64); text(c, t, x + 22, y, 500, 28, INK, {font: MONO}); x += tw + 14; });
+  y += 110;
+  if (w.decades.length) { text(c, T("Époques : {0}", {0: w.decades.map(decName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160}); y += 62; }
+  if (w.fresh.length) text(c, T("Nouveau : {0}", {0: w.fresh.slice(0, 4).map(sceneName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160});
+  text(c, T("ATLAS MUSICAL · LIEU × ÉPOQUE × GENRE"), 80, H - 70, 500, 25, MUT, {font: MONO, max: W - 160});
+  return png(cv);
 }
 async function sharePass(w: Week) {
   const blob = await passPNG(w); if (!blob) return;

@@ -6,9 +6,10 @@
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, ARM_SWING_MS, type PlayerModel} from "./player";
+import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
+import {startRadio, stopRadio, stationFor, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
 import {openFinish} from "./finish-panel";
 import {SET, saveSet, isHeart, toggleHeart, onChange} from "../../core/store";
 import {keepBtn, crateSheet} from "../../shared/ui-common";
@@ -45,6 +46,7 @@ export function deckMessage(p: PlayerModel): string {
   if (s === "loading") return T("Je sors le disque de sa pochette…");
   if (s === "starting") return T("Le bras se pose…");
   if (s === "ready") return hasPreview(p) ? T("Touche lecture : le disque tourne, le bras se pose, la musique part.") : p.msg;
+  if (s === "end" && (p.ctx as PlayCtx | null)?.kind === "radio") return p.msg;
   if (s === "end") return T("Fin du disque. Touche lecture pour le réécouter.");
   if (s === "paused" && p.msg) return p.msg;     // problème signalé (son bloqué, lecture refusée…)
   if (s === "paused" && p.pendingSeek != null) {
@@ -78,7 +80,7 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 interface Refs {
   head?: HTMLElement; deck?: HTMLElement; flip?: HTMLElement; flipT?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
-  sides?: HTMLElement; list?: HTMLOListElement;
+  sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
 }
 let V: HTMLElement | null = null, R: Refs = {};
 export function mountDeck(view: HTMLElement) {
@@ -87,7 +89,8 @@ export function mountDeck(view: HTMLElement) {
   on("time", () => updTime());
   on("flip", () => { const d = V?.querySelector<HTMLElement>(".rg-flip"); if (d) { d.classList.remove("flipping"); void d.offsetWidth; d.classList.add("flipping"); } renderTracks(); });
   on("error", (m: string) => toast(m));
-  on("advance", (al: Album) => toast(T("Escale suivante : {0}", {0: al.t})));
+  on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
+  on("queue", () => { drawNext(); updTrack(); }); initRadio();
   onChange(w => { if (w === "heart") updHeart(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
   render();
 }
@@ -139,7 +142,7 @@ function render() {
     const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, ttLook(SET))); V.appendChild(st);
     /* message + les deux chemins (bac, atlas) groupés sous le message, puis le disque du jour */
     const ways = el("div", "deck-ways");
-    ways.append(btn("pill ghost", T("Ouvrir le Bac"), () => NAV.go("bac")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas")));
+    ways.append(btn("pill cop", T("Radio du monde"), () => void startRadio({sc: WORLD_FM, dec: null})), btn("pill ghost", T("Ouvrir le Bac"), () => NAV.go("bac")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas")));
     V.append(emptyState({cls: "deck-empty", title: T("La platine attend un disque."), text: T("Sors-en un du bac, ou commence par celui du jour."), action: ways}), dayCard("indeck"));
     return;
   }
@@ -175,13 +178,7 @@ function render() {
   }) as HTMLButtonElement;
   ctl.append(R.heart, svgBtn("rb", ICON.prev, T("Piste précédente"), () => prev()), R.pp, svgBtn("rb", ICON.next, T("Piste suivante"), () => next()), keepBtn(() => P.al, "rb"));
   V.appendChild(ctl);
-  /* avion ou bac en cours : passer au disque suivant sans finir celui-ci */
-  if (P.queue.length) {
-    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
-    const sk = btn("pill ghost dk-skip", null, () => skipDisc());
-    sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
-    V.appendChild(sk);
-  }
+  R.nextUp = el("div", "dk-nextup"); V.appendChild(R.nextUp); drawNext();
   R.msg = el("p", "dk-msg", ""); V.appendChild(R.msg);
 
   /* faces + pistes */
@@ -196,6 +193,22 @@ function render() {
   V.appendChild(foot);
   renderTracks(); updTrack(); updState(); updTime();
 }
+
+/** sous les commandes : le disque suivant (avion, bac, radio), et la radio à lancer ou à arrêter */
+function drawNext() {
+  if (!R.nextUp) return; R.nextUp.textContent = "";
+  if (P.queue.length) {
+    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
+    const sk = btn("pill ghost dk-skip", null, () => skipDisc());
+    sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
+    R.nextUp.appendChild(sk);
+  }
+  const s = stationFor(P.al), r = el("div", "dk-radio"), radio = isRadio();
+  const b = btn("tog" + (radio ? " on" : ""), null, () => { if (isRadio()) stopRadio(); else void startRadio(s || {sc: WORLD_FM, dec: null}, P.al); }); b.innerHTML = ICON.radio; b.append(el("span", "", radio ? T("Radio en marche") : T("Continuer en radio"))); b.setAttribute("aria-pressed", String(radio));
+  const z = btn("tog", null, () => sleepSheet(() => updSleep())); z.innerHTML = ICON.moon; R.sleep = el("span"); z.appendChild(R.sleep); updSleep();
+  r.append(b, z); R.nextUp.appendChild(r);
+}
+function updSleep() { if (!R.sleep) return; const n = sleepLeft(), s = n ? T("Encore {0} min", {0: n}) : T("Minuteur"); if (R.sleep.textContent !== s) { R.sleep.textContent = s; R.sleep.parentElement!.classList.toggle("on", !!n); } }
 
 /** égaliseur de la piste en cours : trois barres (animées en transform) */
 const eqBars = () => { const u = el("u", "eq"); u.append(el("i"), el("i"), el("i")); return u; };
@@ -224,7 +237,7 @@ function updTrack() {
   if (!R.list) return;
   R.list.querySelectorAll<HTMLElement>(".trk").forEach(li => li.classList.toggle("cur", +(li.dataset.i || -1) === P.i));
   const t = current(), s = P.sides[P.side]; if (R.tt) R.tt.textContent = t ? (s ? s.l + (s.idx.indexOf(t.i) + 1) + " · " : "") + t.t : "";
-  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (P.queue.length ? " · " + tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : "");
+  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (isRadio() ? " · " + T("Radio") : P.queue.length ? " · " + tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : "");
   if (R.sides && s && !R.sides.querySelector(".on")?.textContent?.endsWith(s.l)) renderTracks();
 }
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */
@@ -251,6 +264,7 @@ function updState() {
   updTime();
 }
 function updTime() {
+  updSleep();
   if (!R.bar || !R.t1 || !R.t2) return; const {t, d} = time(); const f = Math.max(0, Math.min(1, d ? t / d : 0));
   R.bar.style.width = (f * 100).toFixed(2) + "%"; R.t1.textContent = fmtTime(t); R.t2.textContent = fmtTime(d || 30);
   if (!P.sides[P.side] || !R.deck) return;

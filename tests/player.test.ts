@@ -286,3 +286,37 @@ describe("moteur interchangeable (MusicKit plus tard)", () => {
     expect(full.loads).toEqual([0]);
   });
 });
+
+describe("radio et minuteur", () => {
+  const RADIO = {kind: "radio", st: {sc: "citypop", dec: null}};
+  const tick = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+  it("radio : un morceau, puis le disque suivant, sans face à retourner", async () => {
+    TRACKS["1"] = mkTracks(12); TRACKS["2"] = mkTracks(12);
+    const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, ctx: RADIO, queue: [album("2")]});
+    expect(pl.P.state).toBe("playing"); expect(pl.P.i).toBeLessThan(8);
+    eng.fire("ended"); await tick();
+    expect(pl.P.al!.id).toBe("2"); expect(pl.P.state).toBe("playing");
+    eng.fire("ended"); await tick();
+    expect(pl.P.state).toBe("end"); expect(pl.P.msg).toContain("cherche la suite");
+    pl.enqueue([album("1")]); pl.skipDisc(); await tick(); expect(pl.P.al!.id).toBe("1");
+  });
+  it("radio : un disque sans extrait est passé tout seul", async () => {
+    TRACKS["1"] = mkTracks(3, {noSrc: [0, 1, 2]}); TRACKS["2"] = mkTracks(3);
+    const {pl} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, ctx: RADIO, queue: [album("2")]}); await tick();
+    expect(pl.P.al!.id).toBe("2"); expect(pl.P.state).toBe("playing");
+  });
+  it("hors radio, rien ne change : la piste suivante du même disque", async () => {
+    TRACKS["1"] = mkTracks(4); const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, queue: [album("2")]}); eng.fire("ended"); expect(pl.P.i).toBe(1); expect(pl.P.al!.id).toBe("1");
+  });
+  it("minuteur : le morceau va au bout, puis silence ; lecture relance", async () => {
+    TRACKS["1"] = mkTracks(4); const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true}); pl.setSleep(Date.now() + 60000);
+    eng.fire("ended"); expect(pl.P.i).toBe(1);                       // pas encore l'heure
+    await tick(); vi.advanceTimersByTime(61000); expect(pl.P.state).toBe("playing");
+    eng.fire("ended"); expect(pl.P.state).toBe("paused"); expect(pl.P.msg).toContain("Bonne nuit"); expect(pl.sleepAt()).toBe(0);
+    pl.toggle(); expect(pl.P.state).toBe("playing"); expect(pl.P.i).toBe(1);
+  });
+});

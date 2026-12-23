@@ -22,6 +22,7 @@ import {photoUrl} from "../../data/photos";
 import {albumSheet, typoSleeve, keepBtn} from "../../shared/ui-common";
 import {NAV} from "../../app/nav";
 import {quizMenu} from "../quiz/ui-quiz";
+import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
 import type {Scene, CurItem, Artist} from "../discovery/types";
 import {t as T, tk, tn, lbl, countryName, langNote} from "../../i18n/i18n";
@@ -283,7 +284,7 @@ export function openWorld(id: string, o: {artist?: string} = {}) {
   if (wsc && wsc.arts && wsc.arts.length) {
     root.appendChild(el("p", "curator", T("Atlas mondial") + " · " + tn(wsc.arts.length, "{n} artiste vérifié", "{n} artistes vérifiés")));
     const acts = el("div", "sc-acts"), go = btn("big cop", null, () => sortir(wsc, null)); go.innerHTML = ICON.vinyl + "<span>" + T("Sortir un disque") + "</span>";
-    acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(wsc.id, null); })); root.appendChild(acts);
+    acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(wsc.id, null); })); root.appendChild(acts); root.appendChild(radioBtn(wsc.id, () => null));
     const chips = el("div", "wg-arts"), grid = el("div", "wg-albums") as HTMLDivElement & {__tok?: object};
     const show = async (a: Artist, b: HTMLButtonElement) => {
       chips.querySelectorAll(".on").forEach(x => x.classList.remove("on")); b.classList.add("on");
@@ -448,7 +449,7 @@ export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElem
   const hist = el("div", "sc-hist"); sc.histoire.forEach(t => hist.appendChild(el("p", "", t))); root.appendChild(hist);
   root.appendChild(el("p", "curator", T("Sélection Tuneaway · albums de référence, puis tout le catalogue")));
   const acts = el("div", "sc-acts"), go = btn("big cop", null, () => sortir(sc, dec)); go.innerHTML = ICON.vinyl + "<span>" + T("Sortir un disque") + "</span>";
-  acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(sc.id, dec); })); root.appendChild(acts);
+  acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(sc.id, dec); })); root.appendChild(acts); root.appendChild(radioBtn(sc.id, () => dec));
   const chips = el("div", "sc-decs"); root.appendChild(chips);
   const grid = el("div", "grid3") as HTMLDivElement & {__tok?: object}; root.appendChild(grid);
   const draw = () => {
@@ -501,6 +502,11 @@ async function ailleurs() {
 }
 
 /* ---------- l'avion : Tokyo 1983 → Lagos 1975 → Paris 1998 ---------- */
+/** « Radio » : ce genre sans fin, un morceau par disque */
+function radioBtn(id: string, dec: () => number | null) {
+  const b = btn("sc-radio", null, () => { stopPreview(); closeSheet(); void startRadio({sc: id, dec: dec()}); }); b.innerHTML = ICON.radio;
+  const d = el("div"); d.append(el("b", "", T("Radio")), el("span", "", T("Sans fin, un morceau par disque"))); b.append(d, el("i", "", "→")); return b;
+}
 async function flightSheet() {
   const root = el("div", "vol");
   root.append(el("div", "kick", T("Embarquement")), el("h2", "sh-h", T("Trois escales, trois époques")), el("p", "sh-sub", T("L'avion choisit trois scènes éloignées et un disque à chaque escale. Tu écoutes, il vole.")));
