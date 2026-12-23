@@ -116,6 +116,17 @@ describe("écran Collection", () => {
     expect([...V.querySelectorAll<HTMLButtonElement>(".bibsec .lnk")].some(b => b.textContent === "Réduire")).toBe(true);
   });
 
+  it("bibliothèque dépliée : trier par artiste ou par année, filtrer sans tenir compte des accents", async () => {
+    const {ui, st, V} = await freshColl();
+    for (let k = 0; k < 8; k++) st.toggleSide({...AL("Disque " + k, String.fromCharCode(72 - k) + "élodie"), year: 1970 + k});
+    ui.showColl("bib"); [...V.querySelectorAll<HTMLButtonElement>(".bibsec .lnk")].find(b => b.textContent === "Tout voir" || b.textContent === "Réduire")!;
+    if (!V.querySelector(".bibtools")) [...V.querySelectorAll<HTMLButtonElement>(".bibsec .lnk")].find(b => b.textContent === "Tout voir")!.click();
+    const names = () => [...V.querySelectorAll<HTMLElement>(".grid3 .acard")].filter(x => !x.hidden).map(x => x.querySelector("b")!.textContent);
+    const tog = (t: string) => [...V.querySelectorAll<HTMLButtonElement>(".bibtools .tog")].find(b => b.textContent === t)!.click();
+    expect(names()[0]).toBe("Disque 7"); tog("Année"); expect(names()[0]).toBe("Disque 0"); tog("Artiste"); expect(names()[0]).toBe("Disque 7");
+    const inp = V.querySelector<HTMLInputElement>(".bibtools input")!; inp.value = "helodie"; inp.dispatchEvent(new Event("input")); expect(names()).toEqual(["Disque 0"]);
+  });
+
   it("bibliothèque vide : un seul état vide qui explique comment la remplir", async () => {
     const {ui, V} = await freshColl();
     ui.showColl("bib");

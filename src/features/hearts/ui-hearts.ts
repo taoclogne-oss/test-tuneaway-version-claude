@@ -30,8 +30,8 @@ export function showHearts() {
 /** « 3 morceaux aimés » */
 export const heartsCount = (n: number) => n ? tn(n, "{n} morceau aimé", "{n} morceaux aimés") : T("Rien pour l'instant");
 /** la liste (ou l'état vide) dans un conteneur : utilisé ici et dans Collection › Bibliothèque */
-export function drawHearts(box: HTMLElement, limit?: number) {
-  const H = limit ? hearts().slice(0, limit) : hearts();
+export function drawHearts(box: HTMLElement, limit?: number, list0?: Heart[]) {
+  const H = list0 || (limit ? hearts().slice(0, limit) : hearts());
   if (!H.length) {
     box.appendChild(emptyState({cls: "hempty", icon: ICON.heart, title: T("Ton espace coups de cœur est vide"),
       text: T("Pendant l'écoute, touche le cœur à gauche de « Précédent » sur la platine : le morceau arrive ici, et tu pourras le relancer ou chercher son vinyle."),

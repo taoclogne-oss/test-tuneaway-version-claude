@@ -1,7 +1,6 @@
 import {describe, it, expect} from "vitest";
 import {recap, recapYears, placeOf} from "../src/features/collection/recap";
-import {recent} from "../src/features/collection/history";
-import type {LogEntry} from "../src/core/store";
+import {recent, type LogEntry} from "../src/core/store";
 const E = (day: string, al: string, o: Partial<LogEntry> = {}): LogEntry => ({k: al + "|x", t: +new Date(day + "T12:00:00"), a: "Artiste " + al, al, cover: null, y: 1978, c: "JP", sc: "citypop", g: null, ...o});
 const L = [E("2026-03-05", "C", {c: "FR", sc: "frenchtouch", y: 1997}), E("2026-03-03", "A"), E("2026-03-02", "B", {c: "NG", sc: "afrobeat"}), E("2026-03-01", "A"), E("2025-12-31", "Z")];
 

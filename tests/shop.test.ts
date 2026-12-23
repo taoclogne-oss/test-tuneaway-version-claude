@@ -5,6 +5,7 @@ import path from "node:path";
 /* --- Discogs et MusicBrainz simulés : on compte les appels et on contrôle les réponses --- */
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
 vi.mock("../src/services/data", () => ({
+  resolveItem: async () => null,
   jsonp: async (url: string) => {
     net.calls.push({url, at: Date.now()});
     if (url.includes("/masters/")) return {meta: {status: 200}, data: {versions: [
@@ -32,7 +33,7 @@ vi.mock("../src/services/data", () => ({
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));   // sans relais : Discogs en direct (le relais a ses propres tests)
 vi.mock("../src/services/liner", () => ({mbAlbum: async () => { if (net.mbFail) throw new Error("mb"); return net.master ? {discogsMaster: net.master} : {discogsMaster: null}; }}));
 vi.mock("../src/features/platine/player", () => ({P: {al: null}}));
-vi.mock("../src/shared/ui-common", () => ({albumSheet: (al: {t: string}) => { (net as {sheet?: string}).sheet = al.t; }}));
+vi.mock("../src/shared/ui-common", () => ({typoSleeve: () => document.createElement("div"), albumSheet: (al: {t: string}) => { (net as {sheet?: string}).sheet = al.t; }}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-shop"></section></main>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;

@@ -1,14 +1,14 @@
 /* « TON ANNÉE » : le bilan, page par page (toucher à droite pour avancer, à gauche pour revenir), puis une image à partager. */
 import "./recap.css";
 import {el, btn, svgBtn, ICON, cover, toast} from "../../core/dom";
-import {log, SET} from "../../core/store";
+import {log, recent, SET} from "../../core/store";
 import {SC, decLabel} from "../discovery/curation";
 import {worldById} from "../../data/mondial";
 import {NAV} from "../../app/nav";
 import {t as T, tk, tn, lbl, nb, fmtNum, fmtDate} from "../../i18n/i18n";
 import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 import {recap, recapYears, RECAP_MIN, type Recap, type Count} from "./recap";
-import {entryAlbum, recent} from "./history";
+import {entryAlbum} from "./history";
 import {cname} from "./ui-coll";
 import type {LogEntry} from "../../core/store";
 

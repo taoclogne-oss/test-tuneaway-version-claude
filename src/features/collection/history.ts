@@ -1,7 +1,7 @@
 /* Journal d'écoute : tous les disques passés sur la platine, jour par jour, à relancer d'un appui.
    Bandeau « Écoutés récemment » (Bibliothèque) et fiche complète avec recherche. Tout vient de ph17:log, sur le téléphone. */
 import {el, btn, cover, openSheet, closeSheet, toast} from "../../core/dom";
-import {log, type LogEntry} from "../../core/store";
+import {log, recent, type LogEntry} from "../../core/store";
 import {resolveItem} from "../../services/data";
 import {albumSheet} from "../../shared/ui-common";
 import {NAV} from "../../app/nav";
@@ -21,8 +21,6 @@ async function open(e: LogEntry, play: boolean) {
   const al = await entryAlbum(e); if (!al) { toast(T("Disque introuvable en écoute pour l'instant")); return; }
   if (play) { closeSheet(); NAV.play(al, {autoplay: true, ctx: CTX()}); } else albumSheet(al, {ctx: CTX()});
 }
-/** les derniers disques différents */
-export function recent(n: number, L: readonly LogEntry[] = log()) { const seen = new Set<string>(), out: LogEntry[] = []; for (const e of L) { if (seen.has(e.k)) continue; seen.add(e.k); out.push(e); if (out.length === n) break; } return out; }
 
 export function recentRow() {
   const row = el("div", "hs-row");

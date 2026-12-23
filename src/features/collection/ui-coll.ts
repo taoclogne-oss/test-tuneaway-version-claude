@@ -162,6 +162,7 @@ function editProfile() {
    « Tout voir » la déplie sur place. */
 const BIB_LIMIT: Record<Shelf, number> = {hearts: 4, side: 6, vinyls: 4};
 let openShelf: Shelf | null = null;
+type Order = "t" | "a" | "y"; let order: Order = "t";
 function drawBib(b: HTMLElement) {
   const H = hearts(), L = side(), O = owned();
   /* derniers disques écoutés, à relancer (ce n'est pas un rangement : pas de compteur, mais tout le journal derrière) */
@@ -169,6 +170,7 @@ function drawBib(b: HTMLElement) {
   if (!H.length && !L.length && !O.length) {
     b.appendChild(emptyState({icon: ICON.vinyl, title: T("Ta bibliothèque est vide"),
       text: T("Pendant l'écoute, le cœur garde un morceau et le marque-page met un disque de côté. Sur la fiche vinyle (Shop) : « Je l'ai ».")}));
+    const ways = el("div", "deck-ways"); ways.append(btn("pill cop", T("Écouter le disque du jour"), () => NAV.go("deck")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas"))); if (!log().length) b.appendChild(ways);
     return;
   }
   const head = (id: Shelf, title: string, n: number) => {
@@ -176,22 +178,32 @@ function drawBib(b: HTMLElement) {
     if (n > BIB_LIMIT[id]) h.appendChild(btn("lnk", openShelf === id ? T("Réduire") : T("Tout voir"), () => { openShelf = openShelf === id ? null : id; showColl(); }));
     b.appendChild(h);
   };
-  const cap = <T,>(id: Shelf, list: T[]) => openShelf === id ? list : list.slice(0, BIB_LIMIT[id]);
+  const cap = <X extends {a: string; year?: number | null; y0?: number | null}>(id: Shelf, list: X[]) => openShelf !== id ? list.slice(0, BIB_LIMIT[id]) : order === "a" ? list.slice().sort((x, y) => x.a.localeCompare(y.a, locale(), {sensitivity: "base"})) : order === "y" ? list.slice().sort((x, y) => (x.y0 || x.year || 9999) - (y.y0 || y.year || 9999)) : list;
+  /* section dépliée : trier, et chercher parmi ce qui est affiché */
+  const sorter = (id: Shelf, items: () => HTMLElement[]) => {
+    if (openShelf !== id) return;
+    const row = el("div", "bibtools"), inp = el("input"), seg = el("div", "togs"); inp.type = "search"; inp.placeholder = T("Filtrer…"); inp.setAttribute("aria-label", T("Filtrer cette liste")); inp.autocomplete = "off"; inp.enterKeyHint = "search";
+    const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    inp.addEventListener("input", () => { const q = plain(inp.value.trim()); items().forEach(n => { n.hidden = !!q && !plain(n.textContent || "").includes(q); }); });
+    ([["t", T("Récents")], ["a", T("Artiste")], ["y", T("Année")]] as [Order, string][]).forEach(([o, l]) => seg.appendChild(btn("tog" + (order === o ? " on" : ""), l, () => { order = o; showColl(); })));
+    row.append(inp, seg); b.appendChild(row);
+  };
   const hint = (txt: string) => b.appendChild(el("p", "empty sm bibhint", txt));
   /* coups de cœur (morceaux) */
   head("hearts", T("Coups de cœur"), H.length);
-  if (H.length) { const box = el("div"); drawHearts(box, openShelf === "hearts" ? undefined : BIB_LIMIT.hearts); b.appendChild(box); }
+  if (H.length) { const box = el("div"); sorter("hearts", () => [...box.querySelectorAll<HTMLElement>(".hrow")]); drawHearts(box, undefined, cap("hearts", H)); b.appendChild(box); }
   else hint(T("Pendant l'écoute, touche le cœur à gauche de « Précédent » : le morceau arrive ici."));
   /* mis de côté (disques) */
   head("side", T("Mis de côté"), L.length);
   if (L.length) {
-    const g = el("div", "grid3");
+    const g = el("div", "grid3"); sorter("side", () => [...g.children] as HTMLElement[]);
     cap("side", L).forEach(it => { const al = it as unknown as Album; const c = btn("acard", null, () => albumSheet(al, {ctx: {kind: "side", ...lbl(tk("Mis de côté"))}})); c.appendChild(cover(al)); const m = el("div", "am"); m.append(el("b", "", al.t), el("span", "", al.a)); c.appendChild(m); g.appendChild(c); });
     b.appendChild(g);
   } else hint(T("Touche le marque-page à droite de « Suivant » sur la platine pour garder un disque ici."));
   /* mes vinyles (éditions) */
   head("vinyls", T("Mes vinyles"), O.length);
-  if (O.length) cap("vinyls", O).forEach(it => { const al = it as unknown as Album, ed = editionOf(it); const r = btn("lrow", null, () => NAV.shop(al)); const d = el("div"); d.append(el("b", "", al.t), el("span", "", al.a + " · " + (ed ? [ed.y, ed.c, ed.label].filter(Boolean).join(" · ") : T("édition non précisée")))); r.append(cover(al), d); b.appendChild(r); });
+  const vin: HTMLElement[] = []; if (O.length) sorter("vinyls", () => vin);
+  if (O.length) cap("vinyls", O).forEach(it => { const al = it as unknown as Album, ed = editionOf(it); const r = btn("lrow", null, () => NAV.shop(al)); const d = el("div"); d.append(el("b", "", al.t), el("span", "", al.a + " · " + (ed ? [ed.y, ed.c, ed.label].filter(Boolean).join(" · ") : T("édition non précisée")))); r.append(cover(al), d); b.appendChild(r); vin.push(r); });
   else hint(T("Sur la fiche vinyle d'un disque (Shop) : « Je l'ai — cette édition »."));
   b.appendChild(el("div", "bibgap"));
   b.appendChild(infoNote(T("Hors ligne : pochettes et notes oui, l'écoute non."), T("Les pochettes et les notes restent consultables hors ligne. L'écoute, elle, demande du réseau (les extraits ne peuvent pas être stockés).")));

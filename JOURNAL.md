@@ -11,6 +11,8 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Correction** : le style du menu « Écouter en entier » débordait sur toutes les listes de disques (décalage de 16 px, filet en double). Existe aussi dans la vraie app.
 - **Radio sans fin** : un morceau par disque, puis le suivant. Radio du monde (Platine vide), radio d'un genre ou d'une scène (fiche dans l'Atlas : uniquement ce genre), ou « Continuer en radio » sous le disque en cours.
 - **Minuteur** (Platine, à côté de la radio) : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.
+- **Shop jamais vide** : disques vus récemment, écoutés récemment, et « Le rayon du jour » (six disques de la Sélection, renouvelés chaque jour). Les rangées ne collent plus au bord gauche.
+- **Bibliothèque** : une section dépliée (« Tout voir ») se trie (récents, artiste, année) et se filtre ; vide, elle propose deux boutons pour commencer.
 
 ## Essayé puis abandonné
 - Carte du défi en « plein cadre » : sur un iPhone, l'Amérique et le Japon étaient coupés. Remplacée par le monde entier + glisser / pincer.

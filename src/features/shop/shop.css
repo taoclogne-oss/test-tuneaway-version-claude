@@ -180,7 +180,7 @@ button.ed-row:active{background:var(--card)}
 
 /* « Comparer » sans recherche : raccourcis tirés de tes listes (rangées de pochettes qui défilent) */
 .shop-quick[hidden]{display:none}
-.qrow{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;border:0;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.qrow{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;border:0;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .qrow::-webkit-scrollbar{display:none}
 .qrow .acard{flex:none;width:136px;scroll-snap-align:start;border:0}
 .qrow .acard .am{padding:8px 0 0}

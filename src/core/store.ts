@@ -240,6 +240,11 @@ export function setTarget(al: Album, v: number) {
   sv("want", WA); emit("vinyl");
 }
 
+/* ---------- fiches vinyle ouvertes dans le Shop (les 12 dernières) ---------- */
+let VIEWED: Slim[] = ld("shopseen", []);
+export const viewed = () => VIEWED;
+export function markViewed(al: Album) { const k = akey(al); if (!k || k === "|" || (VIEWED[0] && akey(VIEWED[0]) === k)) return; VIEWED = [slim(al), ...VIEWED.filter(x => akey(x) !== k)].slice(0, 12); sv("shopseen", VIEWED); }
+
 /* ---------- journal d'écoute (passeport hebdomadaire) ---------- */
 export interface LogEntry { k: string; t: number; a: string; al: string; cover: string | null; y: number | null; c: string | null; sc: string | null; g: string | null; /** identifiant et source du disque, pour le relancer sans le rechercher (absents des vieilles entrées) */ id?: string; src?: string | null }
 export interface PlayInfo { y?: number | null; c?: string | null; sc?: string | null; g?: string | null }
@@ -251,6 +256,8 @@ export function logPlay(al: Album, info: PlayInfo) {
   LOG = LOG.slice(0, 1500); sv("log", LOG); emit("log");
 }
 export const log = () => LOG;
+/** les derniers disques différents */
+export function recent(n: number, L: readonly LogEntry[] = log()) { const seen = new Set<string>(), out: LogEntry[] = []; for (const e of L) { if (seen.has(e.k)) continue; seen.add(e.k); out.push(e); if (out.length === n) break; } return out; }
 /** l'XP a changé ailleurs que dans le journal (défi) : redessine les écrans concernés */
 export const notifyLog = () => emit("log");
 export function weekBounds(d = new Date()): [Date, Date] {
