@@ -1,0 +1,144 @@
+/* =====================================================================
+   ATLAS · styles de l'écran (déplacés tels quels depuis style.css v18). Couleurs : tokens.css.
+   ===================================================================== */
+#v-atlas{inset:0;padding:0;overflow:hidden;background:var(--space)}
+body[data-view=atlas] #tabs{background:var(--bg)}
+.atlas{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 44%,#05070d 0,var(--space) 60%)}
+.gholder{position:absolute;inset:0;touch-action:none}
+/* pincer zoome le globe seul : aucun élément de l'Atlas ne laisse Safari agrandir la page (voir pinch.ts).
+   Page déjà agrandie ailleurs (.pagezoom) : le geste revient à Safari, pour pouvoir en sortir. */
+#v-atlas .atlas,#v-atlas .atlas *{touch-action:none}
+#v-atlas .a-decs,#v-atlas .a-decs *{touch-action:pan-x}
+#v-atlas .atlas.pagezoom,#v-atlas .atlas.pagezoom *{touch-action:pinch-zoom}
+.gholder canvas{position:absolute;inset:0;width:100%;height:100%}
+.g-earth{opacity:0;transition:opacity 1.2s var(--ease)}
+.gholder.tex .g-earth{opacity:1}
+.gholder .g-stars,.gholder .g-earth{pointer-events:none}
+.a-top{position:absolute;left:18px;top:calc(var(--st) + 14px);pointer-events:none;z-index:2}
+.brand .phono{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.brand .phono img{display:block;width:30px;height:30px;flex:none}
+.brand .phono b{font:800 23px/1 var(--disp);letter-spacing:var(--track-tight)}
+.brand .kick{margin-top:6px;color:var(--mut)}
+.a-decs{position:absolute;left:0;right:0;top:calc(var(--st) + 66px);display:flex;gap:6px;overflow-x:auto;padding:6px 16px;scrollbar-width:none;z-index:2}
+.a-decs::-webkit-scrollbar{display:none}
+
+.reticle{position:absolute;left:50%;top:44%;width:70px;height:70px;transform:translate(-50%,-50%);color:rgba(244,244,245,.4);pointer-events:none;transition:color .3s,transform .3s var(--ease);z-index:1}
+.reticle.lock{color:var(--gold);transform:translate(-50%,-50%) scale(.9)}
+.aimp{position:absolute;right:12px;top:calc(44% + 46px);width:min(220px,58vw);padding:12px 14px 14px;border-radius:0;background:var(--card);border:0;border-top:2px solid var(--cop);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);z-index:3}
+.aimp.on{opacity:1;transform:none;pointer-events:auto}
+.aimp b{display:block;font:800 var(--fs-lg)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:4px}
+.aimp p{font-size:var(--fs-sm);color:var(--mut);margin-top:5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.aimp .astat{display:block;font:500 var(--fs-meta) var(--mono);color:var(--cop2);margin:7px 0 0;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;text-transform:uppercase}
+.aimp .pill{margin-top:10px}
+/* zoom : une seule capsule discrète (comme Plans), « + » au-dessus, « − » dessous */
+.zctl{position:absolute;left:12px;bottom:calc(var(--tab) + var(--sb) + 128px);display:flex;flex-direction:column;border-radius:0;background:var(--card);border:0;z-index:2}
+.zctl .glass{width:42px;height:44px;border-radius:0;background:none;box-shadow:none;font:300 var(--fs-xl)/1 var(--sans);color:var(--ink)}
+.zctl .glass+.glass{border-top:1px solid var(--line)}
+body.hasmini .zctl{bottom:calc(var(--tab) + var(--sb) + 192px)}
+.glass{width:38px;height:38px;border-radius:0;background:var(--card);border:0;font-size:var(--fs-lg);color:var(--ink)}
+.fchip{position:absolute;left:50%;top:calc(var(--st) + 108px);transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:0;background:var(--bg);border:1px solid var(--cop);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;z-index:2}
+.fchip.on{display:flex}
+.fchip button{width:24px;height:24px;display:grid;place-items:center}
+.fchip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+/* dock : deux boutons en verre dépoli qui flottent sur la planète (même matière que la barre d'onglets), sans plaque sombre autour */
+.a-dock{position:absolute;left:14px;right:14px;bottom:calc(var(--tab) + var(--sb) + 14px);z-index:2;transition:bottom .3s var(--ease-out)}
+body.hasmini .a-dock{bottom:calc(var(--tab) + var(--sb) + 74px)}
+.dock-row{display:flex;gap:8px;border:0;background:none}
+.dbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:0;background:var(--card);font-weight:650;font-size:var(--fs-md);letter-spacing:-.01em}
+.dbtn svg{width:20px;height:20px;fill:none;stroke:var(--cop);stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.dbtn:active{background:var(--card)}
+
+/* ---------- fiche d'une scène ---------- */
+.scene{--a:#C98A5B}
+.sc-hero{position:relative;height:190px;margin:-26px 0 0;overflow:hidden;background:var(--card);border-bottom:1px solid var(--line)}
+.sc-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1) brightness(.75);opacity:0;transition:opacity .6s}
+.sc-hero.ok img{opacity:1}
+.sc-hero .tint{position:absolute;inset:0;background:rgba(9,9,11,.55)}
+.sc-ht{position:absolute;left:20px;right:20px;bottom:14px}
+.sc-ht .kick{color:var(--ink-soft)}
+.sc-ht h2{font:800 var(--fs-2xl)/.95 var(--disp);letter-spacing:var(--track-tight);margin-top:6px}
+.sc-hist{padding:14px 20px 0}
+.sc-hist p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft);margin-bottom:7px}
+.sc-hist p:first-child{color:var(--ink);font-size:var(--fs-md)}
+.curator{margin:4px 20px 0;font:500 var(--fs-meta) var(--mono);text-transform:uppercase;color:var(--cop2);letter-spacing:.08em}
+.sc-acts{display:flex;gap:8px;padding:14px 20px 4px}
+.sc-acts .big{margin:0;width:auto;flex:1;font-size:var(--fs-md);min-height:48px;padding:0 12px;gap:7px;white-space:nowrap}
+.sc-acts .big.cop{flex:1.3}
+.farban{display:flex;align-items:center;gap:12px;margin:14px 20px 0;padding:10px;border-radius:0;background:var(--card);border:0;box-shadow:inset 3px 0 0 var(--cop)}
+.farban .cov{width:58px;flex:none}
+.farban>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.farban .kick{color:var(--cop2)}
+.farban b{font-size:var(--fs-md);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.farban span{font-size:var(--fs-sm);color:var(--mut)}
+.pp.sm{width:44px;height:44px}
+
+/* ---------- avion ---------- */
+.vol{padding:0 20px}
+.vol .big{width:100%;margin:12px 0 0}
+.ticket{margin-top:16px;padding:14px;border-radius:0;background:var(--card);border:0}
+.route{font:500 var(--fs-meta) var(--mono);color:var(--cop2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;line-height:1.6}
+.stop{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
+.stop>i{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:0;background:var(--ink);color:var(--bg);font:700 var(--fs-meta) var(--mono);font-style:normal}
+.stop .cov{width:48px;flex:none}
+.stop>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.stop-x{width:44px;height:44px;flex:none;margin-right:-8px;display:grid;place-items:center;color:var(--mut);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.stop-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.stop-x:active{color:var(--ink)}
+.stop b{font-size:var(--fs-md);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop span{font-size:var(--fs-sm);color:var(--mut)}
+
+
+/* ---------- recherche de genre (loupe en haut à droite) ---------- */
+.a-find{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(var(--st) + 14px);width:44px;height:44px;display:grid;place-items:center;z-index:3;touch-action:manipulation}
+.a-find svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.gs-in{width:100%;height:48px;margin-top:14px;padding:0 14px;border-radius:0;border:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);color:var(--ink);font-size:var(--fs-input)}
+.gs-in:focus{outline:none;box-shadow:inset 0 -2px 0 var(--cop)}
+.gs-fams .dchip.on{background:var(--f,var(--ink));border-color:var(--f,var(--ink));color:var(--bg)}
+.gs-count{margin:12px 0 0;min-height:1em}
+.gs-res{display:flex;flex-direction:column;margin-top:2px}
+.gs-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);text-align:left;touch-action:manipulation}
+.gs-row:active{background:var(--card)}
+.gs-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.gs-row b{font:700 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-row span{font:500 var(--fs-meta) var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;text-transform:uppercase}
+.gs-dot{width:9px;height:9px;flex:none;border-radius:0;background:var(--a,var(--mut2))}
+.gs-dot.sig{width:11px;height:11px;background:var(--cop)}
+/* recherche multi-entités : une rubrique par type, vignettes carrées pour ce qui vient de Deezer */
+.gs-sec{margin:18px 0 2px;font:500 var(--fs-meta)/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.gs-websec{margin-top:26px;padding-top:12px;border-top:1px solid var(--line2);color:var(--ink)}
+.gs-wait{margin-top:22px}
+.gs-web{display:flex;flex-direction:column}
+
+.gs-row.art .gs-dot{border-radius:50%;background:var(--ink)}
+.gs-row.cty .gs-dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mut)}
+.gs-pic{width:40px;height:40px;flex:none;object-fit:cover;background:var(--card2)}
+.gs-row.art .gs-pic{border-radius:50%}
+.gs-more{align-self:flex-start;margin:10px 0 0;padding:6px 0}
+.gs-back{align-self:flex-start;margin-top:14px}
+
+/* ---------- fiche d'un genre mondial ---------- */
+.wg-meta{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0}
+.wg-fam{padding:4px 10px 4px 12px;border-radius:0;border:0;background:var(--card2);box-shadow:inset 3px 0 0 var(--f);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.wg-adn{padding:4px 10px;border-radius:0;border:0;background:var(--card2);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+/* présentation Wikipédia, citée */
+.wg-wiki{margin:12px 20px 0;padding:12px 0 12px 14px;border-radius:0;background:transparent;border-left:1px solid var(--line2)}
+.wg-wiki .kick{margin-bottom:6px}
+.wg-wiki p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft)}
+.wg-wiki .wg-wait{color:var(--mut);font:500 var(--fs-xs) var(--mono)}
+.wg-wiki .wg-src{margin-top:8px;font:500 var(--fs-xs) var(--mono);line-height:1.5;color:var(--mut)}
+.wg-src a{color:var(--cop2);text-decoration:underline;text-underline-offset:2px}
+/* artistes vérifiés : puces, albums de l'artiste choisi */
+.wg-arts{display:flex;gap:6px;overflow-x:auto;padding:10px 20px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wg-arts::-webkit-scrollbar{display:none}
+.wg-art{flex:none;min-height:36px;padding:0 13px;border-radius:0;border:0;background:var(--card2);color:var(--ink);font:600 var(--fs-sm) var(--sans);white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.wg-art.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wg-albums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}
+.wg-albums:not(:empty){border-top:1px solid var(--line)}
+.wg-albums:not(:empty){margin-top:10px}
+/* genres voisins : jamais mélangés au bac */
+.wg-near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:8px 0 4px;padding:0;border-top:1px solid var(--line)}
+.wg-nb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:56px;padding:10px 20px;border-radius:0;background:var(--bg);text-align:left;touch-action:manipulation}
+.wg-nb b{font:700 var(--fs-sm)/1.2 var(--disp);letter-spacing:-.02em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-nb span{font:500 var(--fs-meta) var(--mono);color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.08em;text-transform:uppercase}
+/* retour d'appui : système commun (style.css) */
+

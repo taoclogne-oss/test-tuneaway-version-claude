@@ -1,0 +1,333 @@
+/* =====================================================================
+   Tuneaway · styles des écrans (hérités de la v18). Les variables viennent de tokens.css.
+   Chaque écran migré déplacera ses styles dans son dossier (features/…).
+   ===================================================================== */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;background:var(--bg);color:var(--ink);font:var(--fs-md)/1.45 var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* iPhone : réponse immédiate au toucher (pas d'attente du double-tap), pas de sélection du texte d'un bouton */
+button,a,[role=button],label{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* les textes à lire (histoires, Wikipédia, notes, explications) restent sélectionnables */
+.sc-hist,.wg-wiki,.as-notes,.dc-txt,.note-more,.cm-text,.liner p{-webkit-user-select:text;user-select:text}
+button:disabled{opacity:.4;cursor:default}
+input,textarea,select{font:inherit;color:var(--ink);-webkit-user-select:text;user-select:text}
+a{color:inherit}
+svg{display:block}
+/* zone de la barre d'état (heure, batterie) : fond noir plein, le contenu qui défile passe dessous sans se mélanger à l'heure */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--st);background:var(--top,var(--bg));z-index:45;pointer-events:none}
+body[data-view=atlas]::before{display:none}
+#app{position:fixed;left:0;right:0;top:0;bottom:0;height:100dvh;overflow:hidden;background:var(--bg)}
+/* changer d'onglet est un geste très fréquent : affichage immédiat, sans fondu (comme les apps iPhone) */
+.view{position:absolute;inset:0 0 calc(var(--tab) + var(--sb)) 0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;visibility:hidden;opacity:0;padding-bottom:24px}
+.view.on{visibility:visible;opacity:1;counter-reset:sec}
+body.hasmini .view:not(#v-atlas){padding-bottom:92px}
+
+/* ---------- typographie & briques ---------- */
+.kick{font:500 var(--fs-meta)/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(var(--st) + 22px) 20px 14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.vhead h1{font:800 var(--fs-2xl)/.95 var(--disp);letter-spacing:var(--track-tight);margin-top:8px}
+.honest{margin:2px 20px 14px;padding:10px 12px;border-radius:var(--r-md);background:var(--card);border:1px solid rgba(201,138,91,.22);color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.45}
+/* explication discrète : une ligne grise + « i » ; un appui déplie le texte complet (rien n'est caché pour de bon) */
+.note{margin:0 20px 12px}
+.note-b{display:flex;align-items:center;gap:7px;width:100%;min-height:32px;text-align:left;color:var(--mut);font-size:var(--fs-sm);line-height:1.35;transition:color .2s}
+.note-b svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.note-b span{flex:1;min-width:0}
+.note-b i{flex:none;font-style:normal;color:var(--mut2);transition:transform .2s var(--ease-out)}
+.note.open .note-b{color:var(--ink-soft)}
+.note.open .note-b i{transform:none}
+.note-more{margin-top:6px;padding:10px 12px;border-left:1px solid var(--line2);color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.5}
+/* état vide : le même modèle partout (icône au trait, titre, phrase, un bouton) */
+.es{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:44px 28px 8px}
+.es>svg{width:40px;height:40px;fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:square;stroke-linejoin:miter;margin-bottom:6px}
+.es b{font:750 var(--fs-lg)/1.15 var(--disp);letter-spacing:-.02em}
+.es p{color:var(--mut);font-size:var(--fs-sm);line-height:1.5;max-width:300px;white-space:pre-line}
+.es .big{margin-top:10px;width:auto;padding:0 22px}
+.fine{margin:10px 20px 0;color:var(--mut2);font-size:var(--fs-xs);line-height:1.45}
+.muted{color:var(--mut);font-size:var(--fs-sm)}
+.empty{color:var(--mut);text-align:center;white-space:pre-line;padding:26px 24px;font-size:var(--fs-md);line-height:1.5}
+.empty.sm{padding:14px 20px;text-align:left}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:36px 0 14px;padding:0 20px;border-top:0;counter-increment:sec}
+.sec i{font:500 var(--fs-meta) var(--mono);color:var(--cop);font-style:normal;letter-spacing:.08em}
+.sec h2{font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight);flex:1;min-width:0}
+.sec span{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+/* ---------- boutons : une seule famille ----------
+   principal = cuivre plein · secondaire = contour · lien = texte cuivre ; tailles : 50 px (grand), 36 px (pilule), puces 32 px.
+   Les petits boutons ont une zone tactile de 44 px (invisible) ; tous s'enfoncent légèrement à l'appui. */
+.big{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;width:calc(100% - 40px);min-height:50px;margin:10px 20px 0;padding:0 20px;border-radius:0;font-weight:650;font-size:var(--fs-md);letter-spacing:-.01em;transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.big svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.big:active{transform:scale(.97)}
+.cop{background:var(--cop);color:var(--on-cop)}
+.cop:active{background:var(--cop2)}
+.ghost{border:0;background:var(--card2)}
+.pill{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:0;font-size:var(--fs-sm);font-weight:600;border:0;background:var(--card2);white-space:nowrap}
+.pill.cop{border-color:transparent;background:var(--cop);color:var(--on-cop)}
+/* retour d'appui commun (léger enfoncement, 0,16 s) */
+.pill,.dchip,.tog,.seg button,.ib,.rb,.dbtn,.scbtn,.wg-nb,.wg-art,.gs-row,.chip,.srcbtn,.daybadge{transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s,border-color .2s}
+.pill:active,.dchip:active,.tog:active,.seg button:active,.ib:active,.rb:active,.dbtn:active,.scbtn:active,.wg-nb:active,.wg-art:active,.gs-row:active,.chip:active,.srcbtn:active{transform:scale(.97)}
+.acard{position:relative;text-align:left;display:flex;flex-direction:column;gap:0;min-width:0;background:var(--bg)}
+.acard:active{transform:scale(.98)}
+/* zones tactiles d'au moins 44 px, sans grossir les boutons */
+.pill,.dchip,.tog,.ib,.chip{position:relative}
+.pill::after,.tog::after,.chip::after{content:"";position:absolute;inset:-4px -2px}
+.dchip::after{content:"";position:absolute;inset:-6px -3px}
+.ib::after{content:"";position:absolute;inset:-2px}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.pill.ghost{background:transparent}
+.ib,.rb{flex:none;display:grid;place-items:center;border-radius:0}
+.ib{width:40px;height:40px;border:0;background:var(--card2)}
+.rb{width:48px;height:48px;border:0;background:var(--card2)}
+.ib svg,.rb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.keep.on svg{fill:var(--cop);stroke:var(--cop)}
+/* « gardé » / « aimé » : l'icône se remplit et se pose en douceur (sans rebond élastique : c'est un simple appui) */
+.keep.pop svg{animation:pop .22s var(--ease-out)}
+@keyframes pop{from{transform:scale(.8)}to{transform:scale(1)}}
+.lnk{color:var(--cop2);font-size:var(--fs-sm);font-weight:600;padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tog{height:36px;padding:0 14px;border-radius:0;border:0;font-size:var(--fs-sm);font-weight:600;color:var(--mut);background:var(--card2)}
+.tog.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.togs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seg{display:flex;gap:22px;margin:0 0 18px;padding:0 20px;border-radius:0;background:none;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-width:max-content;height:44px;padding:0;border-radius:0;font-size:var(--fs-md);font-weight:650;letter-spacing:-.01em;color:var(--mut);display:flex;align-items:center;gap:6px;border:0;box-shadow:none}
+.seg button.on{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--cop)}
+.seg button i{font:600 var(--fs-meta) var(--mono);font-style:normal;color:var(--mut)}
+.dchip{flex:none;height:32px;padding:0 12px;border-radius:0;border:0;font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:var(--card2)}
+.dchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{display:flex;align-items:center;gap:10px;margin:0 20px 12px;height:48px;padding:0 14px;border-radius:0;background:var(--card);border:0;box-shadow:inset 0 -1px 0 var(--line2)}
+.search svg{width:19px;height:19px;fill:none;stroke:var(--mut);stroke-width:1.8;flex:none}
+.search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:var(--fs-input)}
+.inrow{display:flex;gap:8px;margin:6px 0 12px}
+.inrow input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:0;border:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);outline:none;font-size:var(--fs-input)}
+.badge{display:inline-block;white-space:nowrap;padding:3px 7px;border-radius:0;border:0;background:var(--card2);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* ---------- pochettes ---------- */
+.cov{position:relative;aspect-ratio:1;border-radius:0;overflow:hidden;background:var(--card2)}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:imgin .2s var(--ease-out)}
+@keyframes imgin{from{opacity:0}to{opacity:1}}
+.cov.fb em{position:absolute;inset:auto 8% 8% 8%;font-style:normal;display:flex;flex-direction:column;gap:2px}
+.cov.fb em b{font:700 var(--fs-sm)/1.15 var(--disp);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cov.fb em span{font-size:var(--fs-xs);color:rgba(255,255,255,.85)}
+.cov.typo{background:var(--card);display:flex;flex-direction:column;justify-content:flex-end;padding:10% 9%;gap:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.cov.typo i{position:absolute;top:8%;left:9%;font:500 var(--fs-meta) var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--cop)}
+.cov.typo b{font:800 var(--fs-md)/1.05 var(--disp);letter-spacing:var(--track-tight);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cov.typo span{font-size:var(--fs-xs);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;border-top:1px solid var(--line)}
+.grid3>*,.wg-albums>*,.wg-near>*{border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.grid3>:nth-child(3n),.wg-albums>:nth-child(3n),.wg-near>:nth-child(2n){border-right:0}
+.acard{position:relative;text-align:left;display:flex;flex-direction:column;gap:7px;min-width:0}
+.acard .am{display:flex;flex-direction:column;min-width:0;padding:8px 10px 12px}
+.acard .am b{font:700 var(--fs-sm)/1.2 var(--disp);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acard .am span{margin-top:3px;font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .seen{position:absolute;top:0;left:0;padding:3px 6px;border-radius:0;background:var(--bg);font:500 var(--fs-meta) var(--mono);font-style:normal;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase}
+.lrow{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:0 20px;padding:9px 0;border-bottom:1px solid var(--line);text-align:left}
+.lrow .cov{width:50px;flex:none;box-shadow:none}
+.lrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.lrow b{font:650 var(--fs-md)/1.25 var(--disp);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow span{font-size:var(--fs-sm);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow.big .cov{width:64px}
+
+/* ---------- onglets & mini-lecteur ---------- */
+#tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:40}
+#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);transition:color .2s}
+#tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;shape-rendering:geometricPrecision}
+#tabs button span{font-size:clamp(9px,2.55vw,10px);font-weight:600;letter-spacing:0;white-space:nowrap}
+#tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--cop)}
+/* une touche d'orange par icône (le détail qui raconte l'onglet) : atténuée au repos, franche sur l'onglet actif */
+#tabs .ac{stroke:var(--cop);opacity:.7;transition:opacity .2s}
+#tabs .ac-f{fill:var(--cop);stroke:none;opacity:.7;transition:opacity .2s}
+#tabs button.on .ac,#tabs button.on .ac-f{opacity:1}
+#mini{position:fixed;left:0;right:0;bottom:calc(var(--tab) + var(--sb));height:60px;display:flex;align-items:center;gap:12px;padding:0 8px 0 0;border-radius:0;background:var(--card);border-top:1px solid var(--line);z-index:39;cursor:pointer;overflow:hidden}
+#mini[hidden]{display:none}
+#mini .mv{width:60px;height:60px;flex:none;border-radius:0}
+#mini.pl .mv{animation:spin 6s linear infinite;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+#mini .mt{flex:1;min-width:0;display:flex;flex-direction:column}
+#mini .mt b{font:700 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .mt span{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#mini .mp{width:44px;height:44px;display:grid;place-items:center;border-radius:0;border:0;background:var(--card2)}
+#mini .mp svg{width:22px;height:22px;fill:var(--ink)}
+#mini .mbar{position:absolute;left:0;right:0;top:0;height:2px;border-radius:0;background:transparent}
+#mini .mbar i{display:block;height:100%;width:0;border-radius:0;background:var(--cop)}
+
+/* ---------- feuille ---------- */
+/* fiches : montent avec la courbe des fiches iOS ; pendant qu'on les tire, elles suivent le doigt 1:1 (.drag = sans animation)
+   et le voile s'éclaircit au même rythme */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.52);opacity:0;visibility:hidden;transition:opacity var(--dur-sheet) var(--ease-drawer),visibility 0s var(--dur-sheet);z-index:50}
+#scrim.on{opacity:1;visibility:visible;transition:opacity var(--dur-sheet) var(--ease-drawer)}
+#scrim.drag{transition:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;overscroll-behavior:contain;border-radius:0;background:var(--sheet);border-top:1px solid var(--line2);transform:translateY(104%);transition:transform var(--dur-sheet) var(--ease-drawer);z-index:51;padding-bottom:calc(var(--sb) + 26px)}
+#sheet.tall{max-height:92%}
+#sheet.half{max-height:64%}
+#sheet.on{transform:none}
+#sheet.drag{transition:none}
+#sheet .grab{position:sticky;top:0;height:30px;display:flex;justify-content:center;align-items:center;z-index:3;cursor:grab;touch-action:none;background:var(--sheet)}
+#sheet .grab::before{content:"";width:36px;height:3px;border-radius:0;background:var(--line2)}
+/* bouton « refermer » des fiches : zone tactile 44 px (norme Apple), pastille visible 34 px, réaction dès l'appui */
+#sheet .sheet-x{position:absolute;top:4px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:0;cursor:pointer;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sheet .sheet-x::before{content:"";position:absolute;width:34px;height:34px;border-radius:0;background:var(--card2);transition:transform .12s var(--ease),background .12s}
+#sheet .sheet-x svg{position:relative;width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sheet .sheet-x:active::before{transform:scale(.9);background:var(--card3)}
+@media (hover:hover) and (pointer:fine){#sheet .sheet-x:hover::before{background:var(--card3)}}
+.sh-pad{padding:0 20px}
+.sh-pad .big{width:100%;margin-left:0;margin-right:0}
+.sh-h{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:4px}
+.sh-sub{color:var(--mut);font:500 var(--fs-meta)/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;max-width:calc(100% - 32px);padding:10px 16px;border-radius:0;background:var(--ink);color:var(--bg);font-size:var(--fs-sm);font-weight:650;transition:transform .38s var(--ease),visibility 0s .38s;z-index:60;text-align:center}
+#toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .38s var(--ease)}
+
+.phono img{display:block}
+
+.sc-decs{display:flex;gap:6px;overflow-x:auto;padding:12px 20px 14px;scrollbar-width:none}
+.sc-decs::-webkit-scrollbar{display:none}
+
+/* ---------- BAC ---------- */
+.scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.scbtn{--a:var(--cop);text-align:left;padding:12px;border-radius:0;background:var(--card);border:0;display:flex;flex-direction:column;gap:3px}
+.scbtn b{font:700 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em}
+.scbtn span{font:500 var(--fs-meta) var(--mono);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.scbtn.wide{width:100%;margin-top:8px;padding:14px}
+.scbtn.on{background:var(--card2);box-shadow:inset 3px 0 0 var(--cop)}
+.sh-pad .sc-decs{padding-left:0;padding-right:0}
+
+
+/* « pourquoi ce disque » (fiche album, Atlas…) */
+.why{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cop2);margin-top:6px}
+
+/* fiche album & notes de pochette */
+.albsheet,.liner{padding:0 20px}
+.as-top,.ln-top{display:flex;gap:16px;align-items:flex-end}
+.as-cov,.ln-cov{width:124px;flex:none}
+.as-meta,.ln-top>div{flex:1;min-width:0}
+.as-meta h2,.ln-top h2{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:3px}
+.as-meta p,.ln-top p{color:var(--mut);font-size:var(--fs-md);margin-top:2px}
+.as-meta .why{margin-top:7px}
+.as-acts{display:flex;align-items:center;gap:10px;margin-top:18px}
+.as-acts .big{margin:0;flex:1;width:auto}
+.as-notes{margin-top:18px}
+.as-notes p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft);margin-top:6px}
+.src{display:inline-block;margin-top:8px;font-size:var(--fs-sm);font-weight:600;color:var(--cop2);text-decoration:none}
+.srcbtn{display:flex;align-items:center;justify-content:center;height:48px;margin-top:16px;border-radius:0;border:0;background:var(--card2);font-size:var(--fs-md);font-weight:650;text-decoration:none}
+.chip{display:inline-block;padding:6px 10px;border-radius:0;border:0;background:var(--card2);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink-soft)}
+.crlist{margin:14px 0 6px}
+.crrow{display:grid;grid-template-columns:1fr auto 28px;gap:10px;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
+.crrow b{font-weight:600}
+.crrow span{font-size:var(--fs-sm);color:var(--mut)}
+.crrow i{font-style:normal;color:var(--mut);text-align:right;font-weight:700}
+.crrow.in i{color:var(--cop2)}
+
+/* ---------- COLLECTION ---------- */
+.cbody{padding-bottom:10px}
+.cbody .inrow{margin:0 20px 14px}
+.crt{display:flex;align-items:center;gap:16px;width:calc(100% - 40px);margin:0 20px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
+.stk{position:relative;width:62px;height:62px;flex:none}
+.stk .cov{position:absolute;width:54px;left:calc(var(--i,0) * 3px);top:calc(var(--i,0) * -2px);box-shadow:none}
+.stk .empty0{position:absolute;inset:4px;background:var(--card2)}
+.crt>div{display:flex;flex-direction:column}
+.crt b{font-weight:650}
+.crt span{font-size:var(--fs-sm);color:var(--mut)}
+.ch2{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin:8px 20px 0}
+.cbody>.lnk{margin:0 20px}
+.cbody>.sh-sub{margin:2px 20px 0}
+.cbody>.togs{margin:12px 20px 12px}
+.passcard{margin:0 20px;padding:18px;border-radius:0;background:var(--card);border:0;border-top:2px solid var(--cop)}
+.passcard .kick{color:var(--cop2)}
+.pbig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.pbig b{display:block;font:800 var(--fs-num)/1 var(--disp);letter-spacing:-.04em}
+.pbig span{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.stamps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.stamp{padding:4px 9px;border-radius:0;border:0;background:var(--card2);color:var(--ink-soft);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+.pline{font-size:var(--fs-sm);color:var(--ink-soft);margin:4px 0}
+.cbody>.pline{margin:4px 20px}
+.srow{display:flex;align-items:center;gap:14px;margin:0 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.srow>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.srow b{font-size:var(--fs-md);font-weight:600}
+.srow span{font-size:var(--fs-sm);color:var(--mut);margin-top:1px}
+.sw{position:relative;flex:none;width:50px;height:28px;border-radius:0;background:transparent;border:1px solid var(--line2);transition:background .25s,border-color .25s}
+.sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:0;background:var(--mut);transition:transform .25s var(--ease),background .25s}
+.sw.on{background:var(--cop);border-color:var(--cop)}
+.sw.on i{transform:translateX(22px);background:var(--on-cop)}
+.nm{width:130px;height:36px;padding:0 10px;border:0;border-radius:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);outline:none;font-size:var(--fs-input)}
+.cbody>.pill{margin:0 20px}
+.diag{margin:10px 20px 0;font:500 var(--fs-sm) var(--mono)}
+.diag .ok{color:#9fd6a7}.diag .ko{color:#f1a39a}
+.mrow{display:flex;flex-direction:column;gap:2px;margin:0 20px;padding:11px 0;border-bottom:1px solid var(--line)}
+.mrow b{font-size:var(--fs-sm);font-weight:600}
+.mrow span{font-size:var(--fs-sm);color:var(--mut);line-height:1.45}
+
+/* ---------- écrans bas (iPhone SE…) ---------- */
+@media (max-height:720px){
+  .vhead{padding-top:calc(var(--st) + 12px)}.vhead h1{font-size:var(--fs-xl)}
+}
+/* ---------- ordinateur, tablette : une colonne lisible au centre (680 px), bandeaux orange et barres sur toute la largeur ;
+   l'Atlas (globe plein écran) n'est pas touché. 100vw = largeur de l'app (la page elle-même ne défile pas). ---------- */
+@media (min-width:700px){
+  .view:not(#v-atlas){--gut:max(0px,calc((100vw - 680px) / 2));padding-left:var(--gut);padding-right:var(--gut)}
+  .view:not(#v-atlas)>.vhead{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));padding-left:calc(var(--gut) + 20px);padding-right:calc(var(--gut) + 20px)}
+  #tabs{padding-left:max(0px,calc((100vw - 680px) / 2));padding-right:max(0px,calc((100vw - 680px) / 2))}
+  #v-atlas .a-dock{left:50%;right:auto;width:min(680px,calc(100% - 28px));transform:translateX(-50%)}
+  #sheet{left:50%;right:auto;width:600px;transform:translate(-50%,104%)}#sheet.on{transform:translate(-50%,0)}
+  .grid3{grid-template-columns:repeat(4,1fr)}
+  .grid3>:nth-child(3n){border-right:1px solid var(--line)}.grid3>:nth-child(4n){border-right:0}
+}
+/* « Réduire les animations » (réglage de l'iPhone) : des changements doux et courts, pas de mouvement qui dure ;
+   les boucles décoratives s'arrêtent (la platine garde sa propre règle : le disque qui tourne indique la lecture) */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.15s!important;animation-duration:.2s!important}
+  #mini.pl .mv,.dk-sleeve .sw,.rec.skel .cov,.trk .eq i{animation:none!important}
+  .pill:active,.dchip:active,.tog:active,.seg button:active,.ib:active,.rb:active,.dbtn:active,.scbtn:active,.big:active,.acard:active{transform:none}
+}
+
+/* compteur XP */
+.xpcard{margin:0 20px 14px;padding:14px;border-radius:0;background:var(--card);border:0;display:flex;flex-direction:column;gap:8px}
+.xprow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.xprow b{font:750 var(--fs-md) var(--disp);letter-spacing:-.02em}
+.xprow span{font:600 var(--fs-sm) var(--mono);color:var(--cop2)}
+.xpbar{height:4px;border-radius:0;background:var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;border-radius:0;background:var(--cop)}
+.xpcard p{font-size:var(--fs-xs);color:var(--mut)}
+
+/* états vides propres à un écran */
+.deck-empty{margin:18px 28px 4px}
+.deck-empty b{font-size:var(--fs-md)}
+.deck-ways{display:flex;gap:8px;margin-top:6px}
+.shop-empty{margin-top:32px}
+
+/* ---------- direction artistique : survol à la souris uniquement (l'iPhone n'a pas de survol) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .pill:hover,.tog:not(.on):hover,.ghost:hover,.seg button:not(.on):hover,.dchip:not(.on):hover,.srcbtn:hover,.scbtn:hover{background:var(--card)}
+  .acard:hover .am b,.lrow:hover b{color:var(--cop2)}
+}
+
+/* numéro de section (01, 02…) : micro-label technique au-dessus du titre */
+.sec::before{content:counter(sec,decimal-leading-zero);flex-basis:100%;font:500 var(--fs-meta)/1 var(--mono);letter-spacing:.08em;color:var(--mut)}
+#sheetin{counter-reset:sec}
+.sec>i{display:none}
+.seg button i{font:500 var(--fs-meta) var(--mono);font-style:normal;color:var(--mut);letter-spacing:.04em}
+.seg button.on i{color:var(--cop2)}
+.seg button:last-child{border-right:0}
+
+/* en-têtes d'écran couleur « ciel » : orange plein, encre noire (palette de base) ; les prototypes les remettent sur le fond */
+.vhead,.bac-head{background:var(--head)}
+.vhead{border-bottom:0}
+.vhead h1,.bac-title h1{color:var(--head-h1,var(--on-cop))}
+.vhead .kick,.bac-head .kick,.bac-title i{color:var(--head-ink)}
+.vhead .ib,.bac-head .daybadge{background:rgba(9,9,11,.14);color:var(--on-cop)}
+.bac-head .db-t{color:var(--on-cop)}
+html[data-pal] .vhead h1,html[data-pal] .bac-title h1{--head-h1:var(--ink)}
+html[data-pal] .vhead .ib,html[data-pal] .bac-head .daybadge{background:var(--card2);color:var(--ink)}
+html[data-pal] .bac-head .db-t{color:var(--cop2)}
+
+/* ---------- sélecteur de langue (Réglages, accueil) : grille suisse 3 × 2, filets 1 px ---------- */
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0 20px 8px;background:var(--line);border:1px solid var(--line)}
+.lang{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:58px;padding:10px 12px;border:0;border-radius:0;background:var(--bg);color:var(--mut);text-align:left;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.lang b{font-size:var(--fs-md);font-weight:600;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang i{font:500 var(--fs-meta)/1 var(--mono);font-style:normal;letter-spacing:.08em;color:var(--mut)}
+.lang.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--cop)}
+.lang.on i{color:var(--cop2)}
+.lang:active{transform:scale(.97)}
+.langs.busy{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.lang{transition:background-color .2s,color .2s}.lang:active{transform:none}}

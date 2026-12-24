@@ -1,0 +1,186 @@
+/* =====================================================================
+   SHOP — styles propres à l'écran (les briques communes — en-tête, recherche, lignes, boutons « tog » — sont dans design/style.css)
+   ===================================================================== */
+.shopres{margin-bottom:6px}
+
+/* ---------- sous-onglets de l'accueil ---------- */
+.shtabs{display:flex;gap:22px;margin:0 0 18px;padding:0 20px;border-radius:0;background:none;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.shtab{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;border-radius:0;border:0;font:650 var(--fs-md) var(--sans);letter-spacing:-.01em;color:var(--mut);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:color 160ms ease}
+.shtab i{font:500 var(--fs-meta) var(--mono);font-style:normal;padding:0;border-radius:0;border:0;letter-spacing:.04em}
+.shtab.on{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--cop)}
+.shtab:active{transform:scale(.97)}
+.fine.top{margin:0 20px 8px}
+.olist{margin-top:2px}
+.rt-kinds{margin:0 20px 10px;padding:0}
+
+/* ---------- fiche vinyle d'un disque ---------- */
+.sh-album{display:flex;gap:16px;margin:4px 20px 0;align-items:flex-start}
+.sh-album>.cov{width:116px;flex:none}
+.sh-album>.cov.tap{cursor:pointer}
+.sh-acts{display:flex;gap:8px;margin:14px 20px 0}
+.sh-acts .big{flex:1;width:auto;min-width:0;min-height:48px;margin:0;padding:0 12px;gap:8px;font-size:var(--fs-md);white-space:nowrap}
+.sh-acts .big.cop svg{width:20px;height:20px;fill:currentColor;stroke:none}
+/* ligne de disque + lecture à côté */
+.lplay{display:flex;align-items:center;width:calc(100% - 40px);margin:0 20px;border-bottom:1px solid var(--line)}
+.lplay .lrow{flex:1;min-width:0;width:auto;margin:0;padding:9px 0;border:0}
+.lplay .rb{flex:none;width:44px;height:44px;border:0;background:transparent}
+.lplay .rb svg{width:20px;height:20px;fill:var(--cop);stroke:none}
+.sh-album>div{flex:1;min-width:0}
+.sh-album h2{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight)}
+.sh-album p{color:var(--mut);font-size:var(--fs-sm);margin-top:2px}
+/* « déjà à toi / dans ta wishlist » sous les boutons de la fiche vinyle (limité au paragraphe : ne touche pas les avis « .cm-card.mine ») */
+p.mine{margin-top:8px;font:500 var(--fs-meta) var(--mono);color:var(--cop2);letter-spacing:.08em;text-transform:uppercase}
+p.mine:empty{display:none}
+/* meilleur prix Discogs (toucher = fiche de l'édition) */
+.pref{display:none;width:calc(100% - 40px);margin:16px 20px 0;padding:14px;border-radius:0;background:var(--card);border:0;border-left:3px solid var(--cop);flex-direction:column;align-items:flex-start;gap:2px;text-align:left;touch-action:manipulation}
+.pref.on{display:flex}
+.pref:active{transform:scale(.99)}
+.pref b{font:800 var(--fs-xl)/1.1 var(--disp);letter-spacing:var(--track-tight);color:var(--ink)}
+.pref.none b{color:var(--ink);font-size:var(--fs-lg)}
+.pref span{font-size:var(--fs-sm);color:var(--ink)}
+.pref .pn,.pref .ship{font-size:var(--fs-xs);color:var(--mut)}
+.pref .pn:empty{display:none}
+
+/* éditions, par catégorie */
+.eds{margin-top:8px}
+.eds>.muted{margin:14px 20px}
+.ed-sec{margin:20px 20px 0}
+.ed-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ed-h b{font:750 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em}
+.ed-h span{font:500 var(--fs-meta) var(--mono);color:var(--mut);text-align:right;letter-spacing:.08em;text-transform:uppercase}
+.ed-row{display:grid;width:100%;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"y lb pc" "y fm pc";gap:1px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;text-align:left;touch-action:manipulation}
+button.ed-row:active{background:var(--card)}
+.ed-row.mine{box-shadow:inset 3px 0 0 var(--cop2);padding-left:8px}
+.ed-row.wanted{box-shadow:inset 3px 0 0 var(--line2);padding-left:8px}
+.ed-row .y{grid-area:y;font:600 var(--fs-sm) var(--mono);color:var(--ink)}
+.ed-row .lb{grid-area:lb;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-row .fm{grid-area:fm;font-size:var(--fs-xs);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-row .pc{grid-area:pc;font:500 var(--fs-meta) var(--mono);color:var(--mut);text-align:right;max-width:120px;letter-spacing:.08em;text-transform:uppercase}
+.ed-row .pc.ok{color:var(--cop2);font-weight:600}
+.ed-row.th{padding:2px 0 6px;font:500 var(--fs-meta) var(--mono);text-transform:uppercase;color:var(--mut2);letter-spacing:.08em}
+.ed-row.th span{grid-area:auto}
+.ed-row.th span:nth-child(1){grid-area:y}.ed-row.th span:nth-child(2){grid-area:lb}.ed-row.th span:nth-child(3){grid-area:fm}.ed-row.th span:nth-child(4){grid-area:pc;text-align:right}
+.attr{margin:12px 20px 0;font-size:var(--fs-xs);color:var(--mut)}
+.attr a{color:var(--cop2)}
+
+/* ---------- Scanner ---------- */
+.scan-cam{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px);margin:0 20px}
+.scan-cam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.scan-form{display:flex;gap:8px;margin:12px 20px 0}
+.scan-in{flex:1;min-width:0;height:48px;padding:0 14px;border:0;border-radius:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);font-size:var(--fs-input);letter-spacing:.06em;outline:none}
+.scan-form .pill{height:48px;padding:0 16px;border-radius:0}
+.scanres{margin-top:14px}
+.scanres>.muted{margin:6px 20px}
+.scanres>.srcbtn{margin:10px 20px 0}
+.scancard{padding-bottom:6px}
+.scancard .edl{font:500 var(--fs-meta) var(--mono);color:var(--mut);margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+.scancard .warn{margin-top:8px;font-size:var(--fs-sm);color:var(--cop2)}
+.scanst{margin:14px 20px 0;padding:10px 12px;border-radius:0;background:var(--card);border:0;font-weight:650;font-size:var(--fs-md)}
+.scanst.own{box-shadow:inset 3px 0 0 var(--cop);color:var(--ink)}
+.scanst.want{background:var(--card)}
+.scancard .edprice{margin:14px 20px 0}
+.rayon{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin:14px 20px 0}
+.rayon span{font:500 var(--fs-meta) var(--mono);text-transform:uppercase;color:var(--mut);letter-spacing:.08em}
+.rayv{margin:6px 20px 0;font-size:var(--fs-sm);color:var(--mut)}
+.rayv:empty{display:none}
+.rayv.lo{color:var(--ink)}
+.rayv.hi{color:var(--cop2)}
+.scancard .edacts{margin:16px 20px 0}
+.scancard .edacts .lnk{align-self:flex-start}
+.scancard>.srcbtn{margin:12px 20px 0}
+.scanothers{margin-top:8px}
+.scanothers .fine{margin-bottom:4px}
+/* feuille caméra */
+.camframe{position:relative;margin-top:12px;border-radius:var(--r-lg);overflow:hidden;background:#000;aspect-ratio:4/3}
+.camframe video{width:100%;height:100%;object-fit:cover;display:block}
+.camaim{position:absolute;left:5%;right:5%;top:27.5%;bottom:27.5%;border-radius:0;box-shadow:0 0 0 2px var(--cop),0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
+.camst{margin-top:12px;font-size:var(--fs-sm);color:var(--ink)}
+.camst.err{color:var(--cop2)}
+.camsheet .fine{margin:8px 0 0}
+
+/* fiche d'une édition (feuille) */
+.ed-sub{margin-top:2px;color:var(--mut);font-size:var(--fs-sm)}
+.edtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.edtag{padding:4px 9px;border-radius:0;border:0;background:var(--card2);font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.edfacts{margin-top:14px;border-radius:0;background:var(--card);border:0;overflow:hidden}
+.edfacts>.muted{margin:12px 14px}
+.edfact{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.edfact:last-child{border-bottom:0}
+.edfact span{font:500 var(--fs-meta) var(--mono);text-transform:uppercase;color:var(--mut);padding-top:2px;letter-spacing:.08em}
+.edfact b{font-size:var(--fs-sm);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.edprice{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+.edprice:empty{display:none}
+.edprice b{font:800 var(--fs-xl)/1.1 var(--disp);letter-spacing:var(--track-tight);color:var(--ink)}
+.edprice span:last-child{font-size:var(--fs-sm);color:var(--mut)}
+.edacts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.eddgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.eddgs .pill.on{color:var(--a)}
+.edacts .big{margin:0;width:100%}
+.edacts .big.on{opacity:.75}
+.edsheet .attr{margin:10px 0 0}
+
+/* édition choisie (les enseignes se calent dessus) */
+.ed-row.sel{background:var(--card);box-shadow:inset 3px 0 0 var(--cop);padding-left:8px;border-radius:0}
+.ed-row.sel.mine{box-shadow:inset 3px 0 0 var(--cop2)}
+.cheapb{display:inline-block;margin-right:6px;padding:1px 5px;border-radius:0;border:0;background:var(--ink);color:var(--bg);font:600 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;vertical-align:1px}
+.selp{display:none;align-items:center;gap:12px;margin:18px 20px 0;padding:12px 14px;border-radius:0;background:var(--card);border:0;box-shadow:inset 3px 0 0 var(--cop)}
+.selp.on{display:flex}
+.selp>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.selp b{font-size:var(--fs-md);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selp span:last-child{font-size:var(--fs-xs);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selp .pill{flex:none}
+.rt.here{background:var(--card);box-shadow:inset 3px 0 0 var(--ink)}
+.rt.here span{color:var(--ink)}
+.rt.none span{color:var(--mut2)}
+.rtbadge{margin-left:8px;padding:1px 5px;border-radius:0;border:0;background:var(--ink);color:var(--bg);font:600 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;vertical-align:2px}
+
+/* enseignes (recherche directe chez elles) */
+.retail{margin:0 20px;border-radius:0;background:var(--card);border:0;overflow:hidden}
+.rt{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:2px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none}
+.rt:last-child{border-bottom:0}
+.rt b{grid-column:1;font-size:var(--fs-md);font-weight:600}
+.rt span{grid-column:1;grid-row:2;font-size:var(--fs-sm);line-height:1.35;color:var(--mut)}
+.rt i{grid-column:2;grid-row:1 / span 2;font-style:normal;color:var(--cop2)}
+
+/* ---------- alertes de la wishlist ---------- */
+/* pastille sur l'onglet Shop de la barre du bas */
+#tabs button{position:relative}
+.tabdot{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:0;background:var(--cop);color:var(--on-cop);font:700 var(--fs-meta)/16px var(--mono);font-style:normal;text-align:center}
+.shtab.alert i{background:var(--cop2);color:var(--on-cop)}
+.whead{display:flex;align-items:flex-start;gap:10px;margin:0 20px 6px}
+.whead .fine{margin:0;flex:1}
+.whead .pill{flex:none}
+.wrow.alert{box-shadow:inset 3px 0 0 var(--cop2);padding-left:8px}
+.wstate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 20px;padding:2px 0 10px 64px;border-bottom:1px solid var(--line)}
+.wstate .lnk{padding:2px 0;font-size:var(--fs-sm)}
+.wchip{padding:3px 7px;border-radius:0;font:600 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;border:0;background:var(--cop);color:var(--on-cop)}
+.wchip.restock{background:var(--ink);color:var(--bg)}
+.wprice{font:500 var(--fs-meta) var(--mono);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.wrs{min-height:30px;padding:0 10px;border-radius:0;font:600 var(--fs-xs) var(--sans);color:var(--mut);border:0;background:var(--card2);touch-action:manipulation}
+.wrs.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+
+/* ---------- accueil : wishlist (prix visé) et mes vinyles ---------- */
+.wrow{display:grid;grid-template-columns:52px minmax(0,1fr) 104px;gap:12px;align-items:center;margin:0 20px;padding:9px 0 6px}
+.wrow>div{display:flex;flex-direction:column;min-width:0}
+.wrow b{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow span{font-size:var(--fs-sm);color:var(--mut)}
+/* 16 px minimum : en dessous, iPhone zoome la page quand on tape dedans */
+.tgt{height:36px;width:100%;padding:0 10px;border:0;border-radius:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);font-size:var(--fs-input);outline:none}
+
+/* ---------- Ma collection : coût de rachat, top 3 ; partage de la wishlist ---------- */
+.valcard{margin:0 20px 6px;padding:16px;border-radius:0;background:var(--card);border:0;border-top:2px solid var(--cop);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.valcard>b{font:800 var(--fs-2xl)/1 var(--disp);color:var(--ink);letter-spacing:-.04em}
+.valcard>span:not(.kick){font-size:var(--fs-sm);color:var(--ink)}
+.valcard .fine{margin:6px 0 0}
+.valcard .pill{margin-top:8px}
+.valprog{margin-top:8px;font:500 var(--fs-meta) var(--mono);color:var(--cop2);letter-spacing:.08em;text-transform:uppercase}
+.toprow .rank{flex:none;width:18px;font:700 var(--fs-sm) var(--mono);font-style:normal;color:var(--cop2);text-align:center}
+.wshare{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 40px);margin:4px 20px 10px}
+.wshare svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* « Comparer » sans recherche : raccourcis tirés de tes listes (rangées de pochettes qui défilent) */
+.shop-quick[hidden]{display:none}
+.qrow{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;border:0;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.qrow::-webkit-scrollbar{display:none}
+.qrow .acard{flex:none;width:136px;scroll-snap-align:start;border:0}
+.qrow .acard .am{padding:8px 0 0}
