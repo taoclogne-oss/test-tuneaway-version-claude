@@ -19,7 +19,24 @@ export const ld = <T>(k: string, d: T): T => { try { const v = JSON.parse(localS
 let writeHook: ((k: string) => void) | null = null;
 export const onWrite = (f: ((k: string) => void) | null) => { writeHook = f; };
 const wrote = (k: string) => { if (writeHook) { try { writeHook(k); } catch (e) { /* */ } } };
-export const sv = (k: string, v: unknown): boolean => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) { return false; } wrote(k); return true; };
+/* ---------- mémoire du téléphone pleine (environ 5 millions de caractères, soit quelques centaines de disques écoutés) ----------
+   L'app garde des copies de ce qu'elle a cherché (pistes, discographies, textes…), toutes de la forme {at: date, …}, jamais effacées.
+   Sans ménage, une mémoire pleine empêchait d'enregistrer un cœur ou un avis, sans rien dire. */
+/** jette le quart le plus ancien des copies ; jamais tes données (ph17:) ni ton compte (ph17auth:). false = plus rien à jeter */
+export function freeCopies(): boolean {
+  const old: [string, number][] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i); if (!k || /^ph17(auth)?:/.test(k)) continue;
+    const m = /^\{"at":(\d+)/.exec(localStorage.getItem(k) || ""); if (m) old.push([k, +m[1]]);
+  }
+  old.sort((a, b) => a[1] - b[1]).slice(0, Math.ceil(old.length / 4)).forEach(([k]) => localStorage.removeItem(k));
+  return old.length > 0;
+}
+/** écrire une donnée importante : si la mémoire est pleine, on fait de la place et on recommence */
+export function putRaw(key: string, v: string): void {
+  for (;;) { try { localStorage.setItem(key, v); return; } catch (e) { if (!freeCopies()) throw e; } }
+}
+export const sv = (k: string, v: unknown): boolean => { try { putRaw(P + k, JSON.stringify(v)); } catch (e) { return false; } wrote(k); return true; };
 const raw = <T>(key: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? d : v; } catch (e) { return d; } };
 
 /* clé stable d'un album, quelle que soit la source (Apple, Deezer, curation) */
@@ -343,7 +360,7 @@ export function checkBackup(x: unknown): {ok: true; keys: string[]} | {ok: false
 export function importData(x: unknown): number {
   const c = checkBackup(x); if (!c.ok) throw new Error(c.why);
   const data = (x as {data: Record<string, unknown>}).data;
-  c.keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])));
+  c.keys.forEach(k => putRaw(k, JSON.stringify(data[k])));
   wrote("*");
   return c.keys.length;
 }
