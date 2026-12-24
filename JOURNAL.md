@@ -10,6 +10,8 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Image du passeport de la semaine redessinée aux couleurs actuelles (elle était restée en marron, ancienne version).
 - **Correction** : le style du menu « Écouter en entier » débordait sur toutes les listes de disques (décalage de 16 px, filet en double). Existe aussi dans la vraie app.
 - **Découverte** (d'abord appelée « Radio », renommée après l'avis de Tao du 24/12) : un morceau par artiste, puis un autre artiste, sans fin. « Découvrir des artistes » sur la Platine vide (monde entier) ou dans une fiche de l'Atlas (uniquement ce genre), ou bouton « Découverte » sous le disque. Le morceau s'affiche en grand ; il plaît → « Plus de … » (albums de l'artiste) ou « Tout l'album ». Un des trois morceaux les plus écoutés de l'album quand Deezer le dit, sinon au hasard. L'artiste suivant est prêt d'avance (0,1 s au lieu de 9 s) : la recherche passe d'abord par Deezer.
+- **Boutons de la découverte en orange** (avis de Tao) : contour orange = on peut appuyer, orange plein = en marche. Avant, le gris les faisait croire désactivés.
+- **Défi** : plus d'écran de chargement (le disque s'y affichait étiré) ; le jeu et la carte s'ouvrent aussitôt, le son suit.
 - **Platine** : « Ranger » → « Playlist », « Vinyle » → « Shop » (avis de Tao). Les bacs personnels s'appellent « Playlists » partout ; l'onglet Bac garde son nom.
 - **Défi sur ordinateur** (avis de Tao) : le monde entier visible sans bouger la carte, plus de zoom automatique au premier clic, époques sur une ligne, boutons de fin centrés.
 - **Minuteur** (Platine, à côté de « Découverte ») : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.

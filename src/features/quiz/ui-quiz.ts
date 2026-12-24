@@ -118,19 +118,14 @@ export function openQuiz(mode: Mode) {
   };
 
   const round = async () => {
-    const my = ++tok; cur = null; a.pause(); drawBar(); body.textContent = ""; body.className = "qz-body wait";
-    body.append(el("div", "qz-vinyl big"), el("p", "qz-wait", T("Je pose le disque…")));
-    let r: Round | null = null;
-    while (!r && next < plans.length) { r = await prep(next++); if (my !== tok) return; }
-    if (!r) {
-      body.textContent = ""; body.append(el("p", "qz-wait", T("Pas assez d'extraits pour l'instant (réseau ?). Réessaie dans un moment.")), btn("big cop", T("Fermer"), end)); return;
-    }
-    cur = r; void prep(next);                                                       // la manche suivante se prépare pendant l'écoute
-    body.textContent = ""; body.className = "qz-body";
-    const ask = el("div", "qz-ask"), q = el("div", "qz-q"); q.append(el("span", "kick", T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS})), el("b", "", T("Où est née cette musique ?")), ring); ask.append(disc, q);
+    const my = ++tok; cur = null; a.pause(); a.ontimeupdate = null; drawBar(); body.textContent = ""; body.className = "qz-body";
+    /* le jeu s'ouvre tout de suite, carte comprise : pas d'écran d'attente. Le son suit dès qu'il est trouvé. */
+    (ring.firstChild as HTMLElement).style.transform = "scaleX(0)"; paint();
+    const num = T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS}), kick = el("span", "kick", num);
+    const ask = el("div", "qz-ask"), q = el("div", "qz-q"); q.append(kick, el("b", "", T("Où est née cette musique ?")), ring); ask.append(disc, q);
     const where = el("p", "qz-where", T("Touche la carte pour poser l'épingle")), low = el("div", "qz-low"); let dec: number | null = null;
     const ok = btn("big cop qz-ok", T("Valider"), () => answer(dec)); ok.disabled = true;
-    const ready = () => { ok.disabled = !map!.point() || (mode !== "world" && dec == null); };
+    const ready = () => { ok.disabled = !cur || !map!.point() || (mode !== "world" && dec == null); };
     map?.destroy(); map = quizMap({plus: T("Zoomer"), minus: T("Dézoomer")}, p => { where.textContent = p.name || T("En pleine mer"); where.classList.add("on"); ready(); });
     low.appendChild(where);
     if (mode !== "world") {
@@ -138,7 +133,16 @@ export function openQuiz(mode: Mode) {
       DECS.forEach(d => { const b = btn("qz-dec", decName(d), () => { dec = d; [...row.children].forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); ready(); }); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); row.appendChild(b); });
       low.append(el("span", "kick", T("Quelle époque ?")), row);
     }
-    low.appendChild(ok); body.append(ask, map.el, low); listen(r.tr);
+    low.appendChild(ok); body.append(ask, map.el, low);
+    const slow = setTimeout(() => { if (my === tok) kick.textContent = T("Je pose le disque…"); }, 1000);          // réseau lent : on le dit, sans rien cacher
+    let r: Round | null = null;
+    while (!r && next < plans.length) { r = await prep(next++); if (my !== tok) { clearTimeout(slow); return; } }
+    clearTimeout(slow); kick.textContent = num;
+    if (!r) {
+      map?.destroy(); map = null; body.className = "qz-body wait"; body.textContent = "";
+      body.append(el("p", "qz-wait", T("Pas assez d'extraits pour l'instant (réseau ?). Réessaie dans un moment.")), btn("big cop", T("Fermer"), end)); return;
+    }
+    cur = r; void prep(next); ready(); listen(r.tr);                                // la manche suivante se prépare pendant l'écoute
   };
 
   /* ---------- la réponse ---------- */

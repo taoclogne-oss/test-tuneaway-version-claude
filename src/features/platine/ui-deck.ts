@@ -198,6 +198,7 @@ function render() {
 function names() {
   const al = P.al, t = isRadio() ? current() : null, y = al && (al.y0 || al.year); if (!al || !R.h2 || !R.by) return;
   R.h2.textContent = t ? t.t : al.t; R.by.textContent = al.a + (t ? " · " + al.t : "") + (y ? " · " + y : "");
+  if (R.ctx) R.ctx.textContent = contextLine(P);                    // découverte lancée ou arrêtée : la ligne suit
 }
 /** sous les commandes : le disque suivant (avion, bac, découverte), et le mode découverte à lancer ou à arrêter */
 function drawNext() {

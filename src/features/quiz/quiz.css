@@ -21,7 +21,6 @@
 .qz-disc:active{transform:scale(.96)}
 .qz-vinyl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,var(--cop) 0 19%,transparent 19.5%),conic-gradient(from 20deg,#17171a,#3a3a40 8%,#17171a 18%,#17171a 50%,#34343a 58%,#17171a 68%),#17171a;-webkit-mask:none;box-shadow:inset 0 0 0 1px #2c2c31}
 .qz-vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 3px,rgba(0,0,0,.35) 3px 4px);-webkit-mask:radial-gradient(circle,transparent 0 20%,#000 21%);mask:radial-gradient(circle,transparent 0 20%,#000 21%)}
-.qz-vinyl.big{position:relative;inset:auto;width:128px;height:128px;animation:spin 1.8s linear infinite}
 .qz-disc .qz-vinyl{animation:spin 1.8s linear infinite paused}.qz-disc.on .qz-vinyl{animation-play-state:running}
 .qz-ic{position:absolute;inset:0;display:grid;place-items:center}
 .qz-ic svg{width:20px;height:20px;fill:var(--on-cop)}
