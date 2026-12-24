@@ -158,7 +158,7 @@ export function installView(o: {onDone?: () => void; again?: boolean} = {}): HTM
     const tip = installTip(b); if (tip) more.appendChild(el("p", "inst-tip", nb(T(tip))));
     if (b !== "apple" && b !== "safari" && b !== "pcother" && hasInstallPrompt()) more.appendChild(btn("big cop", T("Installer maintenant"), async () => { if (await promptInstall()) { toast(isComputer(b!) ? T("Tuneaway est installée sur ton ordinateur.") : T("Tuneaway est sur ton écran d'accueil.")); if (o.onDone) o.onDone(); } }));
     /* sur iPhone, l'app installée a sa propre mémoire : on le dit avant, et comment y passer ses disques */
-    if (b === "apple" && hasUserData()) more.appendChild(infoNote(T("Sur iPhone, l'app installée a sa propre mémoire."), nb(T("Tes disques, bacs et coups de cœur de Safari n'y passent pas tout seuls. Pour les retrouver : Collection › Réglages › Exporter mes données ici, puis Importer une sauvegarde dans l'app installée."))));
+    if (b === "apple" && hasUserData()) more.appendChild(infoNote(T("Sur iPhone, l'app installée a sa propre mémoire."), nb(T("Tes disques, playlists et coups de cœur de Safari n'y passent pas tout seuls. Pour les retrouver : Collection › Réglages › Exporter mes données ici, puis Importer une sauvegarde dans l'app installée."))));
     /* « Lancer le tuto » : les mêmes étapes, une à la fois, avec un cadre orange sur l'endroit à toucher */
     const guide = guideSpots(b) ? btn((hasInstallPrompt() && b !== "apple" && b !== "safari" ? "big ghost" : "big cop") + " inst-guide", T("Lancer le tuto"), () => openGuide(b!)) : null;
     box.append(top, ...(guide ? [guide] : []), list, more);

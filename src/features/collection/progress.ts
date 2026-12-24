@@ -15,7 +15,7 @@ export const GRADES: [string, number][] = [[tk("Débutant"), 0], [tk("Initié"),
 /** ce que rapporte chaque action (affiché tel quel dans l'app) */
 export const XP_RULES: [keyof Activity, number, string][] = [
   ["albums", 10, tk("disque écouté")], ["countries", 25, tk("nouveau pays")], ["decades", 15, tk("nouvelle décennie")], ["genres", 20, tk("nouveau genre")],
-  ["vinyls", 15, tk("vinyle « Je l'ai »")], ["flights", 20, tk("vol en Avion")], ["crates", 10, tk("bac créé")], ["reviews", 25, tk("avis écrit")],
+  ["vinyls", 15, tk("vinyle « Je l'ai »")], ["flights", 20, tk("vol en Avion")], ["crates", 10, tk("playlist créée")], ["reviews", 25, tk("avis écrit")],
   ["quiz", 15, tk("défi du jour terminé")],
   ["kept", 3, tk("disque mis de côté")], ["hearts", 3, tk("coup de cœur")]];
 
@@ -63,7 +63,7 @@ export function stamps(a: Activity): Stamp[] {
     ["families", tk("Six familles"), tk("Explorer des genres de 6 familles différentes"), a.families >= 6],
     ["rare", tk("Oreille rare"), tk("Écouter un micro-genre rare (3 artistes vérifiés ou moins)"), a.rareHeard >= 1],
     ["collector", tk("Collectionneur"), tk("Avoir 10 vinyles « Je l'ai »"), a.vinyls >= 10],
-    ["curator", tk("Curateur"), tk("Créer 3 bacs"), a.crates >= 3],
+    ["curator", tk("Curateur"), tk("Créer 3 playlists"), a.crates >= 3],
     ["critic", tk("Plume"), tk("Écrire 5 avis"), a.reviews >= 5],
     ["signed", tk("Les dix scènes"), tk("Écouter un disque de chacune des 10 scènes signées"), a.signedHeard >= SCENE_ORDER.length]];
   return S.map(([id, name, how, got]) => ({id, name, how, got}));

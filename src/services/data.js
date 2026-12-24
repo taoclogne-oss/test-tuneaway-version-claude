@@ -54,7 +54,11 @@ function pump() {
 const limited = (run, prio, tag) => new Promise((res, rej) => { lim.queue.push({run, prio, tag, res, rej}); pump(); });
 /** Apple saturé : une nouvelle demande devrait attendre son tour (≥ 3,5 s). Dans ce cas, Deezer prend le relais
  *  tout de suite au lieu de faire patienter (Apple reste la source principale dès qu'il répond sans attente). */
-export function appleBusy() { refill(); return lim.tokens <= 0 && lim.queue.length > 0 || lim.queue.length >= 2; }
+/* mode découverte : Deezer d'abord. Apple n'accepte qu'une demande toutes les 3,5 s, et il en faut 3 ou 4 par artiste :
+   10 s d'attente. Deezer répond aussitôt (et dit quels morceaux sont les plus écoutés) ; Apple reste le secours. */
+let fast = 0;
+export async function deezerFirst(run) { fast++; try { return await run(); } finally { fast--; } }
+export function appleBusy() { if (fast) return true; refill(); return lim.tokens <= 0 && lim.queue.length > 0 || lim.queue.length >= 2; }
 export function bump(tag, prio = -1) { let n = 0; lim.queue.forEach(j => { if (j.tag === tag && j.prio > prio) { j.prio = prio; n++; } }); if (n) pump(); }
 
 /* JSONP d'abord ; si ça échoue (bloqueur, réseau mobile…), repli sur fetch CORS. net.err garde la dernière cause pour le diagnostic. */
@@ -372,13 +376,14 @@ export function resolveItem(it, prio = 0) {
   const k = itemKey(it);
   if (curMem.has(k)) { if (prio < -1) bump(k, prio); return curMem.get(k); }
   try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < (c.v ? 10 : 2) * 864e5 && !(c.v && c.v.src === "deezer" && !itunesDown() && Date.now() - c.at > 864e5)) { const p = Promise.resolve(c.v ? {...c.v, sc: it.sc, y0: it.y} : null); curMem.set(k, p); return p; } } catch (e) { /* */ }
-  const p = resolveNow(it, prio, k).then(v => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } return v; }, () => { curMem.delete(k); return null; });
+  const quick = fast > 0;
+  const p = resolveNow(it, prio, k).then(v => v || !quick || itunesDown() ? v : resolveNow(it, prio, k, true)).then(v => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } return v; }, () => { curMem.delete(k); return null; });
   curMem.set(k, p); return p;
 }
-async function resolveNow(it, prio, tag) {
+async function resolveNow(it, prio, tag, apple = false) {
   const want = it.q || (it.a + " " + it.t);
   if (CONFIG.source === "mock") return mk({id: "m" + hashStr(want), t: it.t, a: it.a, cover: null, year: it.y, y0: it.y, src: "apple", sc: it.sc});
-  if (!itunesDown() && !appleBusy()) {
+  if (!itunesDown() && (apple || !appleBusy())) {
     try {
       /* 2 recherches Apple au plus (avant : jusqu'à 4, soit ~14 s d'attente par disque) ; sinon Deezer */
       const tries = [[want, "FR"]]; if (it.ja) tries.push([it.ja + " " + it.t, "JP"]); else tries.push([want, "US"]);
@@ -421,7 +426,7 @@ async function tracksNow(al) {
   let dzId = id.startsWith("dz") ? id.slice(2) : (al.dzId || null);
   if (!dzId) { const list = await dzAlbumSearch(al.a, al.t); const hit = bestTitle(list.filter(x => artistOk(x.artist && x.artist.name, al.a)), al.t, x => x.title); if (!hit) return []; dzId = String(hit.id); al.dzId = hit.id; }
   const r = await jsonp("https://api.deezer.com/album/" + dzId + "/tracks?limit=200&output=jsonp");
-  return (r && r.data || []).map((x, i) => ({i, n: x.track_position || i + 1, disc: x.disk_number || 1, t: clean(x.title), a: clean(x.artist && x.artist.name), ms: (x.duration || 0) * 1000, src: safeUrl(x.preview), id: "dzt" + x.id, url: safeUrl(x.link)}))
+  return (r && r.data || []).map((x, i) => ({i, n: x.track_position || i + 1, disc: x.disk_number || 1, pop: +x.rank || 0, t: clean(x.title), a: clean(x.artist && x.artist.name), ms: (x.duration || 0) * 1000, src: safeUrl(x.preview), id: "dzt" + x.id, url: safeUrl(x.link)}))
     .sort((x, y) => x.disc - y.disc || x.n - y.n).map((x, i) => ({...x, i}));
 }
 /* extrait Deezer expiré → on redemande un lien neuf pour cette piste */

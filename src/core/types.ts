@@ -35,6 +35,8 @@ export interface Track {
   /** numéro sur le disque */
   n: number;
   disc: number;
+  /** popularité donnée par Deezer (absente chez Apple) */
+  pop?: number;
   t: string;
   a?: string;
   ms: number;

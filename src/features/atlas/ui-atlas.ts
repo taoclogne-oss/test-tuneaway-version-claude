@@ -13,7 +13,7 @@ import {WORLD_ARTISTS} from "../../data/mondial-artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
-import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist} from "../discovery/discover";
+import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
 import {WORLD_LINKS} from "../../data/mondial-liens";
 import {genreHistory, trimText} from "../../services/liner";
 import {SET, saveSet, isSeen, markSeen, seenCount, markExplore, markFlight} from "../../core/store";
@@ -415,15 +415,18 @@ function searchSheet() {
   setTimeout(() => inp.focus(), 350);
 }
 /** un artiste trouvé « partout » : ses albums en écoute (Deezer, par son identifiant : jamais un homonyme) */
-function artistSheet(n: string, dz: number) {
+/** la même fiche, d'après le nom seul (Platine) ; « A & B » introuvable → A */
+export function openArtist(n: string) { const a = knownArtist(n), k = ukey(a?.n || n); artistSheet(a?.n || n, artistIndex().find(x => x.k === k)?.dz, a?.ja); }
+function artistSheet(n: string, dz?: number, ja: string | null = null) {
   const root = el("div", "sh-pad gsartist");
   root.append(el("div", "kick", T("Artiste")), el("h2", "sh-h", n));
   const grid = el("div", "wg-albums"); grid.appendChild(el("p", "muted", "…")); root.appendChild(grid);
   openSheet(root, {half: true, closeButton: true});
-  const a: Artist = {n, ja: null, c: "", dec: [], tier: 2, m: [], dz, am: null, anyEra: true};
+  const a: Artist = {n, ja, c: "", dec: [], tier: 2, m: [], dz, am: null, anyEra: true};
   artistAlbums(a, -4).then(list => {
     grid.textContent = "";
-    const albums = list.filter(al => !COMP_T.test(al.t)).slice(0, 12);
+    const albums = list.filter(al => !COMP_T.test(al.t)).slice(0, 12), lead = n.split(/\s*(?:&|,|\bfeat\.?|\band\b|\s[x×]\s)\s*/i)[0];
+    if (!albums.length && !dz && lead && lead !== n) { if (root.isConnected) openArtist(lead); return; }
     if (!albums.length) { grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); return; }
     albums.forEach(al => {
       const card = btn("acard", null); card.appendChild(cover(al));
@@ -502,10 +505,10 @@ async function ailleurs() {
 }
 
 /* ---------- l'avion : Tokyo 1983 → Lagos 1975 → Paris 1998 ---------- */
-/** « Radio » : ce genre sans fin, un morceau par disque */
+/** « Découvrir des artistes » : uniquement ce genre, un morceau par artiste, sans fin */
 function radioBtn(id: string, dec: () => number | null) {
-  const b = btn("sc-radio", null, () => { stopPreview(); closeSheet(); void startRadio({sc: id, dec: dec()}); }); b.innerHTML = ICON.radio;
-  const d = el("div"); d.append(el("b", "", T("Radio")), el("span", "", T("Sans fin, un morceau par disque"))); b.append(d, el("i", "", "→")); return b;
+  const b = btn("sc-radio", null, () => { stopPreview(); closeSheet(); void startRadio({sc: id, dec: dec()}); }); b.innerHTML = ICON.compass;
+  const d = el("div"); d.append(el("b", "", T("Découvrir des artistes")), el("span", "", T("Un morceau de chacun, puis le suivant"))); b.append(d, el("i", "", "→")); return b;
 }
 async function flightSheet() {
   const root = el("div", "vol");

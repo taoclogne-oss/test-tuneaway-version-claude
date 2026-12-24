@@ -31,7 +31,7 @@ export function keepBtn(getAl: () => Album | null | undefined, cls = "ib") {
 /* ranger dans un de ses bacs */
 export function crateSheet(al: Album) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Ranger dans un bac")), el("h2", "sh-h", al.t), el("p", "sh-sub", al.a));
+  root.append(el("div", "kick", T("Ajouter à une playlist")), el("h2", "sh-h", al.t), el("p", "sh-sub", al.a));
   const list = el("div", "crlist"); root.appendChild(list);
   const draw = () => {
     list.textContent = "";
@@ -40,12 +40,12 @@ export function crateSheet(al: Album) {
       const b = btn("crrow" + (inside ? " in" : ""), null, () => { toggleInCrate(c, al); draw(); });
       b.append(el("b", "", c.name), el("span", "", tn(c.items.length, "{n} disque", "{n} disques")), el("i", "", inside ? "✓" : "+")); list.appendChild(b);
     });
-    if (!crates().length) list.appendChild(el("p", "empty sm", T("Aucun bac pour l'instant.")));
+    if (!crates().length) list.appendChild(el("p", "empty sm", T("Aucune playlist pour l'instant.")));
   };
   draw();
-  const f = el("form", "inrow"), inp = el("input"); inp.placeholder = T("Nouveau bac (ex. Dimanche matin)"); inp.maxLength = 40; inp.enterKeyHint = "done";
+  const f = el("form", "inrow"), inp = el("input"); inp.placeholder = T("Nouvelle playlist (ex. Dimanche matin)"); inp.maxLength = 40; inp.enterKeyHint = "done";
   const ok = btn("pill cop", T("Créer")); ok.type = "submit"; f.append(inp, ok);
-  f.addEventListener("submit", e => { e.preventDefault(); const n = inp.value.trim(); if (!n) return; newCrate(n, [al]); inp.value = ""; draw(); toast(T("Bac « {0} » créé", {0: n})); });
+  f.addEventListener("submit", e => { e.preventDefault(); const n = inp.value.trim(); if (!n) return; newCrate(n, [al]); inp.value = ""; draw(); toast(T("Playlist « {0} » créée", {0: n})); });
   root.appendChild(f); openSheet(root, {closeButton: true});
 }
 
@@ -73,7 +73,7 @@ export function albumSheet(al: Album, ctx?: PlayOpts) {
   top.appendChild(m); root.appendChild(top);
   const acts = el("div", "as-acts");
   const play = btn("big cop", null, () => { closeSheet(); NAV.play(al, ctx || {}); }); play.innerHTML = ICON.vinyl + "<span>" + T("Sortir le disque") + "</span>";
-  acts.append(play, keepBtn(() => al, "rb"), svgBtn("rb", ICON.plus, T("Ranger dans un bac"), () => crateSheet(al)), svgBtn("rb", ICON.crate, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }));
+  acts.append(play, keepBtn(() => al, "rb"), svgBtn("rb", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), svgBtn("rb", ICON.crate, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }));
   root.appendChild(acts);
   const notes = el("div", "as-notes"); notes.appendChild(el("div", "kick", T("Histoire"))); const p = el("p", "", T("Recherche dans Wikipédia…")); notes.appendChild(p); root.appendChild(notes);
   historyText(al, 300).then(h => {

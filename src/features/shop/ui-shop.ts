@@ -317,7 +317,7 @@ function shareWishSheet() {
   const W = wanted(), who = SET.name || "";
   const root = el("div", "sh-pad");
   root.append(el("div", "kick", T("Wishlist vinyle")), el("h2", "sh-h", T("Partager ma wishlist")),
-    el("p", "sh-sub", tn(W.length, "{n} disque", "{n} disques") + T(". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme un bac.")));
+    el("p", "sh-sub", tn(W.length, "{n} disque", "{n} disques") + T(". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme une playlist.")));
   root.append(btn("big cop", T("Partager l'image"), async () => { const b = await wishPNG(); if (b) await shareBlob(b, "wishlist-tuneaway.png", T("Ma wishlist vinyle sur Tuneaway")); }),
     btn("big ghost", T("Partager le lien"), async () => {
       const url = crateLink({name: who ? T("Wishlist vinyle de {0}", {0: who}) : T("Wishlist vinyle"), by: who, items: W.slice(0, 40)});

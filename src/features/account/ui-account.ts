@@ -156,7 +156,7 @@ export const deviceName = (code: string | null) => {
   const [os, how] = code.split("-");
   return (os === "ios" ? "iPhone / iPad" : os === "android" ? "Android" : T("Ordinateur")) + " · " + (how === "app" ? T("app installée") : T("navigateur"));
 };
-const sumLine = (s: Summary) => [tn(s.hearts, "{n} coup de cœur", "{n} coups de cœur"), tn(s.crates, "{n} bac", "{n} bacs"), tn(s.plays, "{n} écoute", "{n} écoutes")].join(" · ");
+const sumLine = (s: Summary) => [tn(s.hearts, "{n} coup de cœur", "{n} coups de cœur"), tn(s.crates, "{n} playlist", "{n} playlists"), tn(s.plays, "{n} écoute", "{n} écoutes")].join(" · ");
 /** une autre fiche ouverte par-dessus remplace celle-ci : la question est alors remise à plus tard */
 function whenGone(root: HTMLElement, fn: () => void) {
   const box = document.getElementById("sheetin");

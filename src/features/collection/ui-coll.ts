@@ -39,7 +39,7 @@ import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/po
 
 type Tab = "bib" | "pass" | "crates" | "set";
 type Shelf = "hearts" | "side" | "vinyls";
-const TABS: [Tab, string][] = [["bib", tk("Bibliothèque")], ["pass", tk("Passeport")], ["crates", tk("Bacs")], ["set", tk("Réglages")]];
+const TABS: [Tab, string][] = [["bib", tk("Bibliothèque")], ["pass", tk("Passeport")], ["crates", tk("Playlists")], ["set", tk("Réglages")]];
 const resolve = resolveItem as unknown as (it: {a: string; t: string; y?: number | null}, prio?: number) => Promise<Album | null>;
 const probeNet = probe as unknown as () => Promise<[string, string, boolean][]>;
 const sceneName = (id: string) => { const s = (SC as unknown as Map<string, {nom: string}>).get(id); return s ? s.nom : worldById.get(id)?.nom || id; };
@@ -145,11 +145,11 @@ function editProfile() {
   file.addEventListener("change", async () => { const f = file.files && file.files[0]; if (!f) return; try { photo = await squarePhoto(f); av.textContent = ""; const a = el("div", "avatar big"), im = new Image(); im.src = photo; a.appendChild(im); av.appendChild(a); } catch (e) { toast(T("Cette image n'a pas pu être lue")); } });
   const acts = el("div", "togs"); acts.append(pick, rm); ph.append(acts, file); root.appendChild(ph);
   const field = (label: string, input: HTMLInputElement | HTMLTextAreaElement) => { const l = el("label", "pfield"); l.append(el("span", "", label), input); root.appendChild(l); return input; };
-  const nm = el("input"); nm.value = SET.name || ""; nm.maxLength = 30; nm.placeholder = T("Ton pseudo"); nm.setAttribute("autocomplete", "nickname"); field(T("Pseudo (signe aussi tes bacs partagés)"), nm);
+  const nm = el("input"); nm.value = SET.name || ""; nm.maxLength = 30; nm.placeholder = T("Ton pseudo"); nm.setAttribute("autocomplete", "nickname"); field(T("Pseudo (signe aussi tes playlists partagées)"), nm);
   const stt = el("input"); stt.value = p.status; stt.maxLength = 60; stt.placeholder = T("Ex. En train de digger la City Pop"); field(T("Statut"), stt);
   const bio = el("textarea"); bio.value = p.bio; bio.maxLength = 160; bio.rows = 3; bio.placeholder = T("Quelques mots sur tes goûts"); field("Bio", bio);
-  root.appendChild(el("p", "fine", accountUser() ? T("Avec ton compte, une copie de ton profil est gardée en ligne, pour toi seul. Ton pseudo et ta photo ne sont montrés que si tu partages quelque chose (bac, passeport).")
-    : T("Tout reste sur ton téléphone. Ton pseudo et ta photo ne quittent l'appareil que si tu partages quelque chose (bac, passeport).")));
+  root.appendChild(el("p", "fine", accountUser() ? T("Avec ton compte, une copie de ton profil est gardée en ligne, pour toi seul. Ton pseudo et ta photo ne sont montrés que si tu partages quelque chose (playlist, passeport).")
+    : T("Tout reste sur ton téléphone. Ton pseudo et ta photo ne quittent l'appareil que si tu partages quelque chose (playlist, passeport).")));
   root.appendChild(btn("big cop", T("Enregistrer"), () => {
     const ok = saveProfile({name: nm.value, status: stt.value, bio: bio.value, ...(photo !== undefined ? {photo} : {})});
     if (!ok) { toast(T("Pas assez de place pour la photo sur ce téléphone")); return; }
@@ -289,10 +289,10 @@ async function sharePass(w: Week) {
 function drawCrates(b: HTMLElement) {
   const C = crates();
   if (openId) { const c = C.find(x => x.id === openId); if (c) { drawCrate(b, c); return; } openId = null; }
-  const f = el("form", "inrow"), inp = el("input"); inp.placeholder = T("Nouveau bac (ex. Jazz dimanche matin)"); inp.maxLength = 40; inp.setAttribute("aria-label", T("Nom du nouveau bac"));
+  const f = el("form", "inrow"), inp = el("input"); inp.placeholder = T("Nouvelle playlist (ex. Jazz dimanche matin)"); inp.maxLength = 40; inp.setAttribute("aria-label", T("Nom de la nouvelle playlist"));
   const ok = btn("pill cop", T("Créer")); ok.type = "submit"; f.append(inp, ok);
   f.addEventListener("submit", e => { e.preventDefault(); const n = inp.value.trim(); if (!n) return; newCrate(n); showColl(); }); b.appendChild(f);
-  if (!C.length) b.appendChild(emptyState({icon: ICON.crate, title: T("Un bac = une sélection à toi"), text: T("Une humeur, un voyage, une soirée… Tu peux l'envoyer à un ami : il reçoit un lien.")}));
+  if (!C.length) b.appendChild(emptyState({icon: ICON.crate, title: T("Une playlist d'albums, rien qu'à toi"), text: T("Une humeur, un voyage, une soirée… Tu peux l'envoyer à un ami : il reçoit un lien.")}));
   C.forEach(c => {
     const r = btn("crt", null, () => { openId = c.id; showColl(); }), stk = el("div", "stk");
     c.items.slice(0, 4).forEach((al, i) => { const x = cover(al as unknown as Album); x.style.setProperty("--i", String(i)); stk.appendChild(x); }); if (!c.items.length) stk.appendChild(el("div", "cov empty0"));
@@ -300,18 +300,18 @@ function drawCrates(b: HTMLElement) {
   });
 }
 function drawCrate(b: HTMLElement, c: Crate) {
-  b.appendChild(btn("lnk", T("← Mes bacs"), () => { openId = null; showColl(); }));
+  b.appendChild(btn("lnk", T("← Mes playlists"), () => { openId = null; showColl(); }));
   b.append(el("h2", "ch2", c.name), el("p", "sh-sub", tn(c.items.length, "{n} disque", "{n} disques") + (c.by ? T(" · sélection de {0}", {0: c.by}) : "")));
   const acts = el("div", "togs");
-  const play = btn("pill cop", T("Écouter le bac"), async () => {
+  const play = btn("pill cop", T("Écouter la playlist"), async () => {
     const list = await Promise.all(c.items.map(x => x.id ? x as unknown as Album : resolve({a: x.a, t: x.t, y: x.year}, -2)));
     const ok = list.filter((x): x is Album => !!x); if (!ok.length) { toast(T("Aucun disque trouvé en écoute")); return; }
-    NAV.play(ok[0], {queue: ok.slice(1), ctx: {kind: "crate", ...lbl(tk("Bac · {0}"), {0: c.name})}});
+    NAV.play(ok[0], {queue: ok.slice(1), ctx: {kind: "crate", ...lbl(tk("Playlist · {0}"), {0: c.name})}});
   });
   let armed = false;
   const del = btn("pill ghost", T("Supprimer"), () => { if (!armed) { armed = true; del.textContent = T("Confirmer ?"); return; } const i = crates().indexOf(c); if (i >= 0) crates().splice(i, 1); saveCrates(); openId = null; showColl(); });
   acts.append(play, btn("pill", T("Partager"), () => shareCrate(c)), del); b.appendChild(acts);
-  if (!c.items.length) { b.appendChild(el("p", "empty sm", T("Bac vide. Sur un disque : bouton « Ranger » → ce bac."))); return; }
+  if (!c.items.length) { b.appendChild(el("p", "empty sm", T("Playlist vide. Sur un disque : bouton « Playlist » → cette playlist."))); return; }
   c.items.forEach(it => {
     const al = it as unknown as Album, r = el("div", "lrow"), d = el("div"); d.append(el("b", "", al.t), el("span", "", al.a + (al.year ? " · " + al.year : "")));
     r.append(cover(al), d, svgBtn("ib", ICON.x, T("Retirer"), e => { e.stopPropagation(); toggleInCrate(c, al); showColl(); }));
@@ -319,22 +319,22 @@ function drawCrate(b: HTMLElement, c: Crate) {
   });
 }
 async function shareCrate(c: Crate) {
-  const url = crateLink(c), text = T("Mon bac « {0} » sur Tuneaway", {0: c.name});
+  const url = crateLink(c), text = T("Ma playlist « {0} » sur Tuneaway", {0: c.name});
   try { if (navigator.share) { await navigator.share({title: c.name, text, url}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); toast(T("Lien copié")); } catch (e) { prompt(T("Copie ce lien :"), url); }
 }
 /** bac reçu par lien */
 export function importCrate(d: SharedCrate) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Bac partagé") + (d.by ? T(" par {0}", {0: d.by}) : "")), el("h2", "sh-h", d.name), el("p", "sh-sub", tn(d.items.length, "{n} disque", "{n} disques")));
+  root.append(el("div", "kick", T("Playlist partagée") + (d.by ? T(" par {0}", {0: d.by}) : "")), el("h2", "sh-h", d.name), el("p", "sh-sub", tn(d.items.length, "{n} disque", "{n} disques")));
   const g = el("div", "grid3"); root.appendChild(g);
   const resolved: (Album | null)[] = new Array(d.items.length).fill(null);
   d.items.forEach((it, k) => {
     const card = btn("acard", null); card.appendChild(typoSleeve({a: it.a, t: it.t, y: it.year} as never, null as never)); const m = el("div", "am"); m.append(el("b", "", it.t), el("span", "", it.a)); card.appendChild(m); g.appendChild(card);
     resolve({a: it.a, t: it.t, y: it.year}, -3).then(al => { if (!al) return; resolved[k] = {...al, y0: it.year || al.year}; if (al.cover) card.replaceChild(cover(al), card.firstChild!); card.onclick = () => albumSheet(resolved[k]!); });
   });
-  const keep = btn("big cop", T("Garder ce bac"), () => { newCrate(d.name, d.items as unknown as Album[], d.by); closeSheet(); toast(T("Bac ajouté à ta collection")); NAV.go("coll"); showColl("crates"); });
-  const play = btn("big ghost", T("Écouter"), () => { const ok = resolved.filter((x): x is Album => !!x); if (!ok.length) { toast(T("Les disques chargent encore…")); return; } closeSheet(); NAV.play(ok[0], {queue: ok.slice(1), ctx: {kind: "crate", ...lbl(tk("Bac · {0}"), {0: d.name})}}); });
+  const keep = btn("big cop", T("Garder cette playlist"), () => { newCrate(d.name, d.items as unknown as Album[], d.by); closeSheet(); toast(T("Playlist ajoutée à ta collection")); NAV.go("coll"); showColl("crates"); });
+  const play = btn("big ghost", T("Écouter"), () => { const ok = resolved.filter((x): x is Album => !!x); if (!ok.length) { toast(T("Les disques chargent encore…")); return; } closeSheet(); NAV.play(ok[0], {queue: ok.slice(1), ctx: {kind: "crate", ...lbl(tk("Playlist · {0}"), {0: d.name})}}); });
   root.append(keep, play); openSheet(root, {tall: true});
 }
 
@@ -364,8 +364,8 @@ function drawSet(b: HTMLElement) {
   row(T("Mémoire des propositions"), T("Repartir de zéro : tout pourra être reproposé."), clr);
   /* sauvegarde */
   b.appendChild(sec("", T("Sauvegarde")));
-  if (accountUser()) b.appendChild(infoNote(T("Ton compte garde aussi une copie à jour de tes données."), T("Avec ton compte, une copie de tes données (collection, bacs, coups de cœur, passeport, profil…) est gardée en ligne et te suit sur tes appareils. Le fichier exporté reste une sécurité de plus, rien qu'à toi.")));
-  else b.appendChild(infoNote(T("Tes données restent sur ce téléphone : pense à les exporter."), T("Tes données (collection, bacs, coups de cœur, passeport, profil…) vivent sur ce téléphone. Exporte-les de temps en temps : le fichier permet de tout retrouver sur un autre appareil ou après une réinstallation.")));
+  if (accountUser()) b.appendChild(infoNote(T("Ton compte garde aussi une copie à jour de tes données."), T("Avec ton compte, une copie de tes données (collection, playlists, coups de cœur, passeport, profil…) est gardée en ligne et te suit sur tes appareils. Le fichier exporté reste une sécurité de plus, rien qu'à toi.")));
+  else b.appendChild(infoNote(T("Tes données restent sur ce téléphone : pense à les exporter."), T("Tes données (collection, playlists, coups de cœur, passeport, profil…) vivent sur ce téléphone. Exporte-les de temps en temps : le fichier permet de tout retrouver sur un autre appareil ou après une réinstallation.")));
   row(T("Exporter mes données"), T("Un fichier « .json » à garder (Fichiers, iCloud, mail…)."), btn("pill", T("Exporter"), () => doExport()));
   const file = el("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;
   file.addEventListener("change", async () => { const f = file.files && file.files[0]; file.value = ""; if (f) askImport(await f.text()); });

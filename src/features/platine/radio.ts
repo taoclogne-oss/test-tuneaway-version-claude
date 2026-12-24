@@ -1,13 +1,16 @@
 /* =====================================================================
-   RADIO : l'écoute sans fin. Un morceau par disque, puis le disque suivant, tant qu'on ne l'arrête pas.
+   MODE DÉCOUVERTE (dans le code : « radio », son premier nom) : un morceau par ARTISTE, puis un autre artiste, sans fin.
+   Pour découvrir vite : le morceau plaît → « Plus de … » (ses albums) ou « Tout l'album ». Morceau le plus écouté quand Deezer le dit, sinon au hasard.
    Un genre → uniquement ce genre (flux strict du Bac) ; « monde » → les dix scènes mélangées.
    L'état tient dans le contexte d'écoute (kind « radio ») : il survit donc à la fermeture de l'app.
    MINUTEUR : à l'heure dite, la musique s'arrête à la fin du morceau en cours (jamais en plein milieu).
    ===================================================================== */
-import {P, on, unlock, enqueue, skipDisc, isRadio, setSleep, sleepAt} from "./player";
-import {makeStream, makeMixStream, sceneById, type Stream} from "../discovery/discover";
+import {P, on, unlock, enqueue, skipDisc, playTrack, isRadio, setSleep, sleepAt} from "./player";
+import {makeStream, makeMixStream, knownArtist, sceneById, type Stream} from "../discovery/discover";
 import {el, btn, openSheet, closeSheet, toast} from "../../core/dom";
 import {akey} from "../../core/store";
+import {ukey} from "../../core/util";
+import {albumTracks, deezerFirst} from "../../services/data";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl} from "../../i18n/i18n";
@@ -16,6 +19,8 @@ export interface Station { sc: string; dec: number | null }
 export const WORLD_FM = "*";
 const AHEAD = 4;
 let st: Stream | null = null, tuned = "", busy = false, fails = 0;
+const who = (al: Album) => ukey(knownArtist(al.a)?.n || al.a);           // un même artiste a parfois deux écritures
+const heard = new Set<string>();                                     // artistes déjà passés : on n'y revient que quand il n'y a plus personne d'autre
 const keyOf = (s: Station) => s.sc + "|" + (s.dec || "");
 export const stationOf = (): Station | null => (isRadio() ? (P.ctx as {st?: Station}).st || null : null);
 /** la station d'un disque : son genre, s'il en a un que l'Atlas connaît */
@@ -29,32 +34,40 @@ function tune(s: Station, seenOk = false) {
 async function pull(s: Station, n: number): Promise<Album[]> {
   if (!st || tuned !== keyOf(s)) tune(s);
   const cur = st; if (!cur) return [];
-  let got = await cur.next(n).catch(() => [] as Album[]);
+  let got: Album[] = [], back: Album[] = []; if (P.al) heard.add(who(P.al));
+  for (let k = 0; k < 6 && got.length < n; k++) {
+    const list = await cur.next(n).catch(() => [] as Album[]); if (!list.length) break;
+    for (const al of list) { const a = who(al); if (heard.has(a)) back.push(al); else { heard.add(a); got.push(al); } }
+  }
+  if (!got.length && back.length) { heard.clear(); got = back.slice(0, n); got.forEach(al => heard.add(who(al))); }
   if (!got.length && cur.done && st === cur && !cur.seenOk) got = await (tune(s, true)?.next(n).catch(() => [] as Album[]) || []);
   return got;
 }
 async function refill() {
-  const s = stationOf(); if (!s || busy || P.queue.length >= AHEAD) return;
+  const s = stationOf(); if (s && P.queue[0]) void albumTracks(P.queue[0]).catch(() => {});   // les morceaux de l'artiste suivant sont prêts : « suivant » répond tout de suite
+  if (!s || busy || P.queue.length >= AHEAD) return;
   busy = true; const k = keyOf(s); let ok = true;
   try {
     while (P.queue.length < AHEAD) {
-      const got = await pull(s, P.queue.length ? 2 : 1), now = stationOf(); if (!now || keyOf(now) !== k) break;
+      const got = await deezerFirst(() => pull(s, P.queue.length ? 2 : 1)) as Album[], now = stationOf(); if (!now || keyOf(now) !== k) break;
       if (!got.length) { ok = false; break; }
-      enqueue(got); if (P.state === "end") skipDisc();          // la musique attendait la suite
+      enqueue(got); if (P.queue[0]) void albumTracks(P.queue[0]).catch(() => {}); if (P.state === "end") skipDisc();          // la musique attendait la suite
     }
   } finally { busy = false; }
   fails = ok ? 0 : fails + 1; if (!ok && fails < 4) setTimeout(() => void refill(), 6000 * fails);   // réseau capricieux : on réessaie, puis on n'insiste pas
 }
 /** lance une station (toujours depuis un appui : l'iPhone n'autorise le son qu'à ce moment-là) */
 export async function startRadio(s: Station, keep?: Album | null) {
-  unlock(); tune(s); fails = 0;
-  const name = s.sc === WORLD_FM ? null : sceneById(s.sc)?.nom || "", ctx = {kind: "radio", st: s, ...(name === null ? lbl(tk("Radio du monde")) : lbl(tk("Radio · {0}"), {0: name}))};
-  if (keep && P.al === keep) { P.ctx = ctx; enqueue([], true); toast(T("Radio lancée : la suite arrive après ce morceau")); void refill(); return; }
-  toast(T("Je cherche le premier morceau…"));
-  const first = (await pull(s, 1))[0]; if (!first) { toast(T("Rien à passer pour l'instant (réseau ?). Réessaie dans un moment.")); return; }
+  unlock(); tune(s); fails = 0; heard.clear();
+  const name = s.sc === WORLD_FM ? null : sceneById(s.sc)?.nom || "", ctx = {kind: "radio", st: s, ...(name === null ? lbl(tk("Découverte · Monde entier")) : lbl(tk("Découverte · {0}"), {0: name}))};
+  if (keep && P.al === keep) { P.ctx = ctx; enqueue([], true); toast(T("Un nouvel artiste arrive après ce morceau")); void refill(); return; }
+  toast(T("Je cherche un premier artiste…"));
+  const first = (await deezerFirst(() => pull(s, 1)) as Album[])[0]; if (!first) { toast(T("Rien à passer pour l'instant (réseau ?). Réessaie dans un moment.")); return; }
   NAV.play(first, {autoplay: true, queue: [], ctx}); void refill();
 }
-export function stopRadio() { if (!isRadio()) return; P.ctx = null; enqueue([], true); toast(T("Radio arrêtée : le disque continue normalement")); }
+export function stopRadio() { if (!isRadio()) return; P.ctx = null; enqueue([], true); toast(T("Découverte arrêtée : le disque continue normalement")); }
+/** le morceau a plu : l'album en entier, depuis le début */
+export function wholeAlbum() { if (!isRadio()) return; P.ctx = null; enqueue([], true); const i = P.tracks.findIndex(t => !!t.src); if (i >= 0) playTrack(i); }
 /** à appeler une fois au démarrage */
 export function initRadio() { on("load", () => void refill()); on("state", s => { if (s === "end") void refill(); }); on("track", () => void refill()); }
 

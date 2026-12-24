@@ -170,7 +170,7 @@ describe("changer de langue", () => {
     expect(contextLine({ctx, al: null} as unknown as P)).toBe("Crate City pop");
     /* disque enregistré avant les langues (étiquette française seule) : retraduit aussi */
     expect(contextLine({ctx: {kind: "bac", label: "Bac Jazz"}, al: null} as unknown as P)).toBe("Crate Jazz");
-    expect(contextLine({ctx: {kind: "crate", label: "Bac · Été 84"}, al: null} as unknown as P)).toBe("Crate · Été 84");
+    expect(contextLine({ctx: {kind: "crate", label: "Bac · Été 84"}, al: null} as unknown as P)).toBe("Playlist · Été 84");
     expect(contextLine({ctx: {kind: "day", label: "Disque du jour"}, al: null} as unknown as P)).toBe(t("Disque du jour"));
     expect(contextLine({ctx: {kind: "scene", label: "City pop"}, al: null} as unknown as P)).toBe("City pop");
   });

@@ -1,5 +1,5 @@
 /* Carte plate du défi : contours Natural Earth (le même fichier que le globe) en Mercator, monde entier visible au départ.
-   Toucher = poser l'épingle (la première fois, la carte se rapproche) · glisser = déplacer · pincer, molette ou « + / − » = zoomer. */
+   Toucher = poser l'épingle (sur téléphone, la carte se rapproche la première fois) · glisser = déplacer · pincer, molette ou « + / − » = zoomer. */
 import {geoMercator, geoPath, geoContains, geoInterpolate} from "d3-geo";
 import {feature} from "topojson-client";
 import {COUNTRIES} from "../../data/countries";
@@ -16,10 +16,12 @@ const loadFeats = () => (feats = feats || fetch("geo/countries-110m.json").then(
 const proj = geoMercator().scale(W / (2 * Math.PI)).translate([W / 2, 0]).rotate([-11, 0]).precision(.3);
 const TOP = proj([11, 80])![1], BOTTOM = proj([11, -57])![1];
 
-/** cadrage : la carte couvre toujours la largeur ; plus petite que la fenêtre en hauteur, elle reste centrée */
+/** cadrage de départ : le monde ENTIER tient dans la fenêtre, en largeur comme en hauteur (ordinateur) */
+const fit = (w: number, h: number) => Math.min(w / W, h / (BOTTOM - TOP));
+/** la carte ne quitte jamais la fenêtre ; plus petite qu'elle, elle reste centrée */
 export function clampView(v: {z: number; x: number; y: number}, w: number, h: number) {
-  const z = Math.max(1, Math.min(ZMAX, v.z)), s = z * w / W, hw = w / s / 2, hh = h / s / 2;
-  const x = Math.max(hw, Math.min(W - hw, v.x)), mid = (TOP + BOTTOM) / 2;
+  const z = Math.max(1, Math.min(ZMAX, v.z)), s = z * fit(w, h), hw = w / s / 2, hh = h / s / 2;
+  const x = hw * 2 >= W ? W / 2 : Math.max(hw, Math.min(W - hw, v.x)), mid = (TOP + BOTTOM) / 2;
   const y = hh * 2 >= BOTTOM - TOP ? mid : Math.max(TOP + hh, Math.min(BOTTOM - hh, v.y));
   return {z, x, y, s};
 }
@@ -29,7 +31,7 @@ export function quizMap(labels: {plus: string; minus: string}, onPick: (p: {ll: 
   const box = document.createElement("div"); box.className = "qz-map";
   const s = svg("svg", {"aria-hidden": "true"}), g = svg("g", {class: "qz-g"}), land = svg("g", {class: "qz-land"}), over = svg("g", {}), grid = svg("path", {class: "qz-grid"});
   /* quadrillage tous les 30° : il remplit aussi la mer autour du monde */
-  let d = ""; for (let l = -150; l <= 180; l += 30) { const x = proj([l, 0])![0]; d += `M${x} -900V900`; } for (const l of [-60, -30, 0, 30, 60]) d += `M-200 ${proj([0, l])![1]}H1200`;
+  let d = ""; for (let l = -150; l <= 180; l += 30) { const x = proj([l, 0])![0]; d += `M${x} -900V900`; } for (const l of [-60, -30, 0, 30, 60]) d += `M0 ${proj([0, l])![1]}H${W}`;
   grid.setAttribute("d", d); g.append(grid, land, over); s.appendChild(g);
   const ctl = document.createElement("div"); ctl.className = "qz-ctl";
   const zb = (txt: string, label: string, f: number) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", label); b.addEventListener("click", () => { smooth(true); view({z: v.z * f}); }); ctl.appendChild(b); return b; };
@@ -45,11 +47,12 @@ export function quizMap(labels: {plus: string; minus: string}, onPick: (p: {ll: 
   const toMap = (px: number, py: number): LL => { const {w, h} = size(); return [v.x + (px - w / 2) / v.s, v.y + (py - h / 2) / v.s]; };
   const pin = (ll: LL, cls: string) => { const [x, y] = proj(ll)!, p = svg("g", {class: "qz-pin " + cls, transform: `translate(${x} ${y})`}), i = svg("g", {class: "qz-i"}); i.append(svg("circle", {r: "16", class: "h"}), svg("circle", {r: "7", class: "d"})); p.appendChild(i); over.appendChild(p); };
   const set = (px: number, py: number) => {
-    const m = toMap(px, py), ll = proj.invert!(m) as LL; if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return;
+    const m = toMap(px, py); if (m[0] < 0 || m[0] > W) return;   // à côté du monde
+    const ll = proj.invert!(m) as LL; if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return;
     const f = list.find(x => geoContains(x as never, ll)), c = f ? BY_NUM.get(Number(f.id)) : undefined;
     on?.classList.remove("on"); on = c ? paths.get(c.c) || null : null; on?.classList.add("on");
     over.textContent = ""; pin(ll, "me"); const first = !cur; cur = {ll, c: c ? c.c : null};
-    if (first && v.z < 2) { smooth(true); view({z: 3, x: m[0], y: m[1]}); }
+    if (first && v.z < 2 && size().w < 700) { smooth(true); view({z: 3, x: m[0], y: m[1]}); }   // petit écran : l'Europe y est minuscule
     onPick({ll, c: cur.c, name: c ? countryName(c.c, c.name) : ""});
   };
   /* ---------- gestes ---------- */
@@ -70,10 +73,10 @@ export function quizMap(labels: {plus: string; minus: string}, onPick: (p: {ll: 
   s.addEventListener("wheel", e => { e.preventDefault(); smooth(false); zoomAt(v.z * Math.exp(-e.deltaY * .0022), here(e)); }, {passive: false});
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { smooth(false); if (locked) frame(false); else view(); }) : null; ro?.observe(box); view();
   let shown: LL | null = null;
-  /* la réponse : l'épingle et le vrai lieu dans le même cadre */
+  /* la réponse : l'épingle, le vrai lieu et toute la courbe dans le même cadre */
   const frame = (soft: boolean) => {
-    if (!shown) return; const pts = [proj(shown)!, ...(cur ? [proj(cur.ll)!] : [])], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), {w, h} = size();
-    const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys), k = Math.min((w - 90) / Math.max(dx, 1), (h - 90) / Math.max(dy, 1)) * W / w;
+    if (!shown) return; const pts = [proj(shown)!, ...(cur ? [proj(cur.ll)!, ...Array.from({length: 19}, (_, i) => proj(geoInterpolate(cur!.ll, shown!)((i + 1) / 20))!)] : [])], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), {w, h} = size();
+    const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys), k = Math.min((w - 90) / Math.max(dx, 1), (h - 90) / Math.max(dy, 1)) / fit(w, h);
     smooth(soft); view({z: Math.min(5, k), x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2});
   };
   return {

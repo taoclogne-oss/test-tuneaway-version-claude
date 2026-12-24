@@ -57,5 +57,7 @@ describe("Défi : carte", () => {
   it("le monde entier tient à l'ouverture, et la carte ne quitte jamais la fenêtre", () => {
     const v = clampView({z: 1, x: 0, y: 0}, 393, 300); expect(v.s).toBeCloseTo(.393); expect(v.x).toBe(500);
     const z = clampView({z: 4, x: -900, y: -900}, 393, 300); expect(z.x).toBeCloseTo(125); expect(clampView({z: 99, x: 500, y: 0}, 393, 300).z).toBe(9);
+    /* ordinateur : large et peu haut → tout le monde reste visible, centré (avant : le haut et le bas étaient coupés) */
+    const pc = clampView({z: 1, x: 0, y: 0}, 1440, 420), top = clampView({z: 1, x: 0, y: -9999}, 1440, 420); expect(pc.x).toBe(500); expect(pc.y).toBe(top.y); expect(pc.s * 1000).toBeLessThan(1440);
   });
 });

@@ -304,7 +304,11 @@ describe("radio et minuteur", () => {
   it("radio : plus rien à passer du tout → on le dit", async () => {
     TRACKS["1"] = mkTracks(1); const {pl, eng} = await freshPlayer();
     await pl.load(album("1"), {autoplay: true, ctx: RADIO}); eng.fire("ended");
-    expect(pl.P.state).toBe("end"); expect(pl.P.msg).toContain("cherche la suite");
+    expect(pl.P.state).toBe("end"); expect(pl.P.msg).toContain("cherche l'artiste suivant");
+  });
+  it("découverte : un des trois morceaux les plus écoutés, quand Deezer le dit", async () => {
+    TRACKS["1"] = mkTracks(12).map((t, i) => ({...t, pop: i >= 9 ? 900 + i : i}));
+    for (let k = 0; k < 6; k++) { const {pl} = await freshPlayer(); await pl.load(album("1"), {autoplay: true, ctx: RADIO}); expect(pl.P.i).toBeGreaterThanOrEqual(9); }
   });
   it("radio : un disque sans extrait est passé tout seul", async () => {
     TRACKS["1"] = mkTracks(3, {noSrc: [0, 1, 2]}); TRACKS["2"] = mkTracks(3);

@@ -53,6 +53,12 @@ export function sceneArtists(sc: Scene): Artist[] {
   });
   return [...names.values()];
 }
+let ALIAS: Map<string, Artist> | null = null;
+/** l'artiste du catalogue des scènes, sous l'un ou l'autre de ses noms (« 間宮貴子 » = « Takako Mamiya ») */
+export function knownArtist(name: string): Artist | undefined {
+  if (!ALIAS) { ALIAS = new Map(); for (const sc of SCENES10) for (const a of sceneArtists(sc)) for (const n of [a.n, a.ja]) { const k = norm(n); if (k && !ALIAS.has(k)) ALIAS.set(k, a); } }
+  return ALIAS.get(norm(name));
+}
 /** genre strict : un album n'est retenu que s'il est sorti dans une décennie où l'artiste appartient au genre
  *  (date connue obligatoire). Évite qu'un artiste fasse entrer ses autres périodes, d'un autre style. */
 export const inArtistEra = (al: Pick<Album, "year">, a: Pick<Artist, "dec" | "anyEra">) => {

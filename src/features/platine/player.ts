@@ -65,6 +65,11 @@ export function setCrackle(v: boolean) { SET.crackle = !!v; crackle(); }
 
 /* ---------- radio et minuteur (radio.ts) ---------- */
 /** radio : un morceau par disque, puis le suivant (jamais de face à retourner) */
+/** le morceau qui présente le mieux l'artiste : un des trois plus écoutés de l'album (popularité Deezer), sinon un des huit premiers au hasard */
+function showcase(tr: Track[]) {
+  const ok = tr.map((_t, i) => i).filter(playable), top = ok.some(i => tr[i].pop) ? ok.sort((x, y) => (tr[y].pop || 0) - (tr[x].pop || 0)).slice(0, 3) : ok.slice(0, 8);
+  return top[Math.floor(Math.random() * top.length)];
+}
 export const isRadio = () => (P.ctx as {kind?: string} | null)?.kind === "radio";
 /** ajoute des disques à la suite ; replace = repart d'une file vide */
 export function enqueue(list: Album[], replace = false) { if (replace) P.queue = []; P.queue.push(...list); emit("queue"); save(); }
@@ -91,7 +96,7 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   if (!tr.some(t => t.src)) { setState("ready", T("Aucun extrait disponible pour ce disque.")); emit("load", al); return false; }
   const at = opts.at;
   if (at && P.tracks[at.i]) { P.i = at.i; P.side = Math.max(0, sideOfTrack(at.i)); P.pendingSeek = at.t || 0; P.started = !opts.autoplay; }
-  else if (isRadio()) { const ok = tr.map((_t, i) => i).filter(playable).slice(0, 8); P.i = ok[Math.floor(Math.random() * ok.length)]; P.side = Math.max(0, sideOfTrack(P.i)); }
+  else if (isRadio()) { P.i = showcase(tr); P.side = Math.max(0, sideOfTrack(P.i)); }
   else { P.side = 0; P.i = firstPlayable(0); }
   setState(at ? "paused" : "ready", ""); emit("load", al); emit("track", current());
   if (opts.autoplay) drop(true);
@@ -152,7 +157,7 @@ export function next() {
     unlock(); if (advance()) return;
     /* le disque suivant n'est pas encore trouvé (premier démarrage, réseau lent) : un autre morceau du même disque, jamais de silence */
     const more = P.tracks.map((_t, i) => i).filter(i => i !== P.i && playable(i)); if (more.length) { emit("queue"); startTrack(more[Math.floor(Math.random() * more.length)], 0); return; }
-    engine.pause(); setState("end", T("La radio cherche la suite…")); return;
+    engine.pause(); setState("end", T("Je cherche l'artiste suivant…")); return;
   }
   const side = P.sides[P.side]; if (!side) return;
   const k = side.idx.indexOf(P.i), rest = side.idx.slice(k + 1).filter(playable);

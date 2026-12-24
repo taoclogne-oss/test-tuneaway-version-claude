@@ -156,7 +156,7 @@ export function crateLink(c: Pick<Crate, "name" | "by" | "items">) {
 export function readCrateLink(hash: string | null | undefined): SharedCrate | null {
   const m = /#bac=([A-Za-z0-9_-]+)/.exec(hash || ""); if (!m) return null;
   try { const d = JSON.parse(ub64u(m[1])); if (!d || !Array.isArray(d.i)) return null;
-    return {name: String(d.n || T("Bac partagé")).slice(0, 40), by: String(d.b || "").slice(0, 30), items: (d.i as unknown[]).slice(0, 40).filter((x): x is unknown[] => Array.isArray(x) && !!x[0] && !!x[1]).map(x => ({a: String(x[0]).slice(0, 80), t: String(x[1]).slice(0, 80), y0: +(x[2] as number) || null, year: +(x[2] as number) || null}))};
+    return {name: String(d.n || T("Playlist partagée")).slice(0, 40), by: String(d.b || "").slice(0, 30), items: (d.i as unknown[]).slice(0, 40).filter((x): x is unknown[] => Array.isArray(x) && !!x[0] && !!x[1]).map(x => ({a: String(x[0]).slice(0, 80), t: String(x[1]).slice(0, 80), y0: +(x[2] as number) || null, year: +(x[2] as number) || null}))};
   } catch (e) { return null; }
 }
 

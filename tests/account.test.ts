@@ -122,7 +122,7 @@ describe("compte : un autre appareil", () => {
     await d.acc.signIn(MAIL, PASS);
     const done = d.acc.settle("auto");
     await vi.waitFor(() => expect(sheetText()).toContain("Quelle collection garder ?"));
-    expect(sheetText()).toContain("1 bac"); expect(sheetText()).toContain("2 bacs");
+    expect(sheetText()).toContain("1 playlist"); expect(sheetText()).toContain("2 playlists");
     [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith("Celle de ce téléphone"))!.click();
     expect(await done).toBe("done");
     expect(backup()!.rev).toBe(2);

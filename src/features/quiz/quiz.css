@@ -79,5 +79,8 @@
 .qz-day.done{background:var(--card2);color:var(--ink)}.qz-day.done i{font-size:var(--fs-lg)}
 .qz-sub{font-size:var(--fs-sm)}
 .qz-streak{margin-top:10px;font-weight:650;color:var(--cop2)}
-@media (min-width:700px){.quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}.qz-map{max-height:none}}
+@media (min-width:700px){.quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}.qz-map{max-height:none}
+  .quiz .fin>.big{max-width:640px;margin:10px auto 0}                 /* fin de partie : boutons au centre, comme le reste */
+  .qz-decs{grid-template-columns:repeat(8,1fr)}                         /* les époques sur une ligne : plus de place pour la carte */
+}
 @media (max-height:700px){.qz-ask{padding:10px 20px}.qz-disc{width:64px;height:64px}.qz-dec{height:40px}.qz-map{min-height:150px}}

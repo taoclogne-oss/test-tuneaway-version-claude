@@ -9,8 +9,10 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **« Ton année »** (Collection › Passeport) : bilan en 7 pages (disques, kilomètres « parcourus » sur la carte, pays, genres, époque, artiste) puis une image à partager. S'ouvre à partir de 5 disques. Calculé sur le téléphone, rien n'est envoyé.
 - Image du passeport de la semaine redessinée aux couleurs actuelles (elle était restée en marron, ancienne version).
 - **Correction** : le style du menu « Écouter en entier » débordait sur toutes les listes de disques (décalage de 16 px, filet en double). Existe aussi dans la vraie app.
-- **Radio sans fin** : un morceau par disque, puis le suivant. Radio du monde (Platine vide), radio d'un genre ou d'une scène (fiche dans l'Atlas : uniquement ce genre), ou « Continuer en radio » sous le disque en cours. Si le disque suivant tarde (réseau lent), un autre morceau du même disque : jamais de silence.
-- **Minuteur** (Platine, à côté de la radio) : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.
+- **Découverte** (d'abord appelée « Radio », renommée après l'avis de Tao du 24/12) : un morceau par artiste, puis un autre artiste, sans fin. « Découvrir des artistes » sur la Platine vide (monde entier) ou dans une fiche de l'Atlas (uniquement ce genre), ou bouton « Découverte » sous le disque. Le morceau s'affiche en grand ; il plaît → « Plus de … » (albums de l'artiste) ou « Tout l'album ». Un des trois morceaux les plus écoutés de l'album quand Deezer le dit, sinon au hasard. L'artiste suivant est prêt d'avance (0,1 s au lieu de 9 s) : la recherche passe d'abord par Deezer.
+- **Platine** : « Ranger » → « Playlist », « Vinyle » → « Shop » (avis de Tao). Les bacs personnels s'appellent « Playlists » partout ; l'onglet Bac garde son nom.
+- **Défi sur ordinateur** (avis de Tao) : le monde entier visible sans bouger la carte, plus de zoom automatique au premier clic, époques sur une ligne, boutons de fin centrés.
+- **Minuteur** (Platine, à côté de « Découverte ») : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.
 - **Shop jamais vide** : disques vus récemment, écoutés récemment, et « Le rayon du jour » (six disques de la Sélection, renouvelés chaque jour). Les rangées ne collent plus au bord gauche.
 - **Bibliothèque** : une section dépliée (« Tout voir ») se trie (récents, artiste, année) et se filtre ; vide, elle propose deux boutons pour commencer.
 - **Bouton « retour » du téléphone** : il ferme la fiche ouverte, puis revient à l'écran d'avant, puis à l'Atlas, au lieu de quitter l'app.
@@ -24,7 +26,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 ## Pas vérifié sur un vrai iPhone
 - Défi : le son qui part tout seul à la manche suivante ; pincer la carte ; le menu de partage.
 - « Ton année » : le partage de l'image.
-- Radio : l'enchaînement des disques écran verrouillé ; minuteur écran verrouillé.
+- Découverte : l'enchaînement des disques écran verrouillé ; minuteur écran verrouillé.
 - Bouton retour : un vrai Android ; sur iPhone, le glissement depuis le bord gauche.
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 

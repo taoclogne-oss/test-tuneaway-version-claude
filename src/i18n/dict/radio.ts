@@ -1,16 +1,19 @@
-/* Radio et minuteur : texte français → [en, es, de, it, ja] */
+/* Mode découverte et minuteur : texte français → [en, es, de, it, ja] */
 import type {Dict} from "../i18n";
 export const RADIO: Dict = {
-  "Radio": ["Radio", "Radio", "Radio", "Radio", "ラジオ"],
-  "Sans fin, un morceau par disque": ["Endless, one track per record", "Sin fin, un tema por disco", "Endlos, ein Stück pro Platte", "Senza fine, un brano per disco", "エンドレス、1枚につき1曲"],
-  "La radio cherche la suite…": ["The radio is looking for what's next…", "La radio busca lo siguiente…", "Das Radio sucht das nächste Stück…", "La radio cerca il seguito…", "次の曲を探しています…"],
+  "Découvrir des artistes": ["Discover artists", "Descubrir artistas", "Künstler entdecken", "Scopri artisti", "アーティストを発見"],
+  "Un morceau de chacun, puis le suivant": ["One track from each, then the next", "Un tema de cada uno y al siguiente", "Ein Stück von jedem, dann weiter", "Un brano di ciascuno, poi il prossimo", "1人1曲ずつ、次々と"],
+  "Découverte · Monde entier": ["Discovery · Whole world", "Descubrimiento · Todo el mundo", "Entdecken · Ganze Welt", "Scoperta · Tutto il mondo", "発見 · 全世界"],
+  "Découverte · {0}": ["Discovery · {0}", "Descubrimiento · {0}", "Entdecken · {0}", "Scoperta · {0}", "発見 · {0}"],
+  "Un nouvel artiste arrive après ce morceau": ["A new artist is coming after this track", "Después de este tema llega un artista nuevo", "Nach diesem Stück kommt ein neuer Künstler", "Dopo questo brano arriva un nuovo artista", "この曲のあと、新しいアーティストが流れます"],
+  "Je cherche un premier artiste…": ["Finding a first artist…", "Buscando un primer artista…", "Ich suche einen ersten Künstler…", "Cerco un primo artista…", "最初のアーティストを探しています…"],
+  "Je cherche l'artiste suivant…": ["Finding the next artist…", "Buscando al siguiente artista…", "Ich suche den nächsten Künstler…", "Cerco il prossimo artista…", "次のアーティストを探しています…"],
+  "Découverte arrêtée : le disque continue normalement": ["Discovery off: the record carries on as usual", "Descubrimiento parado: el disco sigue con normalidad", "Entdecken aus: Die Platte läuft normal weiter", "Scoperta spenta: il disco continua normalmente", "発見モード停止：レコードは通常どおり続きます"],
+  "Artiste suivant · {0}": ["Next artist · {0}", "Siguiente artista · {0}", "Nächster Künstler · {0}", "Prossimo artista · {0}", "次のアーティスト · {0}"],
+  "Plus de {0}": ["More from {0}", "Más de {0}", "Mehr von {0}", "Altro di {0}", "{0}をもっと"],
+  "Tout l'album": ["Whole album", "Todo el álbum", "Ganzes Album", "Tutto l'album", "アルバム全曲"],
   "Minuteur terminé. Bonne nuit !": ["Timer finished. Good night!", "Temporizador terminado. ¡Buenas noches!", "Timer abgelaufen. Gute Nacht!", "Timer terminato. Buona notte!", "タイマー終了。おやすみなさい！"],
-  "Radio du monde": ["World radio", "Radio del mundo", "Weltradio", "Radio del mondo", "世界のラジオ"],
-  "Radio · {0}": ["Radio · {0}", "Radio · {0}", "Radio · {0}", "Radio · {0}", "ラジオ · {0}"],
-  "Radio lancée : la suite arrive après ce morceau": ["Radio on: more music after this track", "Radio en marcha: más música después de este tema", "Radio läuft: Nach diesem Stück geht es weiter", "Radio avviata: il seguito arriva dopo questo brano", "ラジオ開始：この曲のあとに続きます"],
-  "Je cherche le premier morceau…": ["Finding the first track…", "Buscando el primer tema…", "Ich suche das erste Stück…", "Cerco il primo brano…", "最初の曲を探しています…"],
   "Rien à passer pour l'instant (réseau ?). Réessaie dans un moment.": ["Nothing to play right now (network?). Try again in a moment.", "Nada que poner por ahora (¿red?). Inténtalo en un momento.", "Gerade nichts zu spielen (Netz?). Versuch es gleich noch einmal.", "Niente da mettere per ora (rete?). Riprova tra poco.", "今は再生できる曲がありません（通信？）。少し待ってからもう一度お試しください。"],
-  "Radio arrêtée : le disque continue normalement": ["Radio off: the record carries on as usual", "Radio parada: el disco sigue con normalidad", "Radio aus: Die Platte läuft normal weiter", "Radio spenta: il disco continua normalmente", "ラジオ停止：レコードは通常どおり続きます"],
   "Minuteur": ["Sleep timer", "Temporizador", "Timer", "Timer", "タイマー"],
   "Encore {n} minute": ["{n} minute left", "Queda {n} minuto", "Noch {n} Minute", "Ancora {n} minuto", "残り{n}分"],
   "Encore {n} minutes": ["{n} minutes left", "Quedan {n} minutos", "Noch {n} Minuten", "Ancora {n} minuti", "残り{n}分"],
@@ -19,7 +22,5 @@ export const RADIO: Dict = {
   "La musique s'arrêtera dans {0} min": ["The music will stop in {0} min", "La música se parará en {0} min", "Die Musik stoppt in {0} Min.", "La musica si fermerà tra {0} min", "{0}分後に音楽が止まります"],
   "Minuteur coupé": ["Timer off", "Temporizador desactivado", "Timer aus", "Timer disattivato", "タイマーを解除しました"],
   "Couper le minuteur": ["Turn off the timer", "Desactivar el temporizador", "Timer ausschalten", "Disattiva il timer", "タイマーを解除"],
-  "Radio en marche": ["Radio on", "Radio en marcha", "Radio läuft", "Radio accesa", "ラジオ再生中"],
-  "Continuer en radio": ["Carry on as radio", "Seguir en radio", "Als Radio weiter", "Continua in radio", "ラジオで続ける"],
   "Encore {0} min": ["{0} min left", "Quedan {0} min", "Noch {0} Min.", "Ancora {0} min", "残り{0}分"]
 };
