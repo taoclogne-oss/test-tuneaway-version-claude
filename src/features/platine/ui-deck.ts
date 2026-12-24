@@ -107,8 +107,7 @@ function header(sub: string) {
   const vy = svgBtn("ib dk-press", ICON.vinyl, T("Pressage du vinyle"), () => openPressage());
   /* « Finition » : couleur + matériau de la platine, réglés en direct de la même façon */
   const fin = svgBtn("ib dk-finish", ICON.deck, T("Finition de la platine"), () => openFinish());
-  const x = svgBtn("ib", ICON.down, T("Réduire"), () => NAV.go(NAV.back || "atlas"));
-  const acts = el("div", "dk-acts"); acts.append(vy, fin, x); h.append(t, acts); return h;
+  const acts = el("div", "dk-acts"); acts.append(vy, fin); h.append(t, acts); return h;
 }
 /** « Écouter en entier » : le morceau en cours (ou le disque) sur Deezer, Spotify, Apple Music ou YouTube Music */
 function listenBtn(al: Album) {

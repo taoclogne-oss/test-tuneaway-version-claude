@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+/* planche des genres : styles.html?z=2&nu=1 (sans disque) &id=studio (une seule) */
+import "/src/design/tokens.css"; import "/src/features/platine/platine.css";
+import {turntable} from "/src/features/platine/turntable.ts"; import {lookFor, GAUGE} from "/src/features/platine/models.ts"; import {finishTexture} from "/src/features/platine/finish.ts"; import {STYLES, under, over} from "/tools/platines/styles.js";
+const q = new URLSearchParams(location.search), z = +(q.get("z") || 2), only = q.get("id"), nu = q.get("nu"), BW = 400, BH = 322;
+document.head.insertAdjacentHTML("beforeend", `<style>body{margin:0;background:#09090B;color:#fff;font-family:"Inter Tight Variable","Segoe UI",sans-serif}main{display:grid;grid-template-columns:repeat(${only ? 1 : 2},${BW * z}px);gap:40px 40px;padding:26px 28px 44px;width:max-content}h2{margin:0 0 14px;font-size:32px;font-weight:700;display:flex;gap:14px;align-items:baseline}h2 b{background:#FF6B1F;color:#000;padding:1px 14px}h2 small{font-size:20px;font-weight:500;color:#c4c4ca}.bx{height:${BH * z}px;display:grid;place-items:center}.rg-arm{transition:none!important}.tt-hit{display:none}.rega>svg{overflow:visible}.ov{pointer-events:none}.rg-label{background:#FF6B1F!important}.rg-label span{color:#0c0c0d!important}</style>`);
+const main = document.body.appendChild(document.createElement("main"));
+const card = (i, nom, esprit, w, view) => { const s = main.appendChild(document.createElement("section")); s.innerHTML = `<h2><b>${i}</b>${nom}<small>${esprit}</small></h2><div class="bx"></div>`; w.style.width = Math.min(BW / view[2], BH / view[3]) * view[2] * z + "px"; s.lastChild.append(w); if (nu) w.querySelectorAll(".rg-flip,.rg-sheen").forEach(e => e.remove()); };
+const al = {t: "", a: "", id: "x"};
+if (!only) { const w = turntable(al, lookFor({}, "ref"), {model: "ref"}); if (!nu) w.querySelector(".rg-arm").style.setProperty("--arm", "39deg"); w.querySelector(".rg-label").textContent = ""; card(1, "Audiophile", "la platine par défaut", w, GAUGE.ref.view); }
+STYLES.forEach((m, i) => {
+  if (only && !only.split(",").includes(m.id)) return; const [x, y, W, H] = m.view, u = "st" + i + "_", t = turntable(al, undefined, {model: "ref"}), w = document.createElement("div"), sv = b => `<svg class="ov" viewBox="${x} ${y} ${W} ${H}">${b}</svg>`;
+  w.className = "rega"; const v = {"--ar": W + "/" + H, "--dx": (130 - x) / W * 100 + "%", "--dy": (140 - y) / H * 100 + "%", "--dw": 243 / W * 100 + "%"}; for (const k in v) w.style.setProperty(k, v[k]);
+  w.innerHTML = sv(under(m, u, nu)); w.append(t.querySelector(".rg-flip"), t.querySelector(".rg-sheen")); w.insertAdjacentHTML("beforeend", sv(over(m, u, !nu))); w.querySelector(".rg-label").textContent = "";
+  w.querySelectorAll("[data-tex]").forEach(async e => { const [mat, color] = e.dataset.tex.split("/"); const url = await finishTexture({mat, color}); if (url) e.setAttribute("href", url); });
+  card(i + 2, m.nom, m.esprit, w, m.view);
+});
+</script></body>
