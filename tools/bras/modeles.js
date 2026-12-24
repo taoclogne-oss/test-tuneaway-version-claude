@@ -5,10 +5,11 @@ const M = {
   al: [[0, "#5f6268"], [.18, "#aeb1b7"], [.33, "#f3f4f6"], [.5, "#c6c9ce"], [.8, "#878a91"], [1, "#5d6066"]],
   bk: [[0, "#050506"], [.16, "#24262a"], [.29, "#777b83"], [.4, "#36383d"], [.7, "#141517"], [.92, "#33353a"], [1, "#0a0a0b"]],
   wd: [[0, "#2e160a"], [.18, "#74401f"], [.33, "#d29560"], [.5, "#9c5a2e"], [.8, "#582c14"], [1, "#2c1408"]],
+  gr: [[0, "#232529"], [.17, "#4d5157"], [.32, "#a3a8b0"], [.46, "#70757c"], [.8, "#3d4046"], [1, "#26282c"]],
   gd: [[0, "#4a350f"], [.14, "#a27a2c"], [.29, "#fff3c9"], [.42, "#e3bd64"], [.7, "#8f6a22"], [.9, "#d9b25a"], [1, "#4f3910"]],
   wh: [[0, "#8f9093"], [.16, "#cfd0d2"], [.32, "#ffffff"], [.6, "#e4e4e3"], [.86, "#b4b4b4"], [1, "#858689"]],
 };
-const T = {ch: ["#5a5d63", "#a4a8af", "#eceef1", "#fff"], al: ["#6a6d73", "#a9acb2", "#dfe1e5", "#fff"], gd: ["#5d4415", "#b98f3c", "#f2d68a", "#fff6d8"], bk: ["#0b0b0c", "#26282c", "#53565d", "#a5a9b1"]};
+const T = {ch: ["#5a5d63", "#a4a8af", "#eceef1", "#fff"], al: ["#6a6d73", "#a9acb2", "#dfe1e5", "#fff"], in: ["#50535a", "#8d9198", "#c9ccd2", "#f3f4f6"], gd: ["#5d4415", "#b98f3c", "#f2d68a", "#fff6d8"], bk: ["#0b0b0c", "#26282c", "#53565d", "#a5a9b1"]};
 const f = n => +n.toFixed(2);
 
 export function kit(u) {
@@ -199,6 +200,15 @@ export const LUXE = [
   base: k => ombre0(27) + `<circle r="27" fill="${k.url("gd")}" stroke="#000" stroke-opacity=".6" stroke-width=".5"/><circle r="24.4" fill="#111214"/><circle r="24.4" fill="${k.url("pl")}" opacity=".5"/>` + k.line(ringTicks(19.6, 60, 2.8), "#e3bd64", .8, .5) + `<circle r="17" fill="none" stroke="#e3bd64" stroke-opacity=".7" stroke-width=".6"/>`,
   art: k => k.box(-5, -51, 10, 5, "gd", 1.2) + k.box(-11.6, -47, 23.2, 18, "bk", 1.8) + k.box(-11.9, -42, 23.8, 7, "gd", .8) + k.knurl(-11.9, -42, 23.8, 7, 21, .6) + k.tube("M0 -30V12", 5.2, "gd") + k.tube(S1, 5.4, "bk") + k.box(-4.8, 17.6, 9.6, 4, "gd", .8) + k.box(-17, -7, 34, 14, "bkh", 2) + k.box(-6.6, -17, 13.2, 35, "bk", 2) + k.line("M-6.6 -13.4h13.2M-6.6 14.2h13.2", "#e3bd64", .9, .9) + k.screw(-13, 0, 2, 40, "#e3bd64") + k.screw(13, 0, 2, 100, "#e3bd64") + `<circle r="7.6" fill="#d9b25a" stroke="#000" stroke-opacity=".6" stroke-width=".6"/><circle r="7.6" fill="${k.url("dm")}" opacity=".8"/>` + k.line("M-4 4L4 -4", "#000", .7, 1.2) + bloc(k, {trou: "fente", bague: "gd", c1: "#0e0f10", c2: "#26272a", lift: "#e3bd64"})},
 ];
+
+/* ---------- Inox massif (E, choix de Tao) : tête à deux fentes et deux vis, touches de gris ---------- */
+const inox = c => k => k.box(-3, -55, 6, 6, c.bout, 1) + k.box(-13.2, -51, 26.4, 21, c.poids, 1.4) + (c.bande ? k.box(-13.4, -45.4, 26.8, 9.4, c.bande, .6) : "") + k.line("M-13.2 -48.8h26.4M-13.2 -32.2h26.4", "#000", .3, .5) + k.tube("M0 -30V12", 6, "in") + k.tube(S1, 6.6, "in") +
+  k.box(-20.4, -15.5, 8, 31, c.disque + "h", 1.6) + k.line("M-18.4 -15v30", "#000", .35, .6) + k.box(-22.4, -6, 2.4, 12, "bkh", .8) + k.box(11, -7, 8, 14, c.disque + "h", 1.4) + k.box(19, -4, 3.4, 8, "alh", 1) + k.box(-12.6, -11.6, 25.2, 23.2, c.corps, 2.6) + k.box(-5, -18, 10, 7, c.cols, 1.4) + k.box(-5, 11, 10, 8, c.cols, 1.4) + k.line("M-5 14.6h10", "#000", .4, .5) + flat(k, 9.2, c.cap) + `<circle r="5.6" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".55"/>` + k.screw(0, 0, 1.8) + bloc(k, {trou: "fente", bague: c.bague, lift: "#a9adb4"});
+export const INOX = [
+  {id: "e1", nom: "Gris léger", esprit: "bande et bagues grises", c: {bout: "al", poids: "al", bande: "gr", disque: "al", corps: "al", cols: "gr", cap: "#a4a7ad", bague: "gr"}},
+  {id: "e2", nom: "Gris équilibré", esprit: "corps gris, reste en inox", c: {bout: "gr", poids: "al", bande: "gr", disque: "al", corps: "gr", cols: "al", cap: "#b4b7bd", bague: "al"}},
+  {id: "e3", nom: "Gris affirmé", esprit: "corps et contrepoids gris", c: {bout: "al", poids: "gr", bande: "", disque: "gr", corps: "gr", cols: "al", cap: "#a9acb2", bague: "gr"}},
+].map(m => ({...m, rest: 0, ombre: [S1, 7.4, 26], base: k => ombre0(22) + flat(k, 22, "#2a2b2f") + flat(k, 18.4, "#8b8f96") + k.screw(-15, 9, 1.4) + k.screw(15, 9, 1.4, 90), art: inox(m.c)}));
 
 let n = 0;
 /** pose un modèle sur une platine déjà dessinée */
