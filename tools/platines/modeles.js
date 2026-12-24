@@ -97,3 +97,53 @@ export const PLATINES = [
     knob(27, 229, 11, BK, 28) + t(28, 246.4, "START · STOP", ink, 3.6) + push(56, 243, 5.6, BK, "33", "#fff", 4) + push(72, 247.4, 5.6, BK, "45", "#fff", 4) + led(53, 234) + led(70, 238.6, 1.4, 0) +
     knob(23, 44, 8, BK) + t(23, 57.4, "POWER", ink, 3.6) + brand(252, 11.5, INK2, 7) + arm("p6") + rest(STEEL) + lever(317, 122, STEEL, "#dcd6c6") + t(317, 140, "CUE", INK2) + knob(340, 104, 6.6, BK, 30) + t(338, 119, "ANTI-SKATE", INK2, 3.8) + fader(341, 158, 88, "#050506", E, "#222", INK2) + led(355, 202) + lamp(270, 244, STEEL); }},
 ];
+
+/* ---------- 2e planche (24/12, « Fais style Audio-Technica ») : l'esprit de six vraies platines, sans marque ni logo ---------- */
+const RUB = "repeating-radial-gradient(circle,#0b0b0c 0 1.5%,#19191b 1.5% 3%)", BTN = "linear-gradient(160deg,#4d5055,#1b1c1e)", SIL = "linear-gradient(160deg,#fbfbfc,#a5a8ad 45%,#dfe1e3 62%,#84878c)";
+const strobe = (r, col) => dots(r, col, "1.35 2.85", 2.2) + dots(r - 4, col, "1 2.6", 1.4);
+/** commandes communes ; m = métal des boutons, tx = encre des boutons, ink = encre du châssis */
+const right = ({m, ink, tip, cap, line = LED, slot = "#050506", kb = STEEL, y = 160, h = 90}) => lever(317, 122, STEEL, tip) + t(317, 140, "CUE", ink) + knob(340, 104, 6.4, kb, 30) + t(338, 119, "ANTI-SKATE", ink, 3.8) + fader(341, y, h, slot, cap, line, ink) + led(355, y + h / 2) + lamp(268, 247, m);
+const dj = (top, front, noise, ink, m, tx, dot, name) => body(top, front, noise, 9, 13) + brand(12, 9, name, 9) +
+  platter(STEEL, {step: 99, mat: RUB, extra: o(130, 140, 109.4, `background:${dot === "#fff" ? "linear-gradient(135deg,#2a2b2e,#111213)" : "linear-gradient(135deg,#f2f3f4,#b9bcc1)"}`) + strobe(107.6, dot)}) +
+  key(9, 226, 31, 27, m, "START<br>STOP", tx, 4.8, 2) + key(45, 241, 16, 12, m, "33", tx, 5, 2) + key(65, 246, 16, 12, m, "45", tx, 5, 2) + led(53, 236.4) + led(73, 241.6, 1.5, 0) +
+  o(21, 46, 13, "background:rgba(0,0,0,.35)") + knob(21, 46, 10.6, m === SIL ? STEEL : DARK) + t(21, 63.6, "POWER", ink);
+
+export const AUDIO = [
+{id: "nuit", nom: "Noir total", esprit: "façon AT-LP7X", art: () => {
+  const ink = "rgba(235,235,238,.66)";
+  return body("linear-gradient(150deg,#313337,#1c1d1f 40%,#161718 70%,#232427)", "linear-gradient(180deg,#060607,#54575c 12%,#26282b 30%,#141516 78%,#2e3033)", grain("na", "1.1", 2, WB, .1) + grain("nb", "1.1", 2, BW, .22, 9), 15, 17) + brand(17, 11, "#e4e4e7", 8.6) +
+    platter(spun("#101113", "#2a2c2f", "#7b7f85"), {step: 100, mat: "#0a0a0b", extra: o(130, 140, 108.6, `box-shadow:0 0 0 ${u(.5)} rgba(0,0,0,.8),0 0 0 ${u(.9)} rgba(255,255,255,.22)`)}) +
+    push(24, 232, 13, BTN) + o(24, 232, 10.8, `box-shadow:inset 0 0 0 ${u(.4)} rgba(255,255,255,.2)`) + t(24, 232, "START<br>STOP", "#f4f4f5", 4.4, 40) + push(50, 243, 6.4, BTN, "33", "#f4f4f5", 4.8) + push(68, 248.6, 6.4, BTN, "45", "#f4f4f5", 4.8) + led(46, 232.8) + led(64, 238.6, 1.5, 0) +
+    knob(23, 48, 10, DARK) + t(23, 63.6, "POWER", ink) + arm("a1") + rest(DARK, "#000") + right({m: DARK, ink, tip: "#050506", cap: BTN, kb: DARK, y: 156, h: 88}); }},
+
+{id: "cristal", nom: "Cristal", esprit: "façon AT-LP2022, transparente", art: () => {
+  const ink = "rgba(240,244,248,.8)", G = "linear-gradient(135deg,rgba(226,236,244,.34),rgba(190,204,216,.13) 30%,rgba(206,220,232,.22) 55%,rgba(180,196,210,.1) 75%,rgba(230,240,248,.3))";
+  const foot = (x, y) => o(x, y + 1.5, 13.4, "background:rgba(0,0,0,.5)") + o(x, y, 11.5, `background:${STEEL};box-shadow:inset 0 0 0 ${u(.5)} rgba(255,255,255,.6),inset 0 0 0 ${u(2.6)} rgba(0,0,0,.22)`) + o(x, y, 4, `background:#1b1c1e;box-shadow:0 0 0 ${u(.4)} rgba(255,255,255,.5)`);
+  return b(2, 4, 356, 272, `border-radius:${u(9)};background:linear-gradient(180deg,rgba(210,224,236,.5),rgba(150,168,184,.35) 94%,rgba(240,248,255,.95) 96%,rgba(170,188,204,.6));box-shadow:0 ${u(9)} ${u(20)} rgba(0,0,0,.7)`) + b(2, 2, 356, 259, `border-radius:${u(9)};background:#17191c`) + b(2, 2, 356, 259, `border-radius:${u(9)};background:${G}`) +
+    svg(`<path d="M3 236L120 2h44L34 260H3z" fill="#fff" opacity=".07"/><path d="M211 260L340 2h14L226 260z" fill="#fff" opacity=".08"/>`) +
+    /* ce qu'on voit à travers : moteur, courroie, circuit, câble */
+    b(250, 172, 62, 48, `background:linear-gradient(150deg,#2b2e33,#0f1012);border-radius:${u(3)};box-shadow:0 ${u(2)} ${u(4)} rgba(0,0,0,.6),inset 0 0 0 ${u(.4)} rgba(255,255,255,.3)`) + [[254, 176], [308, 176], [254, 216], [308, 216]].map(([x, y]) => o(x, y, 1.6, `background:${STEEL}`)).join("") +
+    svg(`<g fill="none" stroke-linecap="round"><path d="M262 188h16v9h20M262 204h10v6h28M284 182v8h14" stroke="#c9a46a" stroke-width=".7" opacity=".85"/><path d="M290 92C280 116 262 138 268 172" stroke="#0a0a0b" stroke-width="3"/><path d="M290 92C280 116 262 138 268 172" stroke="#5b5f66" stroke-width=".6"/></g><circle cx="288" cy="203" r="2.2" fill="#0a0a0b" stroke="#888" stroke-width=".4"/><rect x="263" y="191" width="8" height="8" fill="#08080a" stroke="#777" stroke-width=".4"/>`) +
+    b(3, 3, 354, 257, `border-radius:${u(8)};box-shadow:inset 0 0 0 ${u(.8)} rgba(245,250,255,.75),inset 0 0 0 ${u(2.6)} rgba(200,216,230,.16),inset 0 0 ${u(10)} rgba(220,236,250,.22)`) +
+    foot(18, 18) + foot(342, 18) + foot(18, 246) + brand(36, 9, "#f4f7fa", 8.6) +
+    o(130, 143, 116, `background:rgba(0,0,0,.4);filter:blur(${u(3)})`) + o(130, 140, 113, `background:conic-gradient(from 30deg,rgba(190,206,220,.5),rgba(245,250,255,.95) 8%,rgba(190,206,220,.45) 18%,rgba(150,168,184,.4) 34%,rgba(225,238,248,.8) 50%,rgba(250,253,255,.98) 58%,rgba(190,206,220,.45) 68%,rgba(150,168,184,.4) 84%,rgba(190,206,220,.5));box-shadow:inset 0 0 0 ${u(.7)} #fff,inset 0 0 0 ${u(3)} rgba(40,48,56,.28),inset 0 0 0 ${u(3.5)} rgba(255,255,255,.55)`) + o(130, 140, 108, `box-shadow:0 0 0 ${u(1.1)} rgba(12,13,14,.75)`) + o(130, 140, 97, "background:rgba(8,9,10,.75)") +
+    push(28, 219, 11.6, SIL) + t(28, 219, "START<br>STOP", "#0c0d0f", 4.2, 40) + push(46, 241, 6.2, SIL, "33", "#0c0d0f", 4.6) + push(63.6, 249, 6.2, SIL, "45", "#0c0d0f", 4.6) + led(39.6, 249.6) + led(56, 255.6, 1.5, 0) +
+    knob(22, 54, 8.6, STEEL) + t(22, 68, "POWER", ink) + arm("a2") + rest(STEEL) + lever(317, 122, STEEL, "#17181a") + t(317, 140, "CUE", ink) + knob(340, 104, 6.4, STEEL, 30) + t(338, 119, "ANTI-SKATE", ink, 3.8) + fader(341, 158, 90, "rgba(5,6,7,.9)", SIL, "#111", ink) + led(355, 203) + lamp(268, 244, STEEL); }},
+
+{id: "dj", nom: "DJ noire", esprit: "façon AT-LP120X", art: () => dj("linear-gradient(150deg,#3b3d41,#232427 45%,#1a1b1d 75%,#2b2c2f)", "linear-gradient(180deg,#060607,#4b4e53 14%,#232528 45%,#101112)", grain("da", "1.2", 2, WB, .16), "rgba(238,238,240,.72)", BTN, "#f4f4f5", "#fff", "#e4e4e7") + arm("a3") + rest(STEEL) + right({m: STEEL, ink: "rgba(238,238,240,.72)", tip: "#050506", cap: SIL, line: "#111"})},
+
+{id: "djargent", nom: "DJ argent", esprit: "façon AT-LP120X argentée", art: () => dj("linear-gradient(150deg,#d9dbde,#b2b5ba 45%,#c4c7cb 70%,#989ba1)", "linear-gradient(180deg,#0b0c0d,#4a4d52 14%,#232528 45%,#101112)", grain("ea", "1.2", 2, WB, .3) + grain("eb", "1.2", 2, BW, .1, 8), "rgba(24,25,28,.82)", SIL, "#111214", "#141416", "#1a1b1d") + arm("a4") + rest(STEEL) + right({m: STEEL, ink: "rgba(24,25,28,.82)", tip: "#111", cap: SIL, line: "#111", slot: "#0b0b0c"})},
+
+{id: "palissandre", nom: "Palissandre", esprit: "façon AT-LPW50", art: () => {
+  const ink = "rgba(255,236,222,.76)";
+  return body("linear-gradient(100deg,#6a2c1c,#4a1a11 35%,#77331f 62%,#451710)", "linear-gradient(180deg,#120503,#8a4029 13%,#54200f 45%,#2c0e07)", `<i style="left:0;top:0;width:${u(360)};height:${u(280)};mix-blend-mode:multiply">${grain("pa", ".0045 .22", 4, "0 0 0 0 .07  0 0 0 0 .01  0 0 0 0 0  5 0 0 0 -2.1", .95, 11)}</i>` + grain("pb", ".006 1.1", 3, "0 0 0 0 .05  0 0 0 0 .01  0 0 0 0 0  3.4 0 0 0 -1.5", .6, 4) + `<i style="left:0;top:0;width:${u(360)};height:${u(280)};background:linear-gradient(125deg,rgba(255,220,190,.2),rgba(255,220,190,0) 34%,rgba(255,220,190,.1) 60%,rgba(0,0,0,.16))"></i>`, 4, 15) + brand(12, 9, "#ffe9dc", 9) +
+    platter(STEEL, {step: 103, mat: RUB}) + push(24, 233, 13.4, SIL) + o(24, 233, 11.2, `box-shadow:inset 0 0 0 ${u(.4)} rgba(0,0,0,.35)`) + t(24, 233, "START<br>STOP", "#0c0d0f", 4.5, 40) + push(50, 244, 6.4, SIL, "33", "#0c0d0f", 4.8) + push(68, 249.8, 6.4, SIL, "45", "#0c0d0f", 4.8) + led(46, 233.6) + led(64, 239.6, 1.5, 0) +
+    knob(21, 46, 10.4, STEEL) + t(21, 62.4, "POWER", ink) + arm("a5") + rest(STEEL) + right({m: STEEL, ink, tip: "#1a0805", cap: SIL, line: "#111", y: 158}); }},
+
+{id: "halo", nom: "Halo", esprit: "façon Hotaru, plateau lumineux", art: () => {
+  const ink = "rgba(240,238,236,.7)";
+  return body("radial-gradient(circle at 36% 51%,#5a2a10 0 42%,#2a1810 52%,#151516 68%,#101011)", "linear-gradient(180deg,#060607,#4a4540 13%,#1f1e1e 45%,#0e0e0f)", grain("ha", "1.1", 2, WB, .08), 24, 15) + brand(24, 11, "#f1ece8", 8) +
+    o(130, 140, 121, `background:rgba(255,107,31,.55);filter:blur(${u(8)})`) + o(130, 140, 115.4, `background:radial-gradient(circle,#ff6b1f 0 80%,#ff7d36 86%,#ffc49c 92%,#ff8a48 96%,#e2520c 100%);box-shadow:inset 0 0 0 ${u(.6)} rgba(255,240,228,.85),0 0 ${u(5)} rgba(255,107,31,.8)`) + o(130, 140, 106, `box-shadow:0 0 0 ${u(.5)} rgba(255,240,228,.6)`) + o(130, 140, 98.6, `background:rgba(60,18,2,.65);filter:blur(${u(1.4)})`) + o(130, 140, 97, "background:#0b0b0c") +
+    push(27, 236, 12.4, BTN) + t(27, 236, "START<br>STOP", "#f4f4f5", 4.3, 40) + push(51, 246, 6.2, BTN, "33", "#f4f4f5", 4.7) + push(68.4, 250.4, 6.2, BTN, "45", "#f4f4f5", 4.7) + led(43.8, 253.4) + led(60, 257, 1.5, 0) +
+    knob(26, 47, 9, DARK) + t(26, 61.4, "POWER", ink) + arm("a6") + rest(DARK, "#000") + right({m: DARK, ink, tip: "#050506", cap: BTN, kb: DARK, y: 154, h: 86}); }},
+];
