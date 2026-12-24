@@ -47,5 +47,5 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
-2. Contrôle automatique fait le 24/12 (Edge sans fenêtre, 22 écrans × 6 langues × 320 / 393 px, + PC) : aucune erreur, aucun texte hors de l'écran. À refaire après chaque gros changement.
+2. Contrôle automatique (`tools/audit/`) fait le 24/12 (Edge sans fenêtre, 22 écrans × 6 langues × 320 / 393 px, + PC) : aucune erreur, aucun texte hors de l'écran. À refaire après chaque gros changement.
 3. Vitesse : première visite encore 374 ko compressés (artistes = 125 ko) ; possible de les charger juste après le globe.

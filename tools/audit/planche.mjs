@@ -1,0 +1,4 @@
+import {readFileSync,writeFileSync,mkdtempSync,readdirSync} from "node:fs";import {spawnSync} from "node:child_process";import {join} from "node:path";
+const [here,pre,out]=process.argv.slice(2),f=readdirSync(here).filter(x=>x.startsWith(pre)&&x.endsWith(".jpg"));
+writeFileSync(join(here,pre+".html"),`<body style="margin:0;background:#444;display:flex;flex-wrap:wrap;gap:8px;font:12px sans-serif;color:#fff">`+f.map(x=>`<div>${x}<br><img style="height:560px" src="data:image/jpeg;base64,${readFileSync(join(here,x)).toString("base64")}"></div>`).join(""));
+spawnSync("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",["--headless=new","--user-data-dir="+mkdtempSync(join(here,"p2-")),"--window-size=1660,1800","--screenshot="+join(here,out),"file:///"+join(here,pre+".html").replace(/\\/g,"/")],{stdio:"ignore"});
