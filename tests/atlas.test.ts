@@ -1,6 +1,7 @@
 import {describe, it, expect, beforeEach, afterEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 import type {GlobeCallbacks, FocusOpts} from "../src/features/atlas/globe";
+import type {Scene} from "../src/features/discovery/types";
 
 /* --- globe simulé (pas de carte graphique dans les tests) : on garde ses rappels pour les déclencher --- */
 const mockGlobe = vi.hoisted(() => ({cb: null as unknown, calls: [] as [string, unknown[]][]}));
@@ -168,6 +169,36 @@ describe("écran Atlas", () => {
     expect(text(sheet(), ".farban .kick")).toMatch(/^Ailleurs · /);
   });
 
+  it("« Ailleurs » : le globe s'arrête pile sur la ville, PUIS le genre s'affiche ; la fiche fermée, la ville revient dans le cercle", async () => {
+    const {V} = await freshAtlas();
+    (V.querySelector(".dbtn") as HTMLButtonElement).click();
+    const [id, o] = mockGlobe.calls.find(c => c[0] === "focusScene")![1] as [string, FocusOpts];
+    expect(o.dy).toBeUndefined();                                               // pas de visée décalée : jamais dans l'océan
+    expect(sheet().classList.contains("on")).toBe(false);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(sheet().classList.contains("on")).toBe(true);
+    /* une autre fiche remplace la première, puis on ferme : le lieu est quand même recentré */
+    const dom = await import("../src/core/dom");
+    dom.openSheet(document.createElement("div")); mockGlobe.calls.length = 0; dom.closeSheet();
+    const back = mockGlobe.calls.find(c => c[0] === "focusScene")![1] as [string, FocusOpts];
+    expect(back[0]).toBe(id); expect(back[1].dy).toBeUndefined();
+    expect(document.body.classList.contains("sheeted")).toBe(false);
+  });
+
+  it("pendant le trajet du globe, aucun genre ne s'affiche ; il apparaît à l'arrivée", async () => {
+    const {V, cb, atlas} = await freshAtlas(), {SCENES10} = await import("../src/features/discovery/curation") as unknown as {SCENES10: Scene[]};
+    const g = atlas.atlasGlobe()! as unknown as {focusScene: (id: string, o: FocusOpts) => void}; let arrive = () => {};
+    g.focusScene = (_id, o) => { arrive = () => o.done?.(); };
+    (V.querySelector(".dbtn") as HTMLButtonElement).click();
+    cb.onAim!(SCENES10[0]);
+    expect(V.querySelector(".aimp")!.classList.contains("on")).toBe(false);
+    arrive();
+    expect(V.querySelector(".aimp")!.classList.contains("on")).toBe(true);
+    expect(text(V, ".aimp b")).toBe(SCENES10[0].nom);
+    cb.onTouch!(); await vi.advanceTimersByTimeAsync(3000);
+    expect(sheet().classList.contains("on")).toBe(false);                       // globe repris en main : la fiche ne s'impose pas
+  });
+
   it("« Avion » : trois escales (ville + année), puis embarquement en file d'attente", async () => {
     const {V, calls} = await freshAtlas();
     [...V.querySelectorAll<HTMLButtonElement>(".dbtn")][1].click();
@@ -247,7 +278,7 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
     inp.value = "müslüm"; inp.dispatchEvent(new Event("input"));
     [...sheet().querySelectorAll<HTMLButtonElement>(".gs-row.art")][0].click();
-    await vi.advanceTimersByTimeAsync(50);
+    await vi.advanceTimersByTimeAsync(750);
     expect(text(sheet(), ".sc-ht h2")).toBe("Arabesk");
     expect(sheet().querySelector(".wg-art.on")!.textContent).toBe("Müslüm Gürses");
   });
@@ -262,6 +293,8 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     const row = [...s.querySelectorAll<HTMLButtonElement>(".gs-row")].find(r => r.textContent!.startsWith("Kizomba"))!;
     row.click();
     expect(mockGlobe.calls.some(c => c[0] === "focusWorld" && c[1][0] === "kizomba")).toBe(true);
+    expect(sheet().classList.contains("on")).toBe(false);                       // on voit d'abord le lieu dans le cercle
+    await vi.advanceTimersByTimeAsync(750);
     expect(text(sheet(), ".sc-ht h2")).toBe("Kizomba");
     expect(text(sheet(), ".sc-ht .kick")).toMatch(/^Luanda · /);
     expect(sheet().querySelector(".sheet-x")).not.toBeNull();

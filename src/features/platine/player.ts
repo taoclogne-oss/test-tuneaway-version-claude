@@ -3,7 +3,7 @@
    · Le moteur (engine.ts) joue le son SANS traitement du flux.
    · Le craquement est un son SUPERPOSÉ (Web Audio, à part), jamais mélangé au flux.
    · Lancer = le plateau tourne, le bras se pose (~0,9 s), la musique part.
-   · Fin de face → « Retourner le disque ». Reprise exacte après fermeture. Écran verrouillé (MediaSession, ±15 s).
+   · Fin de face → le disque se retourne tout seul (bras écarté, disque retourné, bras reposé, musique). Reprise exacte après fermeture. Écran verrouillé (MediaSession, ±15 s).
    ===================================================================== */
 import {albumTracks, refreshTrack, forgetTracks, srcOf} from "../../services/data";
 import {SET, saveResume, loadResume, clearResume, logPlay, markSeen, slim} from "../../core/store";
@@ -18,6 +18,9 @@ export {sidesOf};
 export const ARM_SWING_MS = 1000;
 export const CUE_DROP_MS = 1000;
 export const ARM_DROP_MS = ARM_SWING_MS + CUE_DROP_MS;
+/* Changement de face : le bras s'écarte (ARM_OUT_MS), le disque se retourne (--disc-flip), puis le même lancement que ci-dessus. */
+export const ARM_OUT_MS = 800;
+export const DISC_FLIP_MS = 1500;
 /** sauvegarde régulière de la position pendant la lecture */
 export const SAVE_EVERY_MS = 2000;
 
@@ -81,7 +84,7 @@ export const setSleep = (at: number) => { sleepT = at; };
 export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; at?: {i: number; t?: number} }
 let loadTok = 0;
 export async function load(al: Album, opts: LoadOpts = {}) {
-  const tok = ++loadTok; engine.pause(); clearTimeout(startT);
+  const tok = ++loadTok; engine.pause(); clearTimeout(startT); turning = false;
   P.al = al; P.tracks = []; P.sides = []; P.side = 0; P.i = -1; P.started = false; P.pendingSeek = null;
   if (opts.queue) P.queue = opts.queue.slice(); if (opts.ctx !== undefined) P.ctx = opts.ctx;
   setState("loading", ""); emit("load", al);
@@ -118,6 +121,7 @@ export function drop(auto?: boolean) {
 }
 function startTrack(i: number, at: number | null) {
   const tr = P.tracks[i]; if (!tr) return;
+  clearTimeout(startT); turning = false;
   P.i = i; P.side = Math.max(0, sideOfTrack(i)); P.pendingSeek = at || null; confirmSeek = null; needsReload = false;
   engine.load(tr, at || 0); watch();
   const p = engine.play(); if (p && p.catch) p.catch((err: {name?: string}) => { if (err && err.name === "NotAllowedError") { setState("paused", T("Touche lecture pour lancer le son.")); } });
@@ -141,9 +145,8 @@ function stalled(tok: number, attempt: number) {
 }
 export function toggle() {
   if (!P.al) return;
-  if (P.state === "starting") { clearTimeout(startT); setState("ready"); return; }
+  if (P.state === "starting" || P.state === "flip") { clearTimeout(startT); turning = false; setState("ready", ""); return; }
   if (P.state === "playing") { engine.pause(); setState("paused"); save(); return; }
-  if (P.state === "flip") { flip(); return; }
   if (P.state === "end") { P.side = 0; P.i = firstPlayable(0); drop(); return; }
   if (P.state === "ready") { drop(); return; }
   if (P.state === "paused" && !P.started) { drop(); return; }
@@ -151,7 +154,9 @@ export function toggle() {
   if (engine.isLoaded(P.tracks[P.i]) && !needsReload) { watch(); const p = engine.play(); if (p && p.catch) p.catch(() => {}); setState("playing", ""); }
   else startTrack(P.i < 0 ? firstPlayable(P.side) : P.i, P.pendingSeek);
 }
-export function playTrack(i: number) { if (!playable(i)) return; unlock(); startTrack(i, 0); }
+export function playTrack(i: number) { if (!playable(i)) return; unlock(); go(i); }
+/** passer à une piste ; pendant que le disque se retourne, elle est seulement choisie : le bras s'y posera */
+function go(i: number) { if (P.state !== "flip") { startTrack(i, 0); return; } P.i = i; P.pendingSeek = 0; emit("track", current()); save(); }
 export function next() {
   if (isRadio()) {
     unlock(); if (advance()) return;
@@ -161,18 +166,19 @@ export function next() {
   }
   const side = P.sides[P.side]; if (!side) return;
   const k = side.idx.indexOf(P.i), rest = side.idx.slice(k + 1).filter(playable);
-  if (rest.length) { startTrack(rest[0], 0); return; }
-  endOfSide();
+  if (rest.length) { go(rest[0]); return; }
+  if (P.state !== "flip") endOfSide();
 }
 export function prev() {
-  if (engine.t > 4) { engine.seek(0); return; }
+  if (P.state !== "flip" && engine.t > 4) { engine.seek(0); return; }
   const side = P.sides[P.side]; if (!side) return;
   const k = side.idx.indexOf(P.i), before = side.idx.slice(0, Math.max(0, k)).filter(playable);
-  if (before.length) startTrack(before[before.length - 1], 0); else engine.seek(0);
+  if (before.length) go(before[before.length - 1]); else engine.seek(0);
 }
 function endOfSide() {
   engine.pause();
-  if (P.side < P.sides.length - 1 && P.sides.slice(P.side + 1).some((_s, k) => firstPlayable(P.side + 1 + k) >= 0)) { setState("flip", T("Fin de la face {0}", {0: P.sides[P.side].l})); save(); return; }
+  const nx = P.sides.findIndex((_s, k) => k > P.side && firstPlayable(k) >= 0);
+  if (nx >= 0) { turnTo(nx); return; }
   /* fin du disque */
   if (advance()) return;
   setState("end", T("Fin du disque")); clearResume();
@@ -181,14 +187,27 @@ function endOfSide() {
 function advance() { const nx = P.queue.shift(); if (!nx) return false; emit("advance", nx); void load(nx, {autoplay: true}); return true; }
 /** passer tout de suite au disque suivant, sans finir celui-ci (« Escale suivante ») */
 export function skipDisc() { if (!P.queue.length) return; unlock(); advance(); }
-/** retourner le disque : face suivante */
-export function flip() {
-  if (!P.al) return; unlock();
-  let s = P.side + 1; while (s < P.sides.length && firstPlayable(s) < 0) s++;
-  if (s >= P.sides.length) s = 0;
-  P.side = s; emit("flip", s); startTrack(firstPlayable(s), 0);
+/* ---------- changer de face, sans rien toucher ----------
+   Le bras se lève et s'écarte → le disque se retourne → le bras se place, descend, la musique part.
+   Platine pas à l'écran (téléphone verrouillé, autre onglet de l'app) : on enchaîne tout de suite, sinon ce serait un silence inexpliqué
+   (et l'iPhone endort les minuteries d'une page cachée : la face B ne partirait jamais). */
+let turning = false;
+/** la platine est-elle sous les yeux ? (réglé par ui-deck.ts) */
+export const stage = {seen: () => true};
+const watched = () => !(typeof document !== "undefined" && document.hidden) && stage.seen();
+function turnTo(s: number) {
+  const al = P.al, armOver = P.state === "playing" || P.state === "paused" || P.state === "starting";
+  clearTimeout(startT); engine.pause();
+  P.side = s; P.i = firstPlayable(s);
+  if (!watched()) { startTrack(P.i, 0); return; }
+  P.pendingSeek = 0; turning = true;
+  setState("flip", T("Je retourne le disque · face {0}", {0: P.sides[s].l})); emit("track", current()); save();
+  startT = setTimeout(() => {
+    emit("flip", s);
+    startT = setTimeout(() => { if (P.al === al && P.state === "flip") drop(); }, DISC_FLIP_MS);
+  }, armOver ? ARM_OUT_MS : 0);
 }
-export function goSide(s: number) { if (s === P.side && P.state === "playing") return; if (firstPlayable(s) < 0) return; P.side = s; unlock(); emit("flip", s); startTrack(firstPlayable(s), 0); }
+export function goSide(s: number) { if (s === P.side && (P.state === "playing" || P.state === "flip")) return; if (firstPlayable(s) < 0) return; unlock(); turnTo(s); }
 export function seekFrac(f: number) { engine.seek(f * engine.d); }
 export function skip(sec: number) { engine.seek(engine.t + sec); }
 /** position affichée : tant que la piste n'est pas rechargée (app rouverte, en pause), c'est la position mémorisée */
@@ -227,7 +246,7 @@ const events = {
 };
 engine.bind(events);
 /* fermeture / passage en arrière-plan : on mémorise la position exacte */
-if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (turning) startTrack(P.i, 0); else save(); });
 if (typeof window !== "undefined") window.addEventListener("pagehide", () => save());
 
 /* ---------- reprise : exactement là où tu t'étais arrêté (au dixième de seconde), en pause ---------- */
@@ -250,7 +269,7 @@ export async function restore() {
 const ms = typeof navigator !== "undefined" && "mediaSession" in navigator ? navigator.mediaSession : null;
 if (ms) {
   const h = (a: MediaSessionAction, f: MediaSessionActionHandler) => { try { ms.setActionHandler(a, f); } catch (e) { /* non géré */ } };
-  h("play", () => toggle()); h("pause", () => { if (P.state === "playing") toggle(); });
+  h("play", () => toggle()); h("pause", () => { if (P.state === "playing" || P.state === "flip") toggle(); });
   h("nexttrack", () => next()); h("previoustrack", () => prev());
   h("seekbackward", d => skip(-((d && d.seekOffset) || 15))); h("seekforward", d => skip((d && d.seekOffset) || 15));
   h("seekto", d => { if (d && d.seekTime != null) engine.seek(d.seekTime); });
@@ -258,7 +277,7 @@ if (ms) {
 let metaKey = "";
 function media() {
   if (!ms) return;
-  try { ms.playbackState = P.state === "playing" ? "playing" : (P.al ? "paused" : "none"); } catch (e) { /* */ }
+  try { ms.playbackState = P.state === "playing" || P.state === "flip" ? "playing" : (P.al ? "paused" : "none"); } catch (e) { /* */ }
   const tr = current(); if (!P.al || !tr) return;
   const k = P.al.id + ":" + tr.i; if (k === metaKey) return; metaKey = k;
   try {

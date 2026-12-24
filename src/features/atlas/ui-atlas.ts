@@ -4,9 +4,9 @@
    · Viseur central : une scène dans l'anneau → encart + extrait discret
    ===================================================================== */
 import "./atlas.css";
-import {el, btn, svgBtn, link, ICON, phono, cover, openSheet, closeSheet, sheetIsOpen, toast} from "../../core/dom";
+import {el, btn, svgBtn, link, ICON, phono, cover, openSheet, closeSheet, sheetIsOpen, onSheetClosed, toast} from "../../core/dom";
 import * as CUR from "../discovery/curation";
-import {createGlobe, type Globe} from "./globe";
+import {createGlobe, type Globe, type FocusOpts} from "./globe";
 import {pinchGlobeOnly} from "./pinch";
 import {resolveItem, albumTracks, loadArtist, dzFind} from "../../services/data";
 import {WORLD_ARTISTS} from "../../data/mondial-artistes";
@@ -152,17 +152,19 @@ export function mountAtlas(view: HTMLElement) {
       list.forEach(sc => { const b = btn("scbtn wide", null, () => { closeSheet(); setTimeout(() => openScene(sc.id), 280); }); b.style.setProperty("--a", sc.acc); b.append(el("b", "", sc.nom), el("span", "", sc.lieu + " · " + sc.annees)); root.appendChild(b); });
       openSheet(root, {closeButton: true});
     },
-    onAim: sc => aimAt(sc, aim, ret),
-    onAimWorld: g => { if (g) aimAtWorld(g, aim, ret); },
+    onAim: sc => aimed(() => aimAt(sc, aim, ret)),
+    onAimWorld: g => { if (g) aimed(() => aimAtWorld(g, aim, ret)); },
     onPickWorld: g => openWorld(g.id),
-    onTouch: () => { stopPreview(); },
+    onTouch: () => { touches++; landed(); stopPreview(); },
     canIdle: () => !sheetIsOpen(),
     onFocus: code => { fchip.textContent = ""; fchip.classList.toggle("on", !!code); if (code) { const x = svgBtn("", ICON.x, T("Revenir au monde"), () => G?.reset()); fchip.append(el("span", "", code), x); } }
   }, WORLD);
   G.setDim(sc => !!SET.dec && !itemsFor(sc, SET.dec).length);
   applyWorldFilter();
   pinchGlobeOnly(wrap, gh, () => G, () => NAV.view() === "atlas" && !sheetIsOpen());   // pincer = le globe, jamais la page
-  onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") G?.focusScene(al.sc, {k: 2.6, dy: 120}); });
+  onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") travel("scene", al.sc, {k: 2.6}); });
+  hideAim = () => aimAt(null, aim, ret);
+  onSheetClosed(() => { const f = recentre; recentre = null; f?.(); });
   onPlayer("state", (s: string) => { if (s === "playing") stopPreview(); });
 }
 let relabel: (() => void) | null = null;
@@ -180,6 +182,36 @@ const famPick = () => (typeof SET.fam === "string" && familyOf(SET.fam) ? SET.fa
 function applyWorldFilter() { const f = famPick(); G?.setWorldFilter(g => !!f && g.fam !== f, g => !activeIn(g, SET.dec)); }
 export const startGlobe = () => G && G.start();
 export const stopGlobe = () => { if (G) G.stop(); stopPreview(); };
+
+/* ---------- voyages du globe : D'ABORD il se déplace, PUIS on affiche ----------
+   Le lieu arrive toujours pile dans le cercle du viseur. Pendant le trajet, aucun encart (sinon le genre s'affichait
+   alors que le globe finissait de glisser). La fiche, elle, monte sur le bas de l'écran : la caméra se décale alors
+   pour garder le lieu visible, le cercle s'efface, et tout revient en place quand la fiche se referme. */
+/** temps laissé pour voir le lieu dans le cercle avant que la fiche ne monte */
+export const ARRIVE_MS = 700;
+let travelling = false, travelT: ReturnType<typeof setTimeout> | undefined, aimLater: (() => void) | null = null, touches = 0;
+let hideAim = () => {}, recentre: (() => void) | null = null;
+const aimed = (f: () => void) => { if (travelling) aimLater = f; else f(); };
+function landed() { clearTimeout(travelT); if (!travelling) return; travelling = false; const f = aimLater; aimLater = null; f?.(); }
+function travel(kind: "scene" | "world", id: string, o: FocusOpts = {}) {
+  if (!G) { o.done?.(); return; }
+  hideAim(); travelling = true; aimLater = null; clearTimeout(travelT); travelT = setTimeout(landed, (o.ms || 1400) + 1500);   // filet : trajet interrompu
+  G[kind === "scene" ? "focusScene" : "focusWorld"](id, {...o, done: () => { landed(); o.done?.(); }});
+}
+/** voyage, puis ouvre la fiche (sauf si l'on a repris la main entre-temps) */
+function travelThen<X>(kind: "scene" | "world", id: string, o: FocusOpts, ready: Promise<X>, open: (x: X) => void) {
+  const my = ++touches;
+  travel(kind, id, {...o, done: async () => {
+    const [x] = await Promise.all([ready, new Promise(r => setTimeout(r, ARRIVE_MS))]);
+    if (my === touches && NAV.view() === "atlas" && !sheetIsOpen()) open(x);
+  }});
+}
+/** place pour la fiche : le lieu monte au-dessus d'elle ; il reviendra dans le cercle à la fermeture */
+function makeRoom(kind: "scene" | "world", id: string, k: number) {
+  landed(); if (!G) return;
+  G[kind === "scene" ? "focusScene" : "focusWorld"](id, {k, dy: Math.round(innerHeight * .27)});
+  recentre = () => { travel(kind, id, {k: G!.state.k, ms: 650}); G!.setActive(null); };
+}
 
 /* ---------- viseur : encart + extrait discret ---------- */
 /** délai avant l'extrait du viseur (on ne joue rien si le globe ne fait que passer) */
@@ -257,7 +289,7 @@ const where = (g: WorldGenre) => { const c = cn(g.pays); return g.ville && g.vil
 export function openWorld(id: string, o: {artist?: string} = {}) {
   const g = worldById.get(id); if (!g) return; stopPreview();
   markExplore({g: g.id, c: g.pays});   // passeport : genre découvert, pays visité
-  G?.focusWorld(id, {k: 3.6, dy: Math.round(innerHeight * .27)});
+  makeRoom("world", id, 3.6);
   const fam = familyOf(g.fam), wsc = worldScene(g.id), link = WORLD_LINKS.get(g.id);
   const root = el("div", "scene wgenre"); root.style.setProperty("--a", g.acc);
   const hero = el("div", "sc-hero"); const u = worldPhoto(g, 900);
@@ -311,8 +343,7 @@ export function openWorld(id: string, o: {artist?: string} = {}) {
     nb.forEach(x => { const b = btn("wg-nb", null, () => { closeSheet(); setTimeout(() => openWorld(x.id), 280); }); b.style.setProperty("--a", x.acc); b.append(el("b", "", x.nom), el("span", "", x.ville + " · " + x.annees)); row.appendChild(b); });
     root.appendChild(row);
   }
-  /* fiche refermée : la caméra était décalée vers le sud (place pour la fiche) → on recentre le lieu dans le viseur */
-  openSheet(root, {half: true, closeButton: true, onClose: () => { if (G) G.focusWorld(g.id, {k: G.state.k, ms: 650}); G?.setActive(null); }});
+  openSheet(root, {half: true, closeButton: true});
 }
 /** albums d'un artiste vérifié d'un genre mondial (par ses identifiants), dans son époque du genre */
 async function worldAlbums(a: Artist): Promise<Album[]> {
@@ -349,15 +380,13 @@ function searchSheet() {
     const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.appendChild(d); return r;
   };
   const goGenre = (h: SearchHit) => {
-    closeSheet();
-    if (h.kind === "scene") setTimeout(() => openScene(h.id), 280);
-    else G?.focusWorld(h.id, {k: 3.6, dy: Math.round(innerHeight * .27), done: () => openWorld(h.id)});
+    closeSheet(); const sc = h.kind === "scene";
+    travelThen(sc ? "scene" : "world", h.id, {k: sc ? 3 : 3.6}, Promise.resolve(), () => sc ? openScene(h.id) : openWorld(h.id));
   };
   const genreRows = (box: HTMLElement, hits: SearchHit[]) => { const frag = document.createDocumentFragment(); hits.forEach(h => frag.appendChild(row(h.kind === "scene" ? "sig" : "", h.nom, h.sub, () => goGenre(h), h.acc))); box.appendChild(frag); };
   const goArtist = (a: CatArtist) => {
-    const at = a.at[0]; closeSheet();
-    if (at.kind === "scene") setTimeout(() => openScene(at.id), 280);
-    else G?.focusWorld(at.id, {k: 3.6, dy: Math.round(innerHeight * .27), done: () => openWorld(at.id, {artist: a.n})});
+    const at = a.at[0], sc = at.kind === "scene"; closeSheet();
+    travelThen(sc ? "scene" : "world", at.id, {k: sc ? 3 : 3.6}, Promise.resolve(), () => sc ? openScene(at.id) : openWorld(at.id, {artist: a.n}));
   };
   const goPick = async (it: CurItem, scene: string, nom: string) => {
     const al = await resolve(it, -6);
@@ -441,7 +470,7 @@ function artistSheet(n: string, dz?: number, ja: string | null = null) {
 export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElement | null} = {}) {
   const sc = SC.get(id); if (!sc) return; curScene = sc; stopPreview();
   markExplore({sc: sc.id, c: sc.pays});
-  if (G) G.focusScene(id, {k: 3, dy: Math.round(innerHeight * .27)});
+  makeRoom("scene", id, 3);
   let dec = o.dec !== undefined ? o.dec : (SET.dec && itemsFor(sc, SET.dec).length ? SET.dec : null);
   const root = el("div", "scene"); root.style.setProperty("--a", sc.acc);
   const hero = el("div", "sc-hero"); const u = photoUrl(sc.photo, 900);
@@ -472,8 +501,7 @@ export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElem
       resolve(it, -1).then(al => { if (grid.__tok !== tok || !al || !al.cover) return; card.replaceChild(cover(al), card.firstChild!); });
     });
   };
-  /* fiche refermée : la caméra était décalée vers le sud (place pour la fiche) → on recentre la ville dans le viseur */
-  draw(); openSheet(root, {half: true, closeButton: true, onClose: () => { if (G) G.focusScene(sc.id, {k: G.state.k, ms: 650}); G?.setActive(null); }});
+  draw(); openSheet(root, {half: true, closeButton: true});
 }
 async function sortir(sc: Scene, dec: number | null) {
   const s = makeStream({sc: sc.id, dec, strict: !!sc.world});   // genre mondial : strict, jamais de voisins
@@ -491,8 +519,7 @@ async function ailleurs() {
   toast(T("Cap sur {0}…", {0: pick.sc.lieu.split(" · ")[0]})); closeSheet();
   const s = makeStream({sc: pick.sc.id, dec: pick.dec, adv: 0});
   const pr = s.next(1);
-  G?.focusScene(pick.sc.id, {k: 3, ms: 1700, dy: Math.round(innerHeight * .27), done: async () => {
-    const [al] = await pr;
+  travelThen("scene", pick.sc.id, {k: 3, ms: 1700}, pr, ([al]) => {
     let banner: HTMLElement | null = null;
     if (al) {
       banner = el("div", "farban"); banner.appendChild(cover(al));
@@ -501,7 +528,7 @@ async function ailleurs() {
       banner.append(b, keepBtn(() => al, "rb"));
     }
     openScene(pick.sc.id, {dec: pick.dec, banner});
-  }});
+  });
 }
 
 /* ---------- l'avion : Tokyo 1983 → Lagos 1975 → Paris 1998 ---------- */

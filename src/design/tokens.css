@@ -71,6 +71,7 @@
   /* lancement de la platine (alignés sur player.ts : ARM_SWING_MS, CUE_DROP_MS — vérifié par les tests) */
   --arm-swing:1s;             /* 1) le bras pivote au-dessus du sillon, le plateau tourne */
   --cue-drop:1s;              /* 2) le diamant descend sur le vinyle ; 3) la musique part */
+  --disc-flip:1.5s;           /* changement de face : le disque se soulève, se retourne, se repose (DISC_FLIP_MS) */
   --spin-33:1.8s;             /* un tour de disque à l'écran (33 tours stylisé) */
 
   /* ---------- gabarit iPhone ---------- */

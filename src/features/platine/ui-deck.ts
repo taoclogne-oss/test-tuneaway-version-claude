@@ -1,12 +1,12 @@
 /* =====================================================================
    ÉCRAN PLATINE : le rituel. Touche lecture → le plateau tourne → le bras se pose → la musique part.
-   Face A → « Retourner le disque » → face B. Pas de bouton « poser le diamant », pas d'aléatoire.
+   Face A → le disque se retourne tout seul → face B. Pas de bouton « poser le diamant », pas d'aléatoire.
    Glisser la pochette vers le haut = notes de pochette (crédits, histoire, label, année).
    ===================================================================== */
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, ARM_SWING_MS, type PlayerModel} from "./player";
+import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, stage, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -47,6 +47,7 @@ export function deckMessage(p: PlayerModel): string {
   if (s === "starting") return T("Le bras se pose…");
   if (s === "ready") return hasPreview(p) ? T("Touche lecture : le disque tourne, le bras se pose, la musique part.") : p.msg;
   if (s === "end" && (p.ctx as PlayCtx | null)?.kind === "radio") return p.msg;
+  if (s === "flip") return p.msg;
   if (s === "end") return T("Fin du disque. Touche lecture pour le réécouter.");
   if (s === "paused" && p.msg) return p.msg;     // problème signalé (son bloqué, lecture refusée…)
   if (s === "paused" && p.pendingSeek != null) {
@@ -55,8 +56,6 @@ export function deckMessage(p: PlayerModel): string {
   }
   return "";
 }
-/** texte de la carte « Retourner le disque » */
-export const flipText = (p: PlayerModel) => (p.msg || T("Fin de la face")) + " · " + T("face {0} ensuite", {0: p.sides[p.side + 1] ? p.sides[p.side + 1].l : "B"});
 /** pourquoi ce disque est là */
 export function contextLine(p: PlayerModel): string {
   const ctx = p.ctx as PlayCtx | null;
@@ -78,7 +77,7 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 
 /* ---------- écran ---------- */
 interface Refs { own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
-  head?: HTMLElement; deck?: HTMLElement; flip?: HTMLElement; flipT?: HTMLElement; ctx?: HTMLElement;
+  head?: HTMLElement; deck?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
   sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
 }
@@ -87,7 +86,8 @@ export function mountDeck(view: HTMLElement) {
   V = view;
   on("load", () => render()); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
   on("time", () => updTime());
-  on("flip", () => { const d = V?.querySelector<HTMLElement>(".rg-flip"); if (d) { d.classList.remove("flipping"); void d.offsetWidth; d.classList.add("flipping"); } renderTracks(); });
+  on("flip", () => { const w = R.deck, d = w?.querySelector(".rg-flip"); if (!w || !d) return; [w, d].forEach(x => x.classList.remove("flipping")); void w.offsetWidth; [w, d].forEach(x => x.classList.add("flipping")); });
+  stage.seen = () => view.classList.contains("on");
   on("error", (m: string) => toast(m));
   on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
   on("queue", () => { drawNext(); updTrack(); }); initRadio();
@@ -149,10 +149,8 @@ function render() {
   const sc = al.sc ? SC.get(al.sc) : null;
   V.style.setProperty("--a", (sc && sc.acc) || "var(--cop)");
   R.head = header(T("Face {0}", {0: sideL(P)})); V.appendChild(R.head);
-  const stage = el("div", "dk-stage"); R.deck = turntable(al, ttLook(SET), {onStartStop: () => toggle()}); stage.appendChild(R.deck);
-  R.flip = el("div", "flipcard"); const fl = btn("big cop", null, () => { if (P.state === "flip") toggle(); }); fl.innerHTML = ICON.flip + "<span>" + T("Retourner le disque") + "</span>";
-  R.flipT = el("b", "", ""); R.flip.append(R.flipT, fl); stage.appendChild(R.flip);
-  V.appendChild(stage);
+  const plate = el("div", "dk-stage"); R.deck = turntable(al, ttLook(SET), {onStartStop: () => toggle()}); plate.appendChild(R.deck);
+  V.appendChild(plate);
 
   /* pochette + titre */
   const now = el("div", "dk-now");
@@ -264,7 +262,7 @@ function updTrack() {
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */
 let cueT: ReturnType<typeof setTimeout> | undefined, cueFor: HTMLElement | null = null;
 function cue(deck: HTMLElement, s: string) {
-  if (s !== "starting") { clearTimeout(cueT); cueFor = null; deck.classList.remove("cue-up"); return; }
+  if (s !== "starting") { clearTimeout(cueT); cueFor = null; deck.classList.toggle("cue-up", s === "flip"); return; }   // face finie : le bras se lève et s'écarte
   if (cueFor === deck) return;                      // déjà en cours pour ce lancement
   cueFor = deck; deck.classList.add("cue-up");
   clearTimeout(cueT); cueT = setTimeout(() => deck.classList.remove("cue-up"), ARM_SWING_MS);
@@ -273,12 +271,10 @@ function updState() {
   if (!V) return;
   const s = P.state, deck = R.deck;
   document.body.classList.toggle("playing", s === "playing");
-  if (!deck || !R.flip || !R.flipT || !R.pp || !R.msg) return;
+  if (!deck || !R.pp || !R.msg) return;
   cue(deck, s);
   deck.classList.toggle("spin", s === "playing" || s === "starting"); deck.classList.toggle("armdown", s === "playing" || s === "paused" || s === "starting");
-  R.flip.classList.toggle("on", s === "flip");
-  if (s === "flip") R.flipT.textContent = flipText(P);
-  R.pp.innerHTML = s === "playing" || s === "starting" ? ICON.pause : ICON.play;
+  R.pp.innerHTML = s === "playing" || s === "starting" || s === "flip" ? ICON.pause : ICON.play;
   R.pp.classList.toggle("resume", (s === "paused" && P.pendingSeek != null) || (s === "ready" && hasPreview(P)));
   R.msg.textContent = deckMessage(P);
   if (R.ctx) R.ctx.textContent = contextLine(P);

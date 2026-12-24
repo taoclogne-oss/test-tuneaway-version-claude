@@ -65,6 +65,7 @@ describe("platine : réglages visuels alignés sur le lecteur", () => {
     const pl = await import("../src/features/platine/player");
     expect(sec("arm-swing")).toBe(pl.ARM_SWING_MS);
     expect(sec("cue-drop")).toBe(pl.CUE_DROP_MS);
+    expect(sec("disc-flip")).toBe(pl.DISC_FLIP_MS);
   });
 
   it("rien d'autre que la rotation ne s'applique au disque (le retournement est sur une autre couche)", () => {

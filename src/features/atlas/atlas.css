@@ -22,7 +22,8 @@ body[data-view=atlas] #tabs{background:var(--bg)}
 .a-decs{position:absolute;left:0;right:0;top:calc(var(--st) + 66px);display:flex;gap:6px;overflow-x:auto;padding:6px 16px;scrollbar-width:none;z-index:2}
 .a-decs::-webkit-scrollbar{display:none}
 
-.reticle{position:absolute;left:50%;top:44%;width:70px;height:70px;transform:translate(-50%,-50%);color:rgba(244,244,245,.4);pointer-events:none;transition:color .3s,transform .3s var(--ease);z-index:1}
+.reticle{position:absolute;left:50%;top:44%;width:70px;height:70px;transform:translate(-50%,-50%);color:rgba(244,244,245,.4);pointer-events:none;transition:color .3s,transform .3s var(--ease),opacity .25s .6s;z-index:1}
+body.sheeted .reticle{opacity:0;transition-delay:0s}   /* une fiche est ouverte : la caméra se décale pour elle, le cercle ne montrerait plus le lieu */
 .reticle.lock{color:var(--gold);transform:translate(-50%,-50%) scale(.9)}
 .aimp{position:absolute;right:12px;top:calc(44% + 46px);width:min(220px,58vw);padding:12px 14px 14px;border-radius:0;background:var(--card);border:0;border-top:2px solid var(--cop);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);z-index:3}
 .aimp.on{opacity:1;transform:none;pointer-events:auto}

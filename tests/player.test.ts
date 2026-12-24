@@ -92,19 +92,61 @@ describe("lecteur : lancer un disque", () => {
 });
 
 describe("lecteur : faces A/B, dans l'ordre, sans aléatoire", () => {
-  it("joue la face A dans l'ordre, puis propose de retourner le disque", async () => {
-    TRACKS["1"] = mkTracks(6);
-    const {pl, eng} = await freshPlayer();
-    await pl.load(album("1"), {autoplay: true});
-    eng.fire("ended"); eng.fire("ended");
-    expect(eng.loads).toEqual([0, 1, 2]);
-    eng.fire("ended");
-    expect(pl.P.state).toBe("flip");
-    expect(pl.P.msg).toBe("Fin de la face A");
-    pl.toggle();   // « Retourner le disque »
-    expect(pl.P.state).toBe("playing");
-    expect(pl.P.side).toBe(1);
-    expect(eng.loads.at(-1)).toBe(3);
+  it("fin de face : le bras s'écarte, le disque se retourne, le bras se pose, PUIS la musique part, sans rien toucher", async () => {
+    vi.useFakeTimers();
+    try {
+      TRACKS["1"] = mkTracks(6);
+      const {pl, eng} = await freshPlayer(), steps: string[] = [];
+      pl.on("flip", () => steps.push("disque")); pl.on("state", (x: string) => steps.push(x));
+      await pl.load(album("1"), {autoplay: true});
+      eng.fire("ended"); eng.fire("ended"); steps.length = 0;
+      eng.fire("ended");
+      expect([pl.P.state, pl.P.side, pl.P.msg]).toEqual(["flip", 1, "Je retourne le disque · face B"]);
+      vi.advanceTimersByTime(pl.ARM_OUT_MS + pl.DISC_FLIP_MS - 10);
+      expect(pl.P.state).toBe("flip"); expect(eng.loads).toEqual([0, 1, 2]);          // aucun son pendant que le disque tourne
+      vi.advanceTimersByTime(20);
+      expect(pl.P.state).toBe("starting");
+      vi.advanceTimersByTime(pl.ARM_DROP_MS - 30);
+      expect(eng.loads).toEqual([0, 1, 2]);                                           // même délai qu'au lancement
+      vi.advanceTimersByTime(40);
+      expect(pl.P.state).toBe("playing"); expect(eng.loads.at(-1)).toBe(3);
+      expect(steps).toEqual(["flip", "disque", "starting", "playing"]);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("platine pas à l'écran, ou téléphone verrouillé pendant le retournement : la face B part tout de suite", async () => {
+    vi.useFakeTimers();
+    try {
+      TRACKS["1"] = mkTracks(6);
+      const {pl, eng} = await freshPlayer();
+      await pl.load(album("1"), {autoplay: true});
+      pl.stage.seen = () => false; pl.goSide(1);
+      expect(pl.P.state).toBe("playing"); expect(eng.loads.at(-1)).toBe(3);
+      pl.stage.seen = () => true; pl.goSide(0);
+      expect(pl.P.state).toBe("flip");
+      Object.defineProperty(document, "hidden", {configurable: true, get: () => true});
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(pl.P.state).toBe("playing"); expect(eng.loads.at(-1)).toBe(0);
+      const n = eng.loads.length; vi.advanceTimersByTime(9000); expect(eng.loads.length).toBe(n);   // pas de second départ
+    } finally { Object.defineProperty(document, "hidden", {configurable: true, get: () => false}); vi.useRealTimers(); }
+  });
+
+  it("pendant le retournement : choisir une piste ne coupe pas le rituel, pause l'arrête", async () => {
+    vi.useFakeTimers();
+    try {
+      TRACKS["1"] = mkTracks(6);
+      const {pl, eng} = await freshPlayer();
+      await pl.load(album("1"), {autoplay: true});
+      pl.goSide(1); pl.playTrack(4);
+      expect(pl.P.state).toBe("flip"); expect(eng.loads).toEqual([0]);
+      vi.advanceTimersByTime(pl.ARM_OUT_MS + pl.DISC_FLIP_MS + pl.ARM_DROP_MS + 10);
+      expect(eng.loads.at(-1)).toBe(4);
+      pl.goSide(0); pl.toggle();
+      expect(pl.P.state).toBe("ready"); expect(pl.time().t).toBe(0);
+      vi.advanceTimersByTime(9000); expect(eng.loads.at(-1)).toBe(4);
+      pl.toggle(); vi.advanceTimersByTime(pl.ARM_DROP_MS + 10);
+      expect(eng.loads.at(-1)).toBe(0); expect(pl.P.state).toBe("playing");
+    } finally { vi.useRealTimers(); }
   });
 
   it("saute les pistes sans extrait", async () => {
@@ -141,7 +183,8 @@ describe("lecteur : faces A/B, dans l'ordre, sans aléatoire", () => {
     TRACKS["1"] = mkTracks(6);
     const {pl, eng} = await freshPlayer();
     await pl.load(album("1"));
-    pl.goSide(1);
+    vi.useFakeTimers();
+    try { pl.goSide(1); vi.advanceTimersByTime(pl.DISC_FLIP_MS + pl.ARM_DROP_MS + 10); } finally { vi.useRealTimers(); }   // bras déjà sur son repos : pas à écarter
     expect(eng.loads).toEqual([3]);
     expect(pl.P.side).toBe(1);
   });

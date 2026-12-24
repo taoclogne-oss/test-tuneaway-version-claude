@@ -13,6 +13,8 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Boutons de la platine en couleurs pleines** (avis de Tao) : blanc = on peut appuyer, orange = en marche, noir à texte blanc pour la rangée du bas. Plus de gris (semblait désactivé) ni de contour.
 - **Défi** : plus d'écran de chargement (le disque s'y affichait étiré) ; le jeu et la carte s'ouvrent aussitôt, le son suit.
 - **« Je l'ai en vinyle » et « Wishlist vinyle » tout en bas de la Platine** (demande de Tao) : même liste que le Shop, sans y passer.
+- **Fin de face automatique** (demande de Tao) : bras levé et écarté, disque qui se soulève et tourne sur sa tranche, bras replacé puis descendu, musique. Mêmes durées qu'au lancement. Plus de bouton « Retourner le disque ». Platine pas à l'écran ou téléphone verrouillé : enchaînement direct.
+- **« Ailleurs », recherche** (avis de Tao) : le globe s'arrête pile sur la ville, puis seulement le genre s'affiche.
 - **Platine** : « Ranger » → « Playlist », « Vinyle » → « Shop » (avis de Tao). Les bacs personnels s'appellent « Playlists » partout ; l'onglet Bac garde son nom.
 - **Défi sur ordinateur** (avis de Tao) : le monde entier visible sans bouger la carte, plus de zoom automatique au premier clic, époques sur une ligne, boutons de fin centrés.
 - **Minuteur** (Platine, à côté de « Découverte ») : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.

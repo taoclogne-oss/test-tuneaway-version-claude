@@ -17,7 +17,7 @@ vi.mock("../src/services/liner", () => ({
   mbAlbum: async () => null
 }));
 
-const SHELL = `<div id="app"><main id="views"><section class="view" id="v-deck"></section></main>
+const SHELL = `<div id="app"><main id="views"><section class="view on" id="v-deck"></section></main>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
 const mkTracks = (n: number): Track[] => Array.from({length: n}, (_, i) => ({i, n: i + 1, disc: 1, t: "Piste " + (i + 1), a: "Tatsuro Yamashita", ms: 240000, src: "https://audio.test/" + i + ".m4a", id: "t" + i}));
 const FOR_YOU: Album = {id: "1", t: "For You", a: "Tatsuro Yamashita", year: 1982, y0: 1982, sc: "citypop", cc2: "JP", url: "https://music.apple.com/x", why: "Sélection City Pop"};
@@ -143,30 +143,24 @@ describe("écran Platine", () => {
     pl.toggle(); expect(deck.classList.contains("spin")).toBe(true);
   });
 
-  it("retourner le disque n'arrête pas la rotation : l'animation est sur une autre couche et s'efface", async () => {
+  it("fin de face : bras levé et écarté, disque retourné, bras reposé, face B, sans bouton à toucher", async () => {
     const {pl, eng, V} = await freshDeck();
     await pl.load(FOR_YOU, {autoplay: true});
     eng.fire("ended"); eng.fire("ended"); eng.fire("ended");
-    (V.querySelector(".flipcard button") as HTMLButtonElement).click();
-    const flip = V.querySelector(".rg-flip")!, disc = V.querySelector(".rg-disc")!;
+    const deck = V.querySelector<HTMLElement>(".rega")!, flip = V.querySelector(".rg-flip")!, disc = V.querySelector(".rg-disc")!;
+    const has = (c: string) => deck.classList.contains(c);
+    expect(V.querySelector(".flipcard")).toBeNull();
+    expect([text(V, ".kick"), V.textContent!.includes("Je retourne le disque · face B")]).toEqual(["Face B", true]);
+    expect([has("armdown"), has("spin"), has("cue-up"), flip.classList.contains("flipping")]).toEqual([false, false, true, false]);
+    vi.advanceTimersByTime(pl.ARM_OUT_MS);
     expect(flip.classList.contains("flipping")).toBe(true);
-    expect(disc.classList.contains("flipping")).toBe(false);
+    expect(disc.classList.contains("flipping")).toBe(false);             // la rotation est sur une autre couche
     flip.dispatchEvent(new Event("animationend"));
-    expect(flip.classList.contains("flipping")).toBe(false);
-    expect(V.querySelector(".rega")!.classList.contains("spin")).toBe(true);
-  });
-
-  it("fin de face : la carte « Retourner le disque » apparaît et lance la face B", async () => {
-    const {pl, eng, V} = await freshDeck();
-    await pl.load(FOR_YOU, {autoplay: true});
-    eng.fire("ended"); eng.fire("ended"); eng.fire("ended");
-    const card = V.querySelector(".flipcard")!;
-    expect(card.classList.contains("on")).toBe(true);
-    expect(text(card, "b")).toBe("Fin de la face A · face B ensuite");
-    (card.querySelector("button") as HTMLButtonElement).click();
-    expect(pl.P.side).toBe(1);
-    expect(card.classList.contains("on")).toBe(false);
-    expect(text(V, ".kick")).toBe("Face B");
+    expect([flip.classList.contains("flipping"), has("flipping")]).toEqual([false, false]);
+    vi.advanceTimersByTime(pl.DISC_FLIP_MS);
+    expect([pl.P.state, has("armdown"), has("spin"), has("cue-up")]).toEqual(["starting", true, true, true]);
+    vi.advanceTimersByTime(pl.ARM_DROP_MS);
+    expect([pl.P.state, pl.P.side]).toEqual(["playing", 1]);
   });
 
   it("toucher la pochette ouvre les notes : histoire Wikipédia + crédits MusicBrainz, sources citées", async () => {

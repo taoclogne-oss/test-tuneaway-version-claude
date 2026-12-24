@@ -93,7 +93,7 @@ export function turntable(al: Album | null, look: Look = DEFAULT_LOOK, opts: {on
 <circle class="tt-qled" cx="354" cy="205" r="1.6"/>
 <text class="tt-lbl" x="340" y="271" text-anchor="middle">PITCH</text>
 </svg>
-<div class="rg-flip"><div class="rg-disc"><div class="rg-press"></div><div class="rg-fine"></div><div class="rg-grooves"></div><div class="rg-label"></div><i class="rg-spindle"></i></div></div>
+<i class="rg-cast"></i><div class="rg-flip"><div class="rg-disc"><div class="rg-press"></div><div class="rg-fine"></div><div class="rg-grooves"></div><div class="rg-label"></div><i class="rg-spindle"></i></div></div>
 <div class="rg-sheen"></div>
 <svg class="rg-arm" viewBox="0 0 360 280" aria-hidden="true"><g class="rg-armg">
 <path class="tt-armshadow" d="M304 66 L304 152 C304 184 296 192 296 210 C296 221 300 226 304 236"/>
@@ -108,7 +108,7 @@ export function turntable(al: Album | null, look: Look = DEFAULT_LOOK, opts: {on
   applyFinish(w, look);
   /* « retourner le disque » : l'animation joue une fois puis s'efface, la rotation n'est jamais bloquée */
   const flip = w.querySelector<HTMLElement>(".rg-flip")!;
-  flip.addEventListener("animationend", () => flip.classList.remove("flipping"));
+  flip.addEventListener("animationend", () => { flip.classList.remove("flipping"); w.classList.remove("flipping"); });
   const lab = w.querySelector<HTMLElement>(".rg-label")!;
   /* sans pochette : macaron sombre ; le mot Tuneaway seulement si un disque tourne (pour voir la rotation), jamais sur la platine vide */
   if (al && al.cover) lab.style.backgroundImage = `url("${al.cover}")`; else { lab.classList.add("blank"); if (al) lab.appendChild(el("span", "", "Tuneaway")); }
