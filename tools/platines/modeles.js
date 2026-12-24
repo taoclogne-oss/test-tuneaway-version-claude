@@ -102,7 +102,7 @@ export const PLATINES = [
 const RUB = "repeating-radial-gradient(circle,#0b0b0c 0 1.5%,#19191b 1.5% 3%)", BTN = "linear-gradient(160deg,#4d5055,#1b1c1e)", SIL = "linear-gradient(160deg,#fbfbfc,#a5a8ad 45%,#dfe1e3 62%,#84878c)";
 const strobe = (r, col) => dots(r, col, "1.35 2.85", 2.2) + dots(r - 4, col, "1 2.6", 1.4);
 /** commandes communes ; m = métal des boutons, tx = encre des boutons, ink = encre du châssis */
-const right = ({m, ink, tip, cap, line = LED, slot = "#050506", kb = STEEL, y = 160, h = 90}) => lever(317, 122, STEEL, tip) + t(317, 140, "CUE", ink) + knob(340, 104, 6.4, kb, 30) + t(338, 119, "ANTI-SKATE", ink, 3.8) + fader(341, y, h, slot, cap, line, ink) + led(355, y + h / 2) + lamp(268, 247, m);
+const right = ({m, ink, tip, cap, line = LED, slot = "#050506", kb = STEEL, y = 160, h = 90, lx = 355, ly = y + h / 2}) => lever(317, 122, STEEL, tip) + t(317, 140, "CUE", ink) + knob(340, 104, 6.4, kb, 30) + t(338, 119, "ANTI-SKATE", ink, 3.8) + fader(341, y, h, slot, cap, line, ink) + led(lx, ly) + lamp(268, 247, m);
 const dj = (top, front, noise, ink, m, tx, dot, name) => body(top, front, noise, 9, 13) + brand(12, 9, name, 9) +
   platter(STEEL, {step: 99, mat: RUB, extra: o(130, 140, 109.4, `background:${dot === "#fff" ? "linear-gradient(135deg,#2a2b2e,#111213)" : "linear-gradient(135deg,#f2f3f4,#b9bcc1)"}`) + strobe(107.6, dot)}) +
   key(9, 226, 31, 27, m, "START<br>STOP", tx, 4.8, 2) + key(45, 241, 16, 12, m, "33", tx, 5, 2) + key(65, 246, 16, 12, m, "45", tx, 5, 2) + led(53, 236.4) + led(73, 241.6, 1.5, 0) +
@@ -146,4 +146,48 @@ export const AUDIO = [
     o(130, 140, 121, `background:rgba(255,107,31,.55);filter:blur(${u(8)})`) + o(130, 140, 115.4, `background:radial-gradient(circle,#ff6b1f 0 80%,#ff7d36 86%,#ffc49c 92%,#ff8a48 96%,#e2520c 100%);box-shadow:inset 0 0 0 ${u(.6)} rgba(255,240,228,.85),0 0 ${u(5)} rgba(255,107,31,.8)`) + o(130, 140, 106, `box-shadow:0 0 0 ${u(.5)} rgba(255,240,228,.6)`) + o(130, 140, 98.6, `background:rgba(60,18,2,.65);filter:blur(${u(1.4)})`) + o(130, 140, 97, "background:#0b0b0c") +
     push(27, 236, 12.4, BTN) + t(27, 236, "START<br>STOP", "#f4f4f5", 4.3, 40) + push(51, 246, 6.2, BTN, "33", "#f4f4f5", 4.7) + push(68.4, 250.4, 6.2, BTN, "45", "#f4f4f5", 4.7) + led(43.8, 253.4) + led(60, 257, 1.5, 0) +
     knob(26, 47, 9, DARK) + t(26, 61.4, "POWER", ink) + arm("a6") + rest(DARK, "#000") + right({m: DARK, ink, tip: "#050506", cap: BTN, kb: DARK, y: 154, h: 86}); }},
+];
+
+/* ---------- 3e planche (24/12, « façon Rega Planar, différents modèles ») : châssis fin, plateau en verre, barrette percée ; ni marque ni logo ---------- */
+/** plateau en verre : la tranche verte prend la lumière, on voit le châssis au travers ; f = verre fumé, k = nombre d'épaisseurs */
+const glass = ({felt = "#101011", f = 0, k = 1, r = 105} = {}) => o(130, 144, 116, `background:rgba(0,0,0,.5);filter:blur(${u(3.4)})`) +
+  Array.from({length: k}, (_, i) => o(130, 140 + (k - i) * 1.5, 113, `background:${f ? "linear-gradient(180deg,#22302e,#5c8a80)" : "linear-gradient(180deg,#2f6a5d,#9df0dc 92%)"};box-shadow:inset 0 0 0 ${u(.4)} rgba(220,255,246,.75)`)).join("") +
+  o(130, 140, 113, `background:${f ? "#1d2224" : "#6f9c93"}`) + o(130, 140, 113, `background:conic-gradient(from 28deg,rgba(214,240,234,${f ? .1 : .3}),rgba(255,255,255,${f ? .62 : .95}) 7%,rgba(200,236,228,${f ? .12 : .35}) 16%,rgba(60,110,100,.35) 34%,rgba(226,250,244,${f ? .3 : .7}) 50%,rgba(255,255,255,${f ? .7 : .98}) 57%,rgba(200,236,228,${f ? .12 : .35}) 67%,rgba(60,110,100,.35) 85%,rgba(214,240,234,${f ? .1 : .3}));box-shadow:inset 0 0 0 ${u(.7)} rgba(236,255,250,.95),inset 0 0 0 ${u(2.4)} rgba(20,70,60,.28)`) +
+  o(130, 140.8, r + .6, "background:rgba(0,0,0,.6)") + o(130, 140, r, `background:${felt};overflow:hidden;box-shadow:inset 0 0 0 ${u(.5)} rgba(255,255,255,.1)`) + svg(`<filter id="ft${k}${f}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7"/><feColorMatrix values="${WB}"/><feComposite in2="SourceGraphic" operator="in"/></filter><circle cx="130" cy="140" r="${r}" fill="#fff" filter="url(#ft${k}${f})" opacity=".16"/>`);
+/** barrette percée entre l'axe du disque et le bras */
+let bn = 0;
+const brace = (a, c, hole) => { const id = "br" + (++bn); return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs><g transform="translate(300 62) rotate(155.4)"><path d="M-6 -21H20L34 -13H190V13H34L20 21H-6A21 21 0 0 1 -6 -21Z" transform="translate(-1.2 -2.6)" fill="#000" fill-opacity=".45"/><path fill-rule="evenodd" d="M-6 -21H20L34 -13H190V13H34L20 21H-6A21 21 0 0 1 -6 -21ZM35 0a7.6 7.6 0 1 0 15.2 0a7.6 7.6 0 1 0 -15.2 0ZM55.4 0a7.6 7.6 0 1 0 15.2 0a7.6 7.6 0 1 0 -15.2 0Z" fill="url(#${id})" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/><g fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".9"><circle cx="42.6" r="7.9"/><circle cx="63" r="7.9"/></g>${hole ? `<g fill="${hole}"><circle cx="42.6" r="7.6"/><circle cx="63" r="7.6"/></g>` : ""}</g>`); };
+/** châssis fin : une planche */
+const slab = (top, front, inner = "", r = 3.5) => body(top, front, inner, r, 9);
+/** boutons de gauche : petits, ton sur ton */
+const left = (m, tx, ink, name, kb = STEEL) => brand(12, 9, name, 8.4) + knob(21, 45, 8.6, kb) + t(21, 58.6, "POWER", ink) + push(23, 240, 11.6, m) + t(23, 240, "START<br>STOP", tx, 4.1, 40) + push(47, 250, 6.2, m, "33", tx, 4.7) + push(65, 255.4, 6.2, m, "45", tx, 4.7) + led(43.4, 240) + led(61, 246, 1.4, 0);
+/** châssis squelette : seules les branches utiles, évidées */
+const SKEL = "M8 36Q8 18 26 18H74L104 34H232L252 14Q258 8 268 8H338Q354 8 354 24V250Q354 266 338 266H262Q252 266 246 258L232 240H112L94 262Q89 268 80 268H24Q8 268 8 252V226Q8 220 12 214L30 188V92L12 66Q8 60 8 54ZM246 158Q240 172 240 186L252 222Q255 230 264 230H300Q310 230 310 220V164Q310 154 300 152L262 145Q251 144 246 158Z";
+const skeleton = (a, c, edge, noise) => { const id = "sk" + (++bn); return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${a}"/></linearGradient><filter id="${id}b"><feGaussianBlur stdDeviation="6"/></filter><filter id="${id}n"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="5"/><feColorMatrix values="${WB}"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><g fill-rule="evenodd"><path d="${SKEL}" transform="translate(0 9)" filter="url(#${id}b)" fill-opacity=".75"/><path d="${SKEL}" transform="translate(0 6)" fill="#050506"/><path d="${SKEL}" transform="translate(0 4.6)" fill="${edge}"/><path d="${SKEL}" transform="translate(0 2)" fill="#0a0a0b"/><path d="${SKEL}" fill="url(#${id})"/><path d="${SKEL}" fill="#fff" filter="url(#${id}n)" opacity="${noise}"/></g><path d="${SKEL}" fill="none" stroke="${edge}" stroke-width="1.3"/>`); };
+const skelLeft = (m, tx, ink, name, kb) => brand(17, 22.4, name, 7) + knob(24, 48, 8.4, kb) + t(24, 61.2, "POWER", ink) + push(25, 239, 11.6, m) + t(25, 239, "START<br>STOP", tx, 4.1, 40) + push(49, 249, 6.2, m, "33", tx, 4.7) + push(67, 254.4, 6.2, m, "45", tx, 4.7) + led(45.4, 239) + led(63, 245, 1.4, 0);
+
+export const REGA = [
+{id: "p3noir", nom: "Verre et laque noire", esprit: "façon Planar 3", art: () => { const ink = "rgba(238,238,240,.72)";
+  return slab("linear-gradient(150deg,#34363a,#121315 32%,#08080a 64%,#1f2023)", "linear-gradient(180deg,#050506,#7d8086 16%,#2a2c2f 34%,#121314)", svg(`<path d="M-30 280L70 0h60L30 280z" fill="#fff" opacity=".09"/><path d="M206 280L306 0h22L228 280z" fill="#fff" opacity=".08"/>`)) +
+    brace("#8b8e93", "#eceded", "#0b0b0c") + left(BTN, "#f4f4f5", ink, "#e4e4e7") + glass() + arm("r1") + rest(STEEL) + right({m: STEEL, ink, tip: "#050506", cap: BTN, y: 160, h: 90}); }},
+
+{id: "p3blanc", nom: "Verre et laque blanche", esprit: "façon Planar 3 blanche", art: () => { const ink = "rgba(28,29,32,.8)";
+  return slab("linear-gradient(150deg,#ffffff,#e9eaec 40%,#f6f7f8 66%,#d6d8dc)", "linear-gradient(180deg,#6d7076,#fff 18%,#d3d5d9 50%,#a9acb1)", svg(`<path d="M-30 280L70 0h60L30 280z" fill="#fff" opacity=".6"/>`)) +
+    brace("#7d8086", "#f4f5f6", "#c9cbcf") + left(SIL, "#0c0d0f", ink, "#1a1b1d") + glass({felt: "#1a1a1c"}) + arm("r2") + rest(STEEL) + right({m: STEEL, ink, tip: "#111", cap: SIL, line: "#111", slot: "#17181a", y: 160, h: 90}); }},
+
+{id: "p3rs", nom: "Aluminium brossé sombre", esprit: "façon Planar 3 RS", art: () => { const ink = "rgba(244,244,246,.8)";
+  return slab("linear-gradient(140deg,#7b7e83,#54575c 38%,#6a6d72 62%,#43464a)", "linear-gradient(180deg,#08090a,#8f9297 14%,#1b1c1e 24%,#0d0d0e)", grain("rs1", ".003 1.6", 2, WB, .2) + grain("rs2", ".003 1.6", 2, BW, .26, 9)) +
+    brace("#9a9da2", "#fafafa", "#26282b") + left(BTN, "#f4f4f5", ink, "#fafafa") + glass() + arm("r3") + rest(STEEL) + right({m: STEEL, ink, tip: "#0c0d0e", cap: BTN, y: 160, h: 90}); }},
+
+{id: "p6", nom: "Gris mat, verre fumé", esprit: "façon Planar 6", art: () => { const ink = "rgba(240,240,242,.72)";
+  return slab("linear-gradient(150deg,#4b4e53,#393b3f 45%,#303236 75%,#43464a)", "linear-gradient(180deg,#0a0a0b,#7a7d83 16%,#33353a 36%,#1a1b1d)", grain("p61", "1.2", 2, WB, .1) + grain("p62", "1.2", 2, BW, .16, 8)) +
+    brace("#8d9095", "#ffffff", "#232529") + left(SIL, "#0c0d0f", ink, "#ececee") + glass({f: 1, k: 2}) + arm("r4") + rest(STEEL) + right({m: STEEL, ink, tip: "#111", cap: SIL, line: "#111", y: 160, h: 90}); }},
+
+{id: "p8", nom: "Squelette et triple verre", esprit: "façon Planar 8", art: () => { const ink = "rgba(240,240,242,.74)";
+  return skeleton("#34363a", "#17181a", "#e8eaec", .1) + brace("#8d9095", "#ffffff", "") + skelLeft(BTN, "#f4f4f5", ink, "#f1f1f3", DARK) + glass({k: 3}) + arm("r5") + rest(STEEL) + right({m: DARK, ink, tip: "#050506", cap: BTN, kb: DARK, y: 162, h: 88, lx: 341, ly: 155}); }},
+
+{id: "p10", nom: "Squelette et céramique", esprit: "façon Planar 10 et Naia", art: () => { const ink = "rgba(240,240,242,.74)";
+  return skeleton("#2b2d30", "#111214", "#a9adb3", .16) + brace("#8d9095", "#ffffff", "") + skelLeft(SIL, "#0c0d0f", ink, "#f1f1f3", STEEL) +
+    o(130, 145, 117, `background:rgba(0,0,0,.55);filter:blur(${u(3.6)})`) + o(130, 143.6, 113, "background:linear-gradient(180deg,#77797d,#b9bbbf 92%)") + o(130, 140, 113, `background:linear-gradient(145deg,#ffffff,#eceae6 45%,#f8f7f5 62%,#cfcdc9);box-shadow:inset 0 0 0 ${u(.7)} #fff,inset 0 0 0 ${u(2.6)} rgba(0,0,0,.05)`) + o(130, 140, 105.4, `box-shadow:0 0 0 ${u(.5)} rgba(0,0,0,.2),0 ${u(.9)} 0 rgba(255,255,255,.9)`) + o(130, 141, 95.6, `background:rgba(0,0,0,.4);filter:blur(${u(1)})`) +
+    arm("r6") + rest(STEEL) + right({m: STEEL, ink, tip: "#0c0d0e", cap: SIL, line: "#111", y: 162, h: 88, lx: 341, ly: 155}); }},
 ];
