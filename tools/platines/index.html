@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+import "/src/design/tokens.css"; import "/src/features/platine/platine.css";
+import {turntable} from "/src/features/platine/turntable.ts"; import {PLATINES} from "/tools/platines/modeles.js";
+const q = new URLSearchParams(location.search), only = q.get("id"), z = +(q.get("z") || 2.2), rest = q.get("rest"), nu = q.get("nu");
+document.head.insertAdjacentHTML("beforeend", `<style>body{margin:0;background:#09090B;color:#fff;font-family:"Inter Tight Variable","Segoe UI",sans-serif}main{display:grid;grid-template-columns:repeat(${only ? 1 : 2},${360 * z}px);gap:44px 36px;padding:22px 24px 40px;width:max-content}section .rega{--u:${z}px;width:${360 * z}px!important;height:${280 * z}px}h2{margin:0 0 12px;font-size:30px;font-weight:700;display:flex;gap:14px;align-items:baseline}h2 b{background:#FF6B1F;color:#000;padding:1px 14px}h2 small{font-size:19px;font-weight:500;color:#c4c4ca}.rg-arm,.rg-arm *{transition:none!important}
+.pl{position:absolute;inset:0}.pl i,.pl b{position:absolute;display:block;font-style:normal;box-sizing:border-box}.pl b{font-weight:600;line-height:1.2;letter-spacing:.06em;font-family:"JetBrains Mono Variable",Consolas,monospace;white-space:nowrap}.pl b.br{font:800 1em "Inter Tight Variable","Segoe UI",sans-serif;letter-spacing:-.01em}.pl svg.ov{position:absolute;left:0;top:0;width:calc(var(--u)*360);height:calc(var(--u)*280)}
+.rg-label{background:#FF6B1F!important}.rg-label span{color:#0c0c0d!important;font-size:${6.6 * z}px!important}</style>`);
+const main = document.body.appendChild(document.createElement("main"));
+PLATINES.forEach((m, i) => {
+  if (only && m.id !== only) return; const s = main.appendChild(document.createElement("section")); s.innerHTML = `<h2><b>${i + 1}</b>${m.nom}<small>${m.esprit}</small></h2>`;
+  const w = turntable({t: "", a: "", id: "x"}, {color: "noir", mat: "mat"}); const defs = w.querySelector(".rg-base defs").outerHTML; w.querySelectorAll(".rg-base,.rg-dots,.rg-ctl,.tt-hit").forEach(e => e.remove());
+  const p = document.createElement("div"); p.className = "pl"; p.innerHTML = `<svg class="ov">${defs}</svg>` + m.art(); w.querySelector(".rg-label").textContent = ""; w.prepend(p); if (nu) w.querySelector(".rg-flip").style.display = "none";
+  w.querySelector(".rg-arm").style.setProperty("--arm", (rest ? 5 : 40) + "deg"); s.appendChild(w);
+});
+</script>

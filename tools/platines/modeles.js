@@ -1,0 +1,99 @@
+/* =====================================================================
+   PLATINES PROPOSÉES À TAO (24/12) : dessins seulement, l'application n'est pas touchée.
+   D'après des photos de vraies platines très haut de gamme ; aucune marque ni logo dessiné.
+   Gabarit de l'application gardé (360 × 280 ; disque 130,140 rayon 94 ; axe du bras 300,62) : n'importe laquelle peut être branchée.
+   ===================================================================== */
+import {armBase, armDefs} from "/src/features/platine/arm.ts";
+const u = n => `calc(var(--u)*${+n.toFixed(2)})`;
+/** rond centré ; boîte par son coin */
+const o = (x, y, r, css, inner = "", c = "") => `<i class="${c}" style="left:${u(x - r)};top:${u(y - r)};width:${u(2 * r)};height:${u(2 * r)};border-radius:50%;${css}">${inner}</i>`;
+const b = (x, y, w, h, css, inner = "", c = "") => `<i class="${c}" style="left:${u(x)};top:${u(y)};width:${u(w)};height:${u(h)};${css}">${inner}</i>`;
+const t = (x, y, s, col, size = 4.4, w = 120, al = "center") => `<b style="left:${u(al === "center" ? x - w / 2 : x)};top:${u(y - size * .6)};width:${u(w)};font-size:${u(size)};text-align:${al};color:${col}">${s}</b>`;
+const svg = s => `<svg viewBox="0 0 360 280" class="ov">${s}</svg>`;
+
+/* ---------- matières ---------- */
+/** métal tourné : reflets en étoile */
+const spun = (a, m, h, k = 24) => `conic-gradient(from ${k}deg,${a},${m} 5%,${h} 10%,${m} 15%,${a} 24%,${m} 31%,${a} 38%,${m} 46%,${a} 50%,${m} 55%,${h} 60%,${m} 65%,${a} 74%,${m} 81%,${a} 88%,${m} 96%,${a})`;
+const STEEL = spun("#6f7277", "#b4b7bc", "#fbfbfc"), BRASS = spun("#94682a", "#d9ae5b", "#fff6d6"), COPPER = spun("#6f3420", "#bd6f4b", "#ffd9bf"), DARK = spun("#0d0e0f", "#232528", "#565a60"), CHAMP = spun("#8f897c", "#c2bcad", "#f6f2e8");
+const lift = (n = 1) => `box-shadow:0 ${u(1.2 * n)} ${u(2.4 * n)} rgba(0,0,0,.55),inset 0 0 0 ${u(.35)} rgba(255,255,255,.35),0 0 0 ${u(.35)} rgba(0,0,0,.6);`;
+const cut = `box-shadow:inset 0 ${u(.8)} ${u(1.4)} rgba(0,0,0,.65),0 ${u(.4)} 0 rgba(255,255,255,.25);`;
+/** grain : bossé / brossé / pierre / bois, fabriqué par un filtre */
+const grain = (id, freq, oct, matrix, op, seed = 3) => svg(`<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="${oct}" seed="${seed}"/><feColorMatrix values="${matrix}"/></filter><rect width="360" height="280" filter="url(#${id})" opacity="${op}"/>`);
+const BW = "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.35", WB = "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -3.2 0 0 0 1.45";
+const relief = (id, freq, oct, scale, col, seed) => svg(`<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="${oct}" seed="${seed}" result="n"/><feDiffuseLighting in="n" surfaceScale="${scale}" lighting-color="${col}"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting></filter><rect width="360" height="280" filter="url(#${id})"/>`);
+
+/** châssis : tranche avant visible (épaisseur), dessus, chant qui prend la lumière */
+const body = (top, front, inner = "", r = 7, h = 12) => b(2, 4, 356, 272, `border-radius:${u(r)};background:${front} bottom/100% ${u(h + 2)} no-repeat,#08080a;box-shadow:0 ${u(9)} ${u(20)} rgba(0,0,0,.7)`) +
+  b(2, 2, 356, 272 - h, `border-radius:${u(r)};background:${top};overflow:hidden;box-shadow:0 ${u(.8)} ${u(1.6)} rgba(0,0,0,.8)`, `<i style="left:0;top:0;width:${u(360)};height:${u(280)}">${inner}</i>`) +
+  b(2, 2, 356, 272 - h, `border-radius:${u(r)};box-shadow:inset 0 ${u(.7)} 0 rgba(255,255,255,.5),inset ${u(.5)} 0 0 rgba(255,255,255,.18),inset 0 ${u(-.7)} 0 rgba(0,0,0,.4)`);
+/** plateau : ombre, bord massif, marche, tapis sous le disque */
+const platter = (metal, {mat = "#0c0c0d", r = 113, step = 98, extra = "", gap = "#060607"} = {}) => o(130, 142, r + 3, `background:rgba(0,0,0,.55);filter:blur(${u(3)})`) + o(130, 140, r + 1.8, `background:${gap}`) +
+  o(130, 140, r, `background:${metal};box-shadow:inset 0 0 0 ${u(.5)} rgba(255,255,255,.5),inset 0 0 0 ${u(1.6)} rgba(0,0,0,.18),inset 0 0 ${u(5)} rgba(0,0,0,.35)`) + extra +
+  o(130, 140, step + 1, `background:rgba(0,0,0,.55)`) + o(130, 140, step, `background:${mat};box-shadow:inset 0 0 0 ${u(.4)} rgba(255,255,255,.12)`);
+const ring = (n, r, f) => Array.from({length: n}, (_, i) => { const a = (i + .5) / n * Math.PI * 2; return f(130 + Math.cos(a) * r, 140 + Math.sin(a) * r, i / n * 360); }).join("");
+const dots = (r, col, d = ".9 2.98", w = 1.7) => svg(`<circle cx="130" cy="140" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${d}"/>`);
+
+/* ---------- commandes ---------- */
+const LED = "#FF6B1F", led = (x, y, r = 1.5, on = 1) => o(x, y, r, on ? `background:${LED};box-shadow:0 0 ${u(3)} ${LED}` : "background:rgba(0,0,0,.45)");
+const knob = (x, y, r, m, a = 0, mark = LED) => o(x, y, r + 1.6, "background:rgba(0,0,0,.5)") + o(x, y, r, `background:${m};${lift()}`, `<i style="left:calc(50% - ${u(.6)});top:8%;width:${u(1.2)};height:34%;background:${mark};transform-origin:50% ${42 / .34}%;transform:rotate(${a}deg)"></i>`) + o(x, y, r * .8, `box-shadow:inset 0 0 0 ${u(.3)} rgba(0,0,0,.28)`);
+const push = (x, y, r, m, s = "", col = "#111", size = 4.6) => o(x, y, r + 1.4, "background:rgba(0,0,0,.55)") + o(x, y, r, `background:${m};${lift()}`) + (s ? t(x, y, s, col, size, 40) : "");
+const key = (x, y, w, h, m, s, col, size = 4.4, rad = 1) => b(x - .8, y - .8, w + 1.6, h + 1.6, `background:rgba(0,0,0,.55);border-radius:${u(rad + .6)}`) + b(x, y, w, h, `background:${m};border-radius:${u(rad)};${lift(.7)}`) + (s ? t(x + w / 2, y + h / 2, s, col, size, w + 8) : "");
+const fader = (x, y, h, slot, cap, line, ink) => b(x - 2.6, y, 5.2, h, `background:${slot};border-radius:${u(2.6)};${cut}`) + svg(Array.from({length: 9}, (_, i) => `<path d="M${x - 14 + (i % 4 ? 3 : 0)} ${y + 4 + i * (h - 8) / 8}h${i % 4 ? 5 : 8}" stroke="${ink}" stroke-width=".6"/>`).join("")) + b(x - 9, y + h / 2 - 5.5, 18, 11, `background:${cap};border-radius:${u(1.2)};${lift(.9)}`, `<i style="left:8%;right:8%;top:calc(50% - ${u(.5)});height:${u(1)};background:${line}"></i>`) + t(x - 18, y + 4, "+8", ink, 4, 12) + t(x - 18, y + h / 2, "0", ink, 4, 12) + t(x - 18, y + h - 4, "−8", ink, 4, 12);
+const lever = (x, y, m, tip) => b(x - 5, y - 5, 10, 10, `background:rgba(0,0,0,.5);border-radius:${u(2)};${cut}`) + b(x - 1.5, y - 2, 3, 13, `background:${m};border-radius:${u(1.5)};transform-origin:50% 15%;transform:rotate(-20deg);${lift(.6)}`, `<i style="left:-20%;right:-20%;bottom:0;height:40%;background:${tip};border-radius:${u(1.2)}"></i>`);
+const lamp = (x, y, m) => o(x, y, 6, `background:${m};${lift(.8)}`) + o(x, y, 2.8, "background:#fff1d6;box-shadow:inset 0 0 0 .5px #000");
+const arm = k => svg(`<defs>${armDefs(k)}</defs><g transform="translate(300 62)">${armBase()}</g>`);
+const rest = (m, dark = "#0d0e0f") => b(289, 129, 10, 10, `background:${m};border-radius:${u(2.4)};transform:rotate(5deg);${lift(.6)}`, `<i style="left:28%;right:28%;top:0;height:62%;background:${dark};border-radius:0 0 ${u(2)} ${u(2)}"></i>`);
+const brand = (x, y, col, size = 9, sub = "") => `<b class="br" style="left:${u(x)};top:${u(y)};font-size:${u(size)};color:${col}">TUNEAWAY</b>` + (sub ? t(x, y + size * 1.35, sub, col, 3.8, 160, "left") : "");
+const ALU = "linear-gradient(135deg,#d3d5d8,#a9acb1 38%,#c3c6ca 62%,#8f9297)", BLK = "linear-gradient(180deg,#3a3c40,#1a1b1d)";
+
+export const PLATINES = [
+{id: "or", nom: "Plateau d'or", esprit: "façon Technics SL-1000R", art: () => {
+  const ink = "rgba(20,21,23,.78)", K = "linear-gradient(160deg,#e3e5e7,#b2b5ba)";
+  return body(ALU, "linear-gradient(180deg,#0c0d0e,#6a6d72 16%,#3a3c40 45%,#1c1d1f)", grain("ga", ".003 1.6", 2, BW, .16) + grain("gb", ".003 1.6", 2, WB, .2, 9) + b(250, 0, .7, 280, "background:rgba(0,0,0,.5);box-shadow:1px 0 0 rgba(255,255,255,.5)") + b(251, 154, 110, .7, "background:rgba(0,0,0,.4);box-shadow:0 1px 0 rgba(255,255,255,.45)")) +
+    brand(12, 9, "#1a1b1d", 9) + platter(BRASS, {step: 97, extra: ring(12, 105.6, (x, y) => o(x, y, 2.5, `background:radial-gradient(circle at 40% 35%,#4a3a1c,#120d05);box-shadow:0 0 0 ${u(.5)} rgba(255,240,200,.7)`))}) +
+    key(9, 229, 33, 27, K, "START<br>STOP", ink, 4.6) + key(47, 243, 15, 13, K, "33", ink, 4.8) + key(66, 243, 15, 13, K, "45", ink, 4.8) + led(54.5, 238.6) + led(73.5, 238.6, 1.5, 0) + knob(20, 45, 9.5, STEEL) + t(20, 60, "POWER", ink) +
+    arm("p1") + rest(STEEL) + lever(317, 122, STEEL, "#17181a") + t(317, 140, "CUE", ink) + knob(340, 104, 6.4, STEEL, 30) + t(338, 119, "ANTI-SKATE", ink, 3.8) + fader(341, 162, 92, "#0b0b0c", K, "#111", ink) + led(355, 208) + lamp(270, 249, STEEL); }},
+
+{id: "laque", nom: "Argent et laque rouge", esprit: "façon Luxman PD-191A", art: () => {
+  const ink = "rgba(40,42,46,.8)", S = "linear-gradient(150deg,#e9eaec,#c9ccd0 45%,#dcdee1 70%,#b6b9be)";
+  return body(S, "linear-gradient(180deg,#3a0507,#c5343a 14%,#8d181d 40%,#5a0b0f 85%,#3a0507)", grain("la", ".006 1.4", 2, BW, .07), 11, 15) +
+    svg(`<path d="M14 265.4H346" stroke="#ffd9cc" stroke-opacity=".5" stroke-width=".8"/>`) + brand(14, 10, "#33353a", 8.4) + platter(STEEL, {step: 105.5, mat: "repeating-radial-gradient(circle,#101112 0 1.1%,#1b1c1e 1.1% 2.2%)"}) +
+    push(21, 233, 11, STEEL) + t(23, 250, "START · STOP", ink, 3.6) + push(45, 243, 6, STEEL) + t(45, 233.4, "33", ink, 4.6) + push(63, 249.4, 6, STEEL) + t(63, 239.8, "45", ink, 4.6) + led(45, 243, 1.4) + led(63, 249.4, 1.4, 0) +
+    push(20, 44, 9, STEEL) + led(20, 44, 1.6) + t(20, 58.6, "POWER", ink) + arm("p2") + rest(STEEL) + lever(317, 122, STEEL, "#6b0f13") + t(317, 140, "CUE", ink) + knob(340, 104, 6.4, STEEL, 30) + t(338, 119, "ANTI-SKATE", ink, 3.8) + fader(341, 158, 88, "#2a2b2e", "linear-gradient(180deg,#f6f7f8,#a9acb1)", "#7c1216", ink) + led(355, 202) + lamp(268, 244, STEEL); }},
+
+{id: "piano", nom: "Piano noir", esprit: "façon Yamaha GT-5000", art: () => {
+  const ink = "rgba(238,238,240,.72)", C = "linear-gradient(160deg,#fafafa,#8b8e93 45%,#d8dadd 60%,#6a6d72)";
+  return body("linear-gradient(150deg,#3b3e43,#17181b 30%,#0b0b0d 62%,#26282c)", "linear-gradient(180deg,#0a0a0b,#85888e 13%,#2c2e32 24%,#17181a 70%,#3a3c40)", svg(`<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M-30 280L70 0h74L44 280z" fill="url(#pg)"/><path d="M196 280L296 0h26L222 280z" fill="url(#pg)" opacity=".6"/>`), 6, 15) +
+    brand(12, 9, "#d9dadd", 9) + platter(STEEL, {step: 101, mat: "repeating-radial-gradient(circle,#0a0a0b 0 1.6%,#1a1b1d 1.6% 3.2%)", extra: o(130, 140, 107, `box-shadow:0 0 0 ${u(.6)} rgba(0,0,0,.55),0 0 0 ${u(1.1)} rgba(255,255,255,.4)`)}) +
+    push(23, 235, 13.4, C) + o(23, 235, 11.4, `box-shadow:inset 0 0 0 ${u(.4)} rgba(0,0,0,.35)`) + t(23, 235, "START<br>STOP", "#0c0d0f", 4.6, 40) + push(49, 245, 6.4, C, "33", "#0c0d0f", 4.8) + push(67, 250.6, 6.4, C, "45", "#0c0d0f", 4.8) + led(45, 234.6) + led(63, 240.4, 1.5, 0) +
+    knob(21, 46, 11, STEEL) + t(21, 62.6, "POWER", ink) + arm("p3") + rest(STEEL) + lever(317, 122, STEEL, "#050506") + t(317, 140, "CUE", ink) + knob(340, 104, 7, STEEL, 30) + t(338, 119.6, "ANTI-SKATE", ink, 3.8) + fader(341, 160, 90, "#000", C, "#111", ink) + led(355, 205) + lamp(268, 247, STEEL); }},
+
+{id: "cuivre", nom: "Cuivre massif", esprit: "façon Micro Seiki, tapis de cuivre", art: () => {
+  const ink = "rgba(240,232,226,.72)", P = "linear-gradient(160deg,#4a4d52,#17181a)", CP = "linear-gradient(150deg,#f6c3a4,#b96a47 42%,#dd9a78 62%,#8a452c)";
+  const pod = (x, y, r) => o(x, y + 3, r + 2, `background:rgba(0,0,0,.6);filter:blur(${u(4)})`) + o(x, y, r, `background:${DARK};${lift(1.6)}`) + o(x, y, r - 4, `background:linear-gradient(150deg,#33353a,#141517);box-shadow:inset 0 0 0 ${u(.4)} rgba(255,255,255,.18)`);
+  /* pas de coffre rectangulaire : un socle ajouré et quatre colonnes */
+  const shape = "M34 6H226Q240 6 246 18L256 34H344Q356 34 356 46V262Q356 274 344 274H262Q252 274 248 266L238 252H120L108 268Q104 274 94 274H16Q4 274 4 262V36Q4 6 34 6Z";
+  return svg(`<defs><linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3c41"/><stop offset=".5" stop-color="#1a1b1e"/><stop offset="1" stop-color="#26282b"/></linearGradient><filter id="cn"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/><feColorMatrix values="${WB}"/><feComposite in2="SourceGraphic" operator="in"/></filter><filter id="cb"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="${shape}" transform="translate(0 8)" fill="#000" fill-opacity=".7" filter="url(#cb)"/><path d="${shape}" transform="translate(0 4.5)" fill="#5a2e1c"/><path d="${shape}" transform="translate(0 3)" fill="#08090a"/><path d="${shape}" fill="url(#cs)"/><path d="${shape}" fill="#fff" filter="url(#cn)" opacity=".13"/><path d="${shape}" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width=".8"/>`) +
+    pod(300, 62, 34) + o(300, 62, 31, `box-shadow:inset 0 0 0 ${u(1)} #b0694a,inset 0 0 0 ${u(1.4)} rgba(0,0,0,.6)`) + platter(COPPER, {step: 97, mat: "#0b0a0a", extra: ring(60, 109.6, (x, y, a) => b(x - 2.2, y - .5, 4.4, 1, `background:rgba(40,14,6,.7);transform:rotate(${a + 3}deg)`)) + o(130, 140, 105.5, `box-shadow:0 0 0 ${u(.5)} rgba(40,14,6,.6),0 0 0 ${u(.9)} rgba(255,226,205,.5)`)}) +
+    brand(12, 13, "#e7c3ae", 7.6) + push(24, 246, 13.6, CP) + o(24, 246, 11.6, `box-shadow:inset 0 0 0 ${u(.4)} rgba(60,20,8,.6)`) + t(24, 246, "START<br>STOP", "#1d0903", 4.6, 40) + push(52, 254, 6.8, P, "33", "#f3e6dd", 4.8) + push(72, 259, 6.8, P, "45", "#f3e6dd", 4.8) + led(48, 243.4) + led(69, 248.6, 1.5, 0) +
+    knob(21, 46, 10, COPPER, 0, "#2b1007") + t(21, 61.6, "POWER", ink) + arm("p4") + rest(DARK, "#000") + lever(317, 124, STEEL, "#bd6f4b") + t(317, 142, "CUE", ink) + knob(341, 112, 6.6, COPPER, 30, "#2b1007") + t(338, 127, "ANTI-SKATE", ink, 3.8) + fader(341, 164, 92, "#000", COPPER.replace("24deg", "80deg"), "#2b1007", ink) + led(355, 210) + lamp(268, 257, DARK); }},
+
+{id: "ligne", nom: "Ligne pure", esprit: "façon Bang & Olufsen Beogram 4000c", art: () => {
+  const ink = "rgba(48,44,36,.8)", W = "rgba(240,236,226,.82)", A = "linear-gradient(140deg,#dcd6c8,#bfb8a8 50%,#d2ccbd 75%,#aaa392)";
+  const touch = (y, h, s, on) => b(304, y, 48, h, `border-top:${u(.4)} solid rgba(255,255,255,.2)`) + t(309, y + h / 2, s, W, 4.5, 44, "left") + led(346.5, y + h / 2, 1.4, on);
+  return b(2, 4, 356, 272, `border-radius:${u(4)};background:linear-gradient(180deg,#6d4526,#3b2212);box-shadow:0 ${u(9)} ${u(20)} rgba(0,0,0,.7)`) + b(2, 2, 356, 270, `border-radius:${u(4)};overflow:hidden;background:linear-gradient(100deg,#8a5a34,#6b4224 40%,#94633b 70%,#5c371d)`, `<i style="left:0;top:0;width:${u(360)};height:${u(280)}">${grain("wa", ".006 .5", 3, BW, .3, 6)}</i>`) +
+    b(9, 9, 342, 256, `background:${A};box-shadow:0 0 0 ${u(.8)} rgba(0,0,0,.6),inset 0 ${u(.6)} 0 rgba(255,255,255,.7);overflow:hidden`, `<i style="left:0;top:0;width:${u(360)};height:${u(280)}">${grain("wb", ".004 1.6", 2, BW, .1, 5)}</i>`) +
+    b(256, 9, .6, 256, "background:rgba(0,0,0,.4)") + brand(15, 14, "#3a352b", 7.6) + platter(CHAMP, {step: 40, mat: "#b7b0a0", gap: "#4b463b", extra: ring(24, 80, (x, y, a) => b(x - 31, y - 1.5, 62, 3, `background:#111112;border-radius:${u(1.5)};transform:rotate(${a + 7.5}deg);box-shadow:0 ${u(.4)} 0 rgba(255,255,255,.5)`))}) +
+    o(130, 140, 95, "background:#0b0b0c") + arm("p5") + rest(STEEL) + lever(317, 114, STEEL, "#111") + t(331, 117, "CUE", ink, 4.2, 20) +
+    b(303, 146, 45, 112, `background:linear-gradient(150deg,#26272a,#08080a 40%,#101113);box-shadow:0 0 0 ${u(.7)} rgba(0,0,0,.7),inset 0 ${u(.5)} 0 rgba(255,255,255,.35)`) + "" +
+    ["POWER", "START·STOP", "33", "45", "LAMP"].map((s, i) => { const y = 147 + i * 13.4; return (i ? b(306, y, 39, .4, "background:rgba(255,255,255,.2)") : "") + t(307, y + 6.9, s, W, 4.3, 34, "left") + led(343, y + 6.9, 1.3, i < 3); }).join("") +
+    b(306, 214, 39, .4, "background:rgba(255,255,255,.2)") + t(325, 221, "PITCH", W, 4.2, 34) + b(308, 230, 35, 1, "background:rgba(255,255,255,.35)") + b(324, 226, 3, 9, `background:${LED}`) + b(306, 241, 39, .4, "background:rgba(255,255,255,.2)") + t(307, 249.6, "SKATE  2", W, 4.2, 34, "left") + led(343, 249.6, 1.3); }},
+
+{id: "ardoise", nom: "Ardoise et émail", esprit: "façon Garrard 301 sur ardoise", art: () => {
+  const ink = "rgba(35,34,30,.82)", INK2 = "rgba(236,234,228,.72)", E = "linear-gradient(150deg,#f3efe4,#dcd6c6 50%,#ece7da 72%,#c9c2b0)", BK = "radial-gradient(circle at 36% 30%,#55575b,#17181a 55%,#0a0a0b)";
+  return b(2, 4, 356, 272, `border-radius:${u(3)};background:linear-gradient(180deg,#08090a,#7b8289 14%,#4a5056 40%,#2c3034) bottom/100% ${u(15)} no-repeat,#0b0c0d;box-shadow:0 ${u(9)} ${u(20)} rgba(0,0,0,.7)`) + b(2, 2, 356, 259, `border-radius:${u(3)};overflow:hidden;background:#34383d`, `<i style="left:0;top:0;width:${u(360)};height:${u(280)};filter:brightness(.6) contrast(1.05)">${relief("sa", ".022 .03", 5, 2.6, "#8b939a", 21)}${grain("sb", ".5", 3, BW, .22, 12)}</i>`) + b(2, 2, 356, 259, `border-radius:${u(3)};box-shadow:inset 0 ${u(.8)} 0 rgba(255,255,255,.35),inset 0 ${u(-.8)} 0 rgba(0,0,0,.6)`) +
+    b(8, 18, 236, 237, `border-radius:${u(18)};background:${E};box-shadow:0 ${u(2)} ${u(4)} rgba(0,0,0,.7),inset 0 ${u(.8)} 0 #fff,inset 0 ${u(-1)} ${u(1.4)} rgba(0,0,0,.35)`) + [[226, 32], [230, 243]].map(([x, y], i) => o(x, y, 3, `background:${STEEL};${lift(.5)}`, `<i style="left:15%;right:15%;top:44%;height:12%;background:#222;transform:rotate(${i * 50}deg)"></i>`)).join("") +
+    platter(STEEL, {r: 110, step: 98, mat: "repeating-radial-gradient(circle,#0c0c0d 0 1.4%,#1a1b1c 1.4% 2.8%)", extra: dots(106.5, "#1a1a1b", "1.5 2.68", 2.4) + dots(102.6, "#1a1a1b", "1.1 2.48", 1.8)}) +
+    knob(27, 229, 11, BK, 28) + t(28, 246.4, "START · STOP", ink, 3.6) + push(56, 243, 5.6, BK, "33", "#fff", 4) + push(72, 247.4, 5.6, BK, "45", "#fff", 4) + led(53, 234) + led(70, 238.6, 1.4, 0) +
+    knob(23, 44, 8, BK) + t(23, 57.4, "POWER", ink, 3.6) + brand(252, 11.5, INK2, 7) + arm("p6") + rest(STEEL) + lever(317, 122, STEEL, "#dcd6c6") + t(317, 140, "CUE", INK2) + knob(340, 104, 6.6, BK, 30) + t(338, 119, "ANTI-SKATE", INK2, 3.8) + fader(341, 158, 88, "#050506", E, "#222", INK2) + led(355, 202) + lamp(270, 244, STEEL); }},
+];
