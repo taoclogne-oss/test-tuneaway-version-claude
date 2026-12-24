@@ -329,7 +329,7 @@ describe("textes de la Platine", () => {
     expect(sh.classList.contains("on")).toBe(true);
     expect(document.getElementById("scrim")!.classList.contains("clear")).toBe(true);         // pas de voile : on voit le disque
     const tabs = [...sh.querySelectorAll<HTMLButtonElement>(".vyp-fin button")];
-    expect(tabs.map(t => t.textContent)).toEqual(["Noir", "Opaque", "Cristal", "Marbré", "Splatter", "Bicolore", "Éclaté", "Fumé"]);
+    expect(tabs.map(t => t.textContent)).toEqual(["Noir", "Opaque", "Cristal", "Marbré", "Splatter", "Bicolore", "Éclaté", "Fumé", "Liquide"]);
     tabs[2].click();
     expect(document.documentElement.dataset.vy).toBe("crystal");
     expect(document.documentElement.style.getPropertyValue("--vy-base")).toMatch(/^rgba\(.+,0\.3\)$/);

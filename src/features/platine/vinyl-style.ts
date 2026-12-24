@@ -9,7 +9,7 @@
 import {ld, sv} from "../../core/store";
 import {tk} from "../../i18n/i18n";
 
-export type Finish = "classic" | "opaque" | "crystal" | "marble" | "splatter" | "split" | "burst" | "smoke";
+export type Finish = "classic" | "opaque" | "crystal" | "marble" | "splatter" | "split" | "burst" | "smoke" | "liquid";
 export interface VinylStyle { finish: Finish; primaryColor: string; secondaryColor: string; opacity: number }
 
 export const VINYL_KEY = "vinyl-style";
@@ -23,7 +23,8 @@ export const FINISHES: [Finish, string, string, string][] = [
   ["splatter", tk("Splatter"), tk("Splatter"), tk("Des éclaboussures d'une seconde couleur.")],
   ["split", tk("Bicolore"), tk("Bicolore"), tk("Deux moitiés, deux couleurs.")],
   ["burst", tk("Éclaté"), tk("Éclaté"), tk("Un éclat de couleur part du centre.")],
-  ["smoke", tk("Fumé"), tk("Fumé"), tk("Translucide, traversé de volutes.")]
+  ["smoke", tk("Fumé"), tk("Fumé"), tk("Translucide, traversé de volutes.")],
+  ["liquid", tk("Liquide"), tk("Rempli de liquide"), tk("Il bouge quand le disque tourne, et sous ton doigt.")]
 ];
 export interface Preset { name: string; s: Partial<VinylStyle> }
 /** pastilles en un geste (couleurs mates, rien de doré ni d'argenté) */
@@ -57,6 +58,10 @@ export const PRESETS: Record<Finish, Preset[]> = {
   smoke: [
     {name: tk("Glacier et noir"), s: {primaryColor: "#8CC2DC", secondaryColor: "#0C0C0E", opacity: .62}}, {name: tk("Ambre et noir"), s: {primaryColor: "#E07A1A", secondaryColor: "#0C0C0E", opacity: .74}},
     {name: tk("Vert et noir"), s: {primaryColor: "#1E9A62", secondaryColor: "#0C0C0E", opacity: .66}}, {name: tk("Cristal et noir"), s: {primaryColor: "#DCE5EB", secondaryColor: "#0C0C0E", opacity: .4}}
+  ],
+  liquid: [
+    {name: tk("Cristal et orange"), s: {primaryColor: "#DCE5EB", secondaryColor: "#FF6B1F", opacity: .3}}, {name: tk("Cristal et bleu"), s: {primaryColor: "#DCE5EB", secondaryColor: "#1F6BFF", opacity: .3}},
+    {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#C21F2B", opacity: .3}}, {name: tk("Nuit et ambre"), s: {primaryColor: "#16305E", secondaryColor: "#F2A33A", opacity: .8}}
   ]
 };
 /** l'opacité ne concerne que les matières qui peuvent laisser passer la lumière */
@@ -100,7 +105,7 @@ export function rgba(hex: string, a: number) {
 export function vinylVars(s: VinylStyle): Record<string, string> | null {
   if (s.finish === "classic") return null;
   const a = hasOpacity(s.finish) ? s.opacity : 1;
-  return {"--vy-base": rgba(s.primaryColor, a), ...(s.finish === "crystal" ? {"--vy-in": rgba(s.primaryColor, a * .62)} : {}), "--vy-c2": rgba(s.secondaryColor, s.finish === "marble" ? Math.max(a, .85) : 1)};
+  return {"--vy-base": rgba(s.primaryColor, a), ...(s.finish === "crystal" || s.finish === "liquid" ? {"--vy-in": rgba(s.primaryColor, a * .62)} : {}), "--vy-c2": rgba(s.secondaryColor, s.finish === "marble" ? Math.max(a, .85) : 1)};
 }
 
 /* ---------- motifs (fabriqués une fois, puis gardés en mémoire) ----------
@@ -136,6 +141,7 @@ function drops(g: CanvasRenderingContext2D, N: number, r: () => number, burst: b
   }
   if (!burst) for (let i = 0; i < 1500; i++) drop(r() * TAU, R * (.34 + Math.pow(r(), .8) * .64), .4 + Math.pow(r(), 7) * 9, 1 + r() * 1.3);
 }
+const BLOBS = [[-.55, -.5, .17], [-.2, -.72, .13], [.35, -.66, .16], [.7, -.3, .12], [.66, .2, .19], [.3, .7, .15], [-.15, .66, .18], [-.6, .45, .13], [-.78, .05, .11], [.05, -.5, .07], [.5, .5, .08], [-.42, .72, .05]];
 function makeMask(f: Finish, size = 0): string | null {
   const N = size || (f === "marble" || f === "smoke" ? 512 : 720), k = canvas(N); if (!k) return null;   // volutes douces : plus petit suffit
   const {c, g} = k, R = N / 2, r = rng(77), {nz, fbm} = makeNoise(r);
@@ -153,6 +159,9 @@ function makeMask(f: Finish, size = 0): string | null {
         } else if (f === "smoke") {
           const t = th + 1.1 * Math.log(d + .25), q = (1 + .6 * d) * 1.7, u = Math.cos(t) * q + 31, v = Math.sin(t) * q + 12, w = fbm(u + 4, v + 1);
           m = ss(.4, .66, fbm(u + 2 * w, v + 2 * w)) * .95;
+        } else if (f === "liquid") {                                          // gouttes fixes (pastilles, ou téléphone sans WebGL)
+          let e = 0; for (const [bx, by, br] of BLOBS) { const w = 1 - ((dx - bx) ** 2 + (dy - by) ** 2) / (4 * br * br); if (w > 0) e += w * w; }
+          m = ss(.5, .62, e * (1 - ss(.92, .97, d))) * .95;
         } else if (f === "split") {
           m = ss(-.008, .008, dy + .06 * (fbm(dx * 2.2 + 9, 3) - .5) + .012 * (nz(dx * 14 + 30, 8) - .5));
         } else {
@@ -204,8 +213,8 @@ function grooves(): string | null {
 const VARS = ["--vy-base", "--vy-in", "--vy-c2", "--vy-mask", "--vy-fine"];
 /** applique le pressage à toute l'app (disque de la Platine, aperçus) ; later = motifs dessinés juste après le premier affichage (ouverture de l'app) */
 export function applyVinyl(s: VinylStyle = loadVinyl(), root: HTMLElement = document.documentElement, later = false) {
-  const vars = vinylVars(s); clearTimeout(lateT);
-  if (!vars) { delete root.dataset.vy; root.classList.remove("vy-nomask"); VARS.forEach(k => root.style.removeProperty(k)); return; }
+  const vars = vinylVars(s); clearTimeout(lateT); loadedStyle = s;
+  if (!vars) { liq?.stopLiquid(); delete root.dataset.vy; root.classList.remove("vy-nomask"); VARS.forEach(k => root.style.removeProperty(k)); return; }
   const put = (k: string, v: string | null | undefined) => { if (v) { if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v); } else root.style.removeProperty(k); };
   ["--vy-base", "--vy-in", "--vy-c2"].forEach(k => put(k, vars[k]));
   const draw = () => {
@@ -214,6 +223,8 @@ export function applyVinyl(s: VinylStyle = loadVinyl(), root: HTMLElement = docu
     root.classList.toggle("vy-nomask", hasSecond(s.finish) && !m);
   };
   root.dataset.vy = s.finish;
+  if (s.finish === "liquid") void import("./liquid").then(m => { liq = m; if (root.dataset.vy === "liquid") m.runLiquid(loadedStyle!); }).catch(() => { /* hors ligne : motif fixe */ });
+  else liq?.stopLiquid();
   if (later) { root.classList.add("vy-nomask"); lateT = setTimeout(draw, 60); } else draw();
 }
-let lateT: ReturnType<typeof setTimeout> | undefined;
+let lateT: ReturnType<typeof setTimeout> | undefined, loadedStyle: VinylStyle | undefined, liq: typeof import("./liquid") | undefined;

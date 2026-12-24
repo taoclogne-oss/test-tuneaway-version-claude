@@ -11,11 +11,11 @@ describe("pressage du vinyle", () => {
     expect(cleanVinyl({finish: "crystal", primaryColor: "#aabbcc", opacity: .05}).opacity).toBe(.2);
     expect(cleanVinyl({finish: "crystal", primaryColor: "#aabbcc"}).primaryColor).toBe("#AABBCC");
   });
-  it("8 matières, et 4 à 6 pastilles pour chaque matière colorée (aucune dorée ni argentée)", () => {
-    expect(FINISHES.map(f => f[0])).toEqual(["classic", "opaque", "crystal", "marble", "splatter", "split", "burst", "smoke"]);
+  it("9 matières, et 4 à 6 pastilles pour chaque matière colorée (aucune dorée ni argentée)", () => {
+    expect(FINISHES.map(f => f[0])).toEqual(["classic", "opaque", "crystal", "marble", "splatter", "split", "burst", "smoke", "liquid"]);
     expect(PRESETS.opaque.map(p => p.name)).toEqual(["Blanc cassé", "Bordeaux", "Bleu cobalt", "Vert forêt", "Terracotta", "Jaune moutarde"]);
     expect(PRESETS.crystal.map(p => p.name)).toEqual(["Cristal clair", "Ambre fumé", "Bleu glacier", "Vert émeraude"]);
-    for (const f of ["opaque", "crystal", "marble", "splatter", "split", "burst", "smoke"] as const) expect(PRESETS[f].length).toBeGreaterThanOrEqual(4);
+    for (const f of ["opaque", "crystal", "marble", "splatter", "split", "burst", "smoke", "liquid"] as const) expect(PRESETS[f].length).toBeGreaterThanOrEqual(4);
     expect(JSON.stringify(PRESETS)).not.toMatch(/doré|argent|gold|silver/i);
     expect(Object.values(PRESETS).flat().some(p => /^or$/i.test(p.name))).toBe(false);
   });
@@ -38,6 +38,15 @@ describe("pressage du vinyle", () => {
     applyVinyl({...VINYL_DEFAULT});
     expect(document.documentElement.getAttribute("style") || "").not.toContain("--vy");       // rien ne traîne en revenant au noir
     expect(document.documentElement.classList.contains("vy-nomask")).toBe(false);
+  });
+});
+
+describe("disque liquide", () => {
+  it("les gouttes restent enfermées entre le macaron et le bord, même secouées fort", async () => {
+    const {step} = await import("../src/features/platine/liquid");
+    const b = Array.from({length: 30}, (_, i) => ({x: Math.cos(i) * .6, y: Math.sin(i) * .6, vx: 0, vy: 0, r: .02 + (i % 5) * .025}));
+    for (let k = 0; k < 600; k++) step(b, k < 300 ? -4 : 4, 1 / 30, k / 30, .055);
+    for (const p of b) { const d = Math.hypot(p.x, p.y); expect(d).toBeGreaterThan(.36); expect(d).toBeLessThan(.96); expect(Number.isFinite(p.vx + p.vy)).toBe(true); }
   });
 });
 

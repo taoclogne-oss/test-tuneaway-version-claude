@@ -36,8 +36,10 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Recherche gardée** (Shop et Atlas) : ouvrir un disque puis revenir ne fait plus perdre le texte tapé ni, dans le Shop, les résultats. Une croix vide le champ du Shop.
 - **Mémoire du téléphone pleine : plus rien ne se perd** (repris sur le site principal le 24/12). Chaque disque écouté laisse une copie de ses pistes (environ 6 000 caractères), jamais effacée ; après quelques centaines de disques, cœurs, avis et collection ne s'enregistraient plus, sans message. Maintenant les plus vieilles copies partent d'abord (`putRaw` / `freeCopies` dans store.ts, `tests/storage-full.test.ts`).
 
-- **Disques colorés refaits + 3 nouveaux** (24/12, demande de Tao : revoir les designs) : Platine › bouton disque en haut. Opaque, Cristal, Marbré, Splatter plus réalistes ; Bicolore, Éclaté, Fumé. Le noir classique ne change pas. Choix de Tao attendu avant le site principal.
-- **Bouton « Pressage » bloqué pendant la lecture** : le coin invisible du bras le recouvrait aux deux tiers. Corrigé (le site principal a encore le défaut).
+- **Disques colorés refaits + 3 nouveaux** (24/12, demande de Tao : revoir les designs) : Platine › bouton disque en haut. Opaque, Cristal, Marbré, Splatter plus réalistes ; Bicolore, Éclaté, Fumé. Le noir classique ne change pas. Publié sur le site principal le 24/12.
+- **Bouton « Pressage » bloqué pendant la lecture** : le coin invisible du bras le recouvrait aux deux tiers. Corrigé (site principal aussi).
+- **Disque liquide** (24/12, essai demandé par Tao) : Collection › Réglages › Style du disque › Liquide, ou Platine › bouton rond. Le liquide prend du retard au démarrage, continue sur sa lancée à l'arrêt, et suit le doigt. PAS sur le site principal : avis de Tao attendu.
+- **Le disque en grand dans les Réglages**, sous la platine, avec Style et Couleur (demande de Tao, publié aussi sur le site principal).
 
 ## Essayé puis abandonné
 - Préparer les pistes du disque affiché dans le Bac : le délai réel n'est que de 0,8 s en plus du bras ; pas la peine d'ajouter des demandes à Apple.
@@ -52,7 +54,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 
 ## À décider par Tao
-- Quels disques garder, puis les mettre sur le site principal (avec la correction du bouton « Pressage »).
+- Disque liquide : le garder ? puis le mettre sur le site principal.
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
