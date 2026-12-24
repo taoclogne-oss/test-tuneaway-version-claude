@@ -253,9 +253,40 @@ describe("textes de la Platine", () => {
     expect(deck.dataset.speed).toBe("45"); expect(k45.getAttribute("aria-pressed")).toBe("true");
     expect(document.getElementById("toast")!.textContent).toMatch(/le son ne change pas/);   // dit honnêtement
     (deck.querySelector(".tt-hit.k33") as HTMLButtonElement).click(); expect(deck.dataset.speed).toBe("33");
-    /* aucune marque réelle sur l'appareil, et le fader de pitch n'est pas une commande */
+    /* aucune marque réelle sur l'appareil, ; le pitch est une commande, mais il ne touche pas au son */
     expect(deck.textContent).toContain("Tuneaway");
-    expect(deck.querySelector(".tt-hit.pitch,input[type=range]")).toBeNull();
+    expect(deck.querySelector(".tt-hit.pt")!.getAttribute("role")).toBe("slider");
+  });
+
+  it("commandes de la platine : POWER, CUE, anti-skate, lampe et pitch font vraiment quelque chose", async () => {
+    const {pl, V} = await freshDeck(), c = await import("../src/features/platine/controls");
+    await pl.load(FOR_YOU);
+    const deck = V.querySelector<HTMLElement>(".rega")!, tap = (k: string) => (deck.querySelector(".tt-hit." + k) as HTMLElement).click(), msg = () => document.getElementById("toast")!.textContent;
+    tap("cu"); expect(msg()).toMatch(/au repos/);                                                  // bras au repos : on explique
+    tap("ss"); vi.advanceTimersByTime(pl.ARM_DROP_MS); expect(pl.P.state).toBe("playing");
+    /* CUE : silence, mais le disque tourne ; puis la musique reprend une fois le bras reposé */
+    tap("cu"); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("spin")).toBe(true); expect(deck.classList.contains("cue-up")).toBe(true);
+    tap("cu"); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("cue-up")).toBe(false);
+    vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
+    /* bras levé puis STOP : le plateau s'arrête, et lecture repart normalement */
+    tap("cu"); tap("ss"); expect(deck.classList.contains("spin")).toBe(false); expect(pl.P.state).toBe("paused"); tap("ss"); expect(pl.P.state).toBe("playing"); expect(deck.classList.contains("cue-up")).toBe(false);
+    /* levier baissé puis STOP aussitôt : la musique ne repart pas toute seule */
+    tap("cu"); tap("cu"); tap("ss"); vi.advanceTimersByTime(pl.CUE_DROP_MS * 2); expect(pl.P.state).toBe("paused"); tap("ss");
+    /* POWER : tout s'éteint ; START · STOP ne répond plus ; la lecture rallume */
+    tap("pw"); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("off")).toBe(true); expect(deck.classList.contains("spin")).toBe(false);
+    tap("ss"); expect(pl.P.state).toBe("paused"); expect(msg()).toMatch(/touche POWER/); tap("lp"); expect(deck.classList.contains("lamp")).toBe(false);
+    pl.toggle(); expect(pl.P.state).toBe("playing"); expect(deck.classList.contains("off")).toBe(false);
+    tap("lp"); expect(deck.classList.contains("lamp")).toBe(true);
+    /* anti-skate : 2 → 3 → 0 → 1 → 2 */
+    [/3 : trop fort/, /0 : le bras/, /1 : un peu/, /2 : bien réglé/].forEach(r => { tap("sk"); expect(msg()).toMatch(r); }); expect(c.DECK.skate).toBe(2);
+    /* pitch : −8 à +8 %, accroché à 0 */
+    c.setPitch(20); expect(c.DECK.pitch).toBe(8); expect(c.deckRate()).toBeCloseTo(1.08); expect(deck.classList.contains("quartz")).toBe(false); expect(deck.querySelector(".tt-pct")!.textContent).toBe("+8.0");
+    c.setTurntableSpeed(45); expect(c.deckRate()).toBeCloseTo(1.458); c.setTurntableSpeed(33);
+    c.setPitch(.4); expect(c.DECK.pitch).toBe(0); expect(deck.classList.contains("quartz")).toBe(true); expect(deck.querySelector(".tt-pct")!.textContent).toBe("PITCH");
+    const f = deck.querySelector<HTMLElement>(".tt-hit.pt")!; f.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowDown", bubbles: true})); expect(c.DECK.pitch).toBe(-1); expect(f.getAttribute("aria-valuenow")).toBe("-1");
+    f.dispatchEvent(new KeyboardEvent("keydown", {key: "Home"})); expect(c.DECK.pitch).toBe(0);
+    /* un nouveau disque retrouve les mêmes réglages */
+    await pl.load({...FOR_YOU, id: "2"}); expect(V.querySelector(".rega")!.classList.contains("lamp")).toBe(true);
   });
 
   it("platine sans disque : START/STOP explique quoi faire au lieu de ne rien faire", async () => {

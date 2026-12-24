@@ -6,7 +6,7 @@
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {playWanted, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, stage, ARM_SWING_MS, type PlayerModel} from "./player";
+import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, setSkate, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -18,6 +18,7 @@ import {SC} from "../discovery/curation";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {turntable, armAngle} from "./turntable";
+import {setPower, syncDeck} from "./controls";
 import {ttLook} from "./finish";
 import {linerSheet} from "./liner-sheet";
 import {pickForReview} from "../community/ui-community";
@@ -149,7 +150,7 @@ function render() {
   const sc = al.sc ? SC.get(al.sc) : null;
   V.style.setProperty("--a", (sc && sc.acc) || "var(--cop)");
   R.head = header(T("Face {0}", {0: sideL(P)})); V.appendChild(R.head);
-  const plate = el("div", "dk-stage"); R.deck = turntable(al, ttLook(SET), {onStartStop: () => toggle()}); plate.appendChild(R.deck);
+  const plate = el("div", "dk-stage"); R.deck = turntable(al, ttLook(SET), {onStartStop: startStop, onPower: power, onCue: cueLever, onSkate: setSkate}); plate.appendChild(R.deck);
   V.appendChild(plate);
 
   /* pochette + titre */
@@ -260,9 +261,30 @@ function updTrack() {
   if (R.sides && s && !R.sides.querySelector(".on")?.textContent?.endsWith(s.l)) renderTracks();
 }
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */
+/* ---------- levier CUE, POWER ----------
+   air : null = bras posé ; "spin" = levé, le disque tourne toujours ; "still" = levé, disque arrêté ; "down" = il redescend, la musique va reprendre.
+   Pour le lecteur, bras levé = pause : écran verrouillé, reprise et minuteur ne changent pas. */
+let air: null | "spin" | "still" | "down" = null, airT: ReturnType<typeof setTimeout> | undefined;
+function setAir(a: typeof air) { clearTimeout(airT); air = a; updState(); }
+function cueLever() {
+  if (P.state === "playing") { air = "spin"; toggle(); updState(); return; }
+  if (P.state !== "paused" || !P.started) { toast(T("Le bras est au repos : START · STOP le pose sur le disque")); return; }
+  if (air === "still") { setAir(null); return; }
+  if (air !== "spin") { setAir(air ? "spin" : "still"); return; }
+  unlock(); setAir("down");
+  airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS);
+}
+/** bras levé et disque qui tourne : START · STOP arrête le plateau ; sinon, comme le bouton lecture */
+function startStop() { if (P.state === "paused" && (air === "spin" || air === "down")) setAir("still"); else toggle(); }
+function power(on: boolean) {
+  if (on) return;
+  if (P.state === "playing" || P.state === "starting" || P.state === "flip" || (P.state === "loading" && playWanted())) toggle();
+  if (air === "spin" || air === "down") setAir("still");
+}
+
 let cueT: ReturnType<typeof setTimeout> | undefined, cueFor: HTMLElement | null = null;
 function cue(deck: HTMLElement, s: string) {
-  if (s !== "starting") { clearTimeout(cueT); cueFor = null; deck.classList.toggle("cue-up", s === "flip"); return; }   // face finie : le bras se lève et s'écarte
+  if (s !== "starting") { clearTimeout(cueT); cueFor = null; deck.classList.toggle("cue-up", s === "flip" || air === "spin" || air === "still"); return; }   // face finie : le bras se lève et s'écarte
   if (cueFor === deck) return;                      // déjà en cours pour ce lancement
   cueFor = deck; deck.classList.add("cue-up");
   clearTimeout(cueT); cueT = setTimeout(() => deck.classList.remove("cue-up"), ARM_SWING_MS);
@@ -272,11 +294,13 @@ function updState() {
   const s = P.state, deck = R.deck;
   document.body.classList.toggle("playing", s === "playing");
   if (!deck || !R.pp || !R.msg) return;
+  if (s !== "paused") { clearTimeout(airT); air = null; }
+  if (s === "playing" || s === "starting" || s === "flip") setPower(true);          // lancer un disque rallume la platine
   cue(deck, s);
-  deck.classList.toggle("spin", s === "playing" || s === "starting"); deck.classList.toggle("armdown", s === "playing" || s === "paused" || s === "starting");
+  deck.classList.toggle("spin", s === "playing" || s === "starting" || air === "spin" || air === "down"); syncDeck(deck); deck.classList.toggle("armdown", s === "playing" || s === "paused" || s === "starting");
   R.pp.innerHTML = s === "playing" || s === "starting" || s === "flip" ? ICON.pause : ICON.play;
   R.pp.classList.toggle("resume", (s === "paused" && P.pendingSeek != null) || (s === "ready" && hasPreview(P)));
-  R.msg.textContent = deckMessage(P);
+  R.msg.textContent = air === "spin" ? T("Bras levé : touche CUE pour le reposer au même endroit") : deckMessage(P);
   if (R.ctx) R.ctx.textContent = contextLine(P);
   updTime();
 }

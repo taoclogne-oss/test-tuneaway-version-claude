@@ -58,6 +58,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 
 ## À décider par Tao
 - **Bras** (24/12) : sur 9 modèles, Tao a choisi le n° 1 (S studio) avec la tête carrée du n° 9, puis la variante C (bloc tout carré). C'est le bras en place sur test 2 (`arm.ts`), tête tournée du bon côté, aiguille posée sur le disque (37° → 50°), anti-skate déplacé. Puis 8 bras de luxe à tête carrée (D à K, d'après Technics SL-1000R, Fidelity Research, Ikeda, SAEC, Dynavector, Micro Seiki, SAT, et noir et or) : images `../prototype-bras/luxe-*.png`, dessins `LUXE` dans `tools/bras/modeles.js` ; Tao choisit E (inox massif) avec la tête de C (deux fentes, deux vis) et des touches de gris, puis **E1, gris léger** (bande du contrepoids et bagues grises) : en place dans `arm.ts`.
+- **Boutons de la platine** (24/12, demande de Tao) : POWER, anti-skate, CUE, lampe et pitch marchent vraiment (avant : décor). Le pitch ne change pas le son (règle des extraits). Ancienne petite touche penchée près du curseur → levier CUE, près du bras. Vérifié au toucher par robot ; pas sur un vrai iPhone.
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).

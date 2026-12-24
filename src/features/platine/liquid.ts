@@ -7,6 +7,7 @@
    Sans WebGL : rien n'est posé, le motif fixe (vinyl-style.ts) reste affiché.
    ===================================================================== */
 import type {VinylStyle} from "./vinyl-style";
+import {deckRate} from "./controls";
 import {liquidEngine, type Cmd} from "./liquid-core";
 
 const TAU = Math.PI * 2;
@@ -35,8 +36,8 @@ function engine() {
 function angle(d: HTMLElement): number {
   try { const a = d.getAnimations()[0], n = a && a.effect && a.effect.getComputedTiming(); return n && n.progress != null ? n.progress * TAU : 0; } catch (e) { return 0; }
 }
-/** vitesse du disque : même durée de tour que platine.css (--spin-33) */
-function speed(e: HTMLElement) { const r = e.closest<HTMLElement>(".rega.spin"); return r ? TAU / (r.dataset.speed === "45" ? 1.333 : 1.8) : 0; }
+/** vitesse du disque : 1,8 s par tour (--spin-33) × 33/45 et pitch */
+function speed(e: HTMLElement) { const r = e.closest<HTMLElement>(".rega.spin"); return r ? TAU / 1.8 * deckRate() : 0; }
 
 function mount(e: HTMLElement): Disc {
   const go = engine(), old = spare.pop(), cv = old ? old.cv : document.createElement("canvas"), id = old ? old.id : ++ids; cv.className = "rg-liq";
@@ -52,7 +53,7 @@ function mount(e: HTMLElement): Disc {
   const up = () => { held = false; }, ends = ["pointerup", "pointercancel", "pointerleave"] as const;
   /* départ, arrêt, 33/45 : le liquide le sait tout de suite */
   const tell = () => { const w = speed(e); if (w !== d.w) { d.w = w; go({t: "spin", id, w, a: angle(e)}); } };
-  const mo = new MutationObserver(tell); mo.observe(host, {attributes: true, attributeFilter: ["class", "data-speed"]});
+  const mo = new MutationObserver(tell); mo.observe(host, {attributes: true, attributeFilter: ["class", "data-speed", "data-pitch"]});
   const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(l => { const s = l[l.length - 1].isIntersecting; if (s !== d.show) { d.show = s; go({t: "show", id, on: s}); } }) : null; io?.observe(e.parentElement!);
   host.addEventListener("pointerdown", down); host.addEventListener("pointermove", move); ends.forEach(k => host.addEventListener(k, up));
   d.off = () => { mo.disconnect(); io?.disconnect(); host.removeEventListener("pointerdown", down); host.removeEventListener("pointermove", move); ends.forEach(k => host.removeEventListener(k, up)); };

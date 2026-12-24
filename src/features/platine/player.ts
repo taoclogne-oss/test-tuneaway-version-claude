@@ -49,7 +49,7 @@ export const current = (): Track | null => P.tracks[P.i] || null;
 const firstPlayable = (s: number) => { const side = P.sides[s]; if (!side) return -1; const i = side.idx.find(playable); return i == null ? -1 : i; };
 
 /* ---------- déverrouillage audio (iOS : le son doit naître d'un geste) + craquement superposé ---------- */
-let actx: AudioContext | null = null, crG: GainNode | null = null;
+let actx: AudioContext | null = null, crG: GainNode | null = null, crP: StereoPannerNode | null = null, skate = 2;
 export function unlock() {
   engine.unlock();
   if (!actx) {
@@ -58,12 +58,18 @@ export function unlock() {
       actx = new AC();
       const len = actx.sampleRate * 4, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
       let lp = 0; for (let i = 0; i < len; i++) { lp = lp * .55 + (Math.random() * 2 - 1) * .45; d[i] = lp * .012 + (Math.random() < .00022 ? (Math.random() * 2 - 1) * .22 : 0); }
-      const s = actx.createBufferSource(); s.buffer = buf; s.loop = true; crG = actx.createGain(); crG.gain.value = 0; s.connect(crG).connect(actx.destination); s.start();
+      const s = actx.createBufferSource(); s.buffer = buf; s.loop = true; crG = actx.createGain(); crG.gain.value = 0; s.connect(crG); if (actx.createStereoPanner) { crP = actx.createStereoPanner(); crG.connect(crP).connect(actx.destination); } else crG.connect(actx.destination); s.start();
     } catch (e) { actx = null; }
   } else if (actx.state !== "running") actx.resume().catch(() => {});
 }
 if (typeof document !== "undefined") document.addEventListener("pointerdown", unlock, {once: true, capture: true});
-function crackle() { if (actx && crG) crG.gain.setTargetAtTime(P.state === "playing" && SET.crackle ? .07 : 0, actx.currentTime, .4); }
+/** anti-skate (0 à 3, bien réglé sur 2) : mal réglé, le craquement superposé monte d'un côté. La musique, elle, ne bouge pas. */
+export const CRACKLE = {level: [.2, .12, .07, .2], side: [.8, .45, 0, -.8]};
+export function setSkate(n: number) { skate = n; crackle(); }
+function crackle() {
+  if (!actx || !crG) return;
+  crG.gain.setTargetAtTime(P.state === "playing" && SET.crackle ? CRACKLE.level[skate] : 0, actx.currentTime, .4); crP?.pan.setTargetAtTime(CRACKLE.side[skate], actx.currentTime, .2);
+}
 export function setCrackle(v: boolean) { SET.crackle = !!v; crackle(); }
 
 /* ---------- radio et minuteur (radio.ts) ---------- */
