@@ -1,6 +1,6 @@
 /* =====================================================================
-   LA PLATINE. Modèles au choix : models.ts ; à courroie (Audiophile, Squelette, Céramique) : belt.ts ; ici, la DJ.
-   PLATINE DJ à entraînement direct (vue de dessus, en SVG) — dessin Tuneaway, aucune marque réelle.
+   LA PLATINE. Modèles au choix : models.ts ; l'Audiophile (par défaut) : belt.ts ; ici, la Classique (« dj » dans le code).
+   PLATINE à entraînement direct (vue de dessus, en SVG) — dessin Tuneaway, aucune marque réelle.
    Châssis en métal brossé, plateau à points stroboscopiques, bras en S avec contrepoids,
    START/STOP, 33/45, POWER, anti-skate, levier, lampe et pitch : vraies commandes, dans controls.ts (on ne modifie jamais le son des extraits).
    Finition = couleur + matériau (finish.ts) : variables --tt-* posées sur .rega, data-color / data-mat,
