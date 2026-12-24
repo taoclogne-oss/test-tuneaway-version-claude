@@ -153,7 +153,8 @@ body.playing .trk.cur .eq i:nth-child(2){animation-duration:.7s;animation-delay:
 body.playing .trk.cur .eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.6s}
 @keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .dk-foot{display:flex;flex-wrap:wrap;gap:8px;margin:18px 20px 0}
-.dk-foot .tog{flex:1;min-width:max-content}
+.dk-foot .tog{flex:1;min-width:max-content;color:var(--ink)}          /* noir plein, texte blanc : un texte gris semblait désactivé */
+.dk-foot .tog.on{background:var(--cop);color:var(--on-cop)}
 
 /* ---------- notes de pochette ---------- */
 .ln-b{margin-top:22px}
@@ -245,9 +246,10 @@ html.vy-nomask .rg-press{display:none}
 @media (hover:hover) and (pointer:fine){.vyp-chip:hover{color:var(--ink)}}
 .dk-radio{display:flex;flex-wrap:wrap;gap:8px;margin:8px 20px 0}
 .dk-radio .tog{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}.dk-radio .tog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* orange = on peut appuyer (en gris, ces boutons semblaient désactivés, avis de Tao) ; plein = en marche */
-.dk-radio .tog{color:var(--cop2);box-shadow:inset 0 0 0 1px var(--cop)}
+/* couleurs pleines, jamais de contour (choix de Tao) : blanc = on peut appuyer, orange = en marche */
+.dk-radio .tog{background:var(--ink);color:var(--bg)}
 .dk-radio .tog.on{background:var(--cop);color:var(--on-cop)}
+@media (hover:hover) and (pointer:fine){.dk-radio .tog:not(.on):hover{background:var(--ink-soft)}}
 .dk-radio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
 /* ordinateur : la platine à gauche (elle reste en vue), les commandes et les pistes à droite — le bouton lecture n'est plus sous les onglets */
