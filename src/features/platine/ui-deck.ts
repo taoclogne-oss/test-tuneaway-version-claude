@@ -11,7 +11,7 @@ import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
 import {openFinish} from "./finish-panel";
-import {SET, saveSet, isHeart, toggleHeart, onChange} from "../../core/store";
+import {SET, saveSet, isHeart, toggleHeart, onChange, isOwned, toggleOwned, isWanted, toggleWanted} from "../../core/store";
 import {keepBtn, crateSheet} from "../../shared/ui-common";
 import {dayCard} from "../bac/ui-day";
 import {SC} from "../discovery/curation";
@@ -77,7 +77,7 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 }
 
 /* ---------- écran ---------- */
-interface Refs { h2?: HTMLElement; by?: HTMLElement;
+interface Refs { own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
   head?: HTMLElement; deck?: HTMLElement; flip?: HTMLElement; flipT?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
   sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
@@ -91,7 +91,7 @@ export function mountDeck(view: HTMLElement) {
   on("error", (m: string) => toast(m));
   on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
   on("queue", () => { drawNext(); updTrack(); }); initRadio();
-  onChange(w => { if (w === "heart") updHeart(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
+  onChange(w => { if (w === "heart") updHeart(); if (w === "vinyl") updMine(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
   render();
 }
 
@@ -191,9 +191,20 @@ function render() {
   const cr = btn("tog" + (SET.crackle ? " on" : ""), T("Craquement"), () => { SET.crackle = !SET.crackle; saveSet(); setCrackle(SET.crackle); cr.classList.toggle("on", SET.crackle); });
   foot.append(cr, btn("tog", T("Notes de pochette"), () => linerSheet(al)), btn("tog", T("Playlist"), () => crateSheet(al)), btn("tog", T("Shop"), () => NAV.shop(al)), btn("tog", T("Mon avis"), () => pickForReview()));
   V.appendChild(foot);
+  /* ce disque chez moi : sans passer par le Shop (qui reste l'endroit pour préciser l'édition) */
+  const mine = el("div", "dk-foot dk-mine");
+  R.own = btn("tog", "", () => toast(toggleOwned(al) ? T("Ajouté à tes vinyles") : T("Retiré de tes vinyles")));
+  R.want = btn("tog", "", () => toast(toggleWanted(al) ? T("Ajouté à ta wishlist vinyle") : T("Retiré de ta wishlist")));
+  mine.append(R.own, R.want); V.appendChild(mine); updMine();
   renderTracks(); updTrack(); updState(); updTime();
 }
 
+/** « Je l'ai en vinyle » / « Wishlist vinyle » : l'état du disque posé (le même que dans le Shop) */
+function updMine() {
+  const o = isOwned(P.al), w = isWanted(P.al); if (!R.own || !R.want) return;
+  R.own.textContent = o ? T("✓ Je l'ai en vinyle") : T("Je l'ai en vinyle"); R.want.textContent = w ? T("★ Dans ta wishlist") : T("Wishlist vinyle");
+  ([[R.own, o], [R.want, w]] as [HTMLElement, boolean][]).forEach(([b, on]) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+}
 /** le grand titre : l'album ; en mode découverte, le morceau d'abord (on découvre un artiste, pas un album) */
 function names() {
   const al = P.al, t = isRadio() ? current() : null, y = al && (al.y0 || al.year); if (!al || !R.h2 || !R.by) return;

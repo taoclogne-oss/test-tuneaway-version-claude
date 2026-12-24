@@ -155,6 +155,7 @@ body.playing .trk.cur .eq i:nth-child(3){animation-duration:1.1s;animation-delay
 .dk-foot{display:flex;flex-wrap:wrap;gap:8px;margin:18px 20px 0}
 .dk-foot .tog{flex:1;min-width:max-content;color:var(--ink)}          /* noir plein, texte blanc : un texte gris semblait désactivé */
 .dk-foot .tog.on{background:var(--cop);color:var(--on-cop)}
+.dk-mine{margin-top:8px}
 
 /* ---------- notes de pochette ---------- */
 .ln-b{margin-top:22px}

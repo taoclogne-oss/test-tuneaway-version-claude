@@ -203,6 +203,21 @@ describe("écran Platine", () => {
     expect(document.getElementById("scrim")!.classList.contains("on")).toBe(false);
   });
 
+  it("tout en bas : « Je l'ai en vinyle » et « Wishlist vinyle », sans passer par le Shop", async () => {
+    const {pl, V} = await freshDeck();
+    await pl.load(FOR_YOU);
+    const [own, want] = [...V.querySelectorAll<HTMLButtonElement>(".dk-mine .tog")];
+    const saved = (k: string) => JSON.parse(localStorage.getItem("ph17:" + k) || "[]").map((x: Album) => x.t);
+    expect([own.textContent, want.textContent]).toEqual(["Je l'ai en vinyle", "Wishlist vinyle"]);
+    want.click();
+    expect(want.textContent).toBe("★ Dans ta wishlist"); expect(want.classList.contains("on")).toBe(true); expect(saved("want")).toEqual(["For You"]);
+    own.click();                                                        // acheté : il quitte la wishlist, comme dans le Shop
+    expect(own.textContent).toBe("✓ Je l'ai en vinyle"); expect(own.getAttribute("aria-pressed")).toBe("true");
+    expect(want.classList.contains("on")).toBe(false); expect(saved("own")).toEqual(["For You"]); expect(saved("want")).toEqual([]);
+    own.click();
+    expect(own.textContent).toBe("Je l'ai en vinyle"); expect(saved("own")).toEqual([]);
+  });
+
   it("le craquement se coupe et le réglage est mémorisé (ph17:set)", async () => {
     const {pl, V} = await freshDeck();
     await pl.load(FOR_YOU);
