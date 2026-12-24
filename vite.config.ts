@@ -45,7 +45,9 @@ function test2(): Plugin {
 export default defineConfig({
   define: {__TEST2__: JSON.stringify(!process.env.VITEST)},
   base: "./",                    // chemins relatifs : marche sur /vinyle/ comme sur /vinyle/next/
-  build: {target: "es2020", outDir: "dist", emptyOutDir: true, assetsInlineLimit: 0},
+  build: {target: "es2020", outDir: "dist", emptyOutDir: true, assetsInlineLimit: 0,
+    /* le catalogue (artistes, liens, pays) à part : il change rarement, donc une mise à jour de l'app ne le retélécharge pas (moitié du poids) */
+    rolldownOptions: {output: {codeSplitting: {groups: [{name: "catalogue", test: /src[\\/]data[\\/](mondial-|countries)|node_modules[\\/]d3-/}]}}}},
   plugins: [serviceWorker(), test2()],
   test: {
     environment: "happy-dom",

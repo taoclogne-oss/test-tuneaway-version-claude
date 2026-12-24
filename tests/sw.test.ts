@@ -1,4 +1,4 @@
-import {describe, it, expect} from "vitest";
+import {describe, it, expect, vi} from "vitest";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 
@@ -8,32 +8,39 @@ import {join} from "node:path";
 const TPL = readFileSync(join(process.cwd(), "src", "sw.js"), "utf8");   // les tests tournent depuis la racine du projet
 
 type Ev = {waitUntil: (p: Promise<unknown>) => void};
-type FetchEv = {request: {method: string; url: string; destination: string; headers: Headers}; respondWith: (r: unknown) => void};
-async function runSW(scope: string, existing: string[], seed: Record<string, string[]> = {}, build = "20261129120000") {
-  const store = new Map<string, Map<string, unknown>>(existing.map(k => [k, new Map((seed[k] || []).map(u => [u, 1]))]));
+type Req = {method: string; url: string; destination: string; mode: string; headers: Headers};
+type FetchEv = {request: Req; respondWith: (r: Promise<Response>) => void};
+type Net = (url: string) => Promise<Response>;
+const text = (s: string) => new Response(s, {status: 200});
+/** seed : cache → adresses déjà rangées (leur contenu = « vieux:adresse ») ; net : réseau simulé (contenu = « net:adresse ») */
+async function runSW(scope: string, existing: string[], seed: Record<string, string[]> = {}, opt: {build?: string; shell?: string[]; net?: Net} = {}) {
+  const store = new Map<string, Map<string, Response>>(existing.map(k => [k, new Map((seed[k] || []).map(u => [u, text("vieux:" + u)]))])), asked: string[] = [];
+  const urlOf = (r: string | {url: string}) => new URL(typeof r === "string" ? r : r.url, scope).href;
   const caches = {
     keys: async () => [...store.keys()],
     open: async (k: string) => {
       if (!store.has(k)) store.set(k, new Map()); const m = store.get(k)!;
-      return {addAll: async (l: string[]) => l.forEach(u => m.set(u, 1)), put: async (u: string, r: unknown) => { m.set(u, r); }, match: async () => undefined,
-        keys: async () => [...m.keys()].map(url => ({url})), delete: async (req: {url: string} | string) => m.delete(typeof req === "string" ? req : req.url)};
+      return {put: async (u: string | {url: string}, r: Response) => { m.set(urlOf(u), r); }, match: async (u: string | {url: string}) => { const q = urlOf(u).split("?")[0], f = [...m].find(([x]) => x.split("?")[0] === q); return f && f[1].clone(); },
+        keys: async () => [...m.keys()].map(url => ({url})), delete: async (req: {url: string} | string) => m.delete(urlOf(req))};
     },
     delete: async (k: string) => store.delete(k)
   };
   const handlers: Record<string, (e: never) => void> = {};
   const self = {registration: {scope}, addEventListener: (t: string, f: (e: never) => void) => { handlers[t] = f; }, skipWaiting: async () => {}, clients: {claim: async () => {}}};
-  const code = TPL.replace("= __SHELL__, BUILD = __BUILD__;", `= ["./", "index.html"], BUILD = "${build}";`);
-  const fakeFetch = async () => new Response("", {status: 200});   // réseau simulé
+  const code = TPL.replace("= __SHELL__, BUILD = __BUILD__;", `= ${JSON.stringify(opt.shell || ["./", "index.html"])}, BUILD = "${opt.build || "20261129120000"}";`);
+  let net: Net = opt.net || (async u => text("net:" + u));
+  const fakeFetch = (r: string | {url: string}) => { asked.push(urlOf(r)); return net(urlOf(r)); };
   new Function("self", "caches", "location", "fetch", code)(self, caches, new URL(scope), fakeFetch);
   for (const t of ["install", "activate"]) { let p: Promise<unknown> = Promise.resolve(); (handlers[t] as (e: Ev) => void)({waitUntil: x => { p = x; }}); await p; }
-  /** le service worker prend-il cette requête en charge ? */
-  const handles = (url: string, destination = "", range = false) => {
-    let took = false;
-    const headers = new Headers(range ? {Range: "bytes=0-"} : {});
-    (handlers.fetch as (e: FetchEv) => void)({request: {method: "GET", url, destination, headers}, respondWith: () => { took = true; }});
-    return took;
+  const send = (url: string, destination = "", range = false, mode = "no-cors") => {
+    let res: Promise<Response> | null = null;
+    (handlers.fetch as (e: FetchEv) => void)({request: {method: "GET", url, destination, mode, headers: new Headers(range ? {Range: "bytes=0-"} : {})}, respondWith: p => { res = Promise.resolve(p); res.catch(() => {}); }});
+    return res as Promise<Response> | null;
   };
-  return {left: [...store.keys()].sort(), entries: (k: string) => [...(store.get(k)?.keys() || [])], handles};
+  /** le service worker prend-il cette requête en charge ? */
+  const handles = (url: string, destination = "", range = false) => !!send(url, destination, range);
+  return {left: [...store.keys()].sort(), entries: (k: string) => [...(store.get(k)?.keys() || [])], handles, asked, setNet: (n: Net) => { net = n; asked.length = 0; },
+    get: async (url: string, mode?: string) => (await send(url, "", false, mode)!).text()};
 }
 
 const NEXT = "https://taoclogne-oss.github.io/vinyle/next/", ROOT = "https://taoclogne-oss.github.io/vinyle/";
@@ -43,11 +50,12 @@ const APPLE_AUDIO = "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPrevi
 
 describe("service worker : caches partagés sans casse", () => {
   it("la version de test (/next/) ne touche ni au cache de la v18 ni aux pochettes", async () => {
-    const {left} = await runSW(NEXT, ["phono-v18", "ph-img-1", "phono-b|" + NEXT + "|20261101000000"]);
+    const {left} = await runSW(NEXT, ["phono-v18", "ph-img-1", "phono-b|" + NEXT + "|20261101000000", "phono-b|" + NEXT + "|20261115000000"]);
     expect(left).toContain("phono-v18");
     expect(left).toContain("ph-img-1");
     expect(left).toContain("phono-b|" + NEXT + "|20261129120000");
-    expect(left).not.toContain("phono-b|" + NEXT + "|20261101000000");   // sa propre ancienne version, oui
+    expect(left).toContain("phono-b|" + NEXT + "|20261115000000");       // la version juste avant, gardée pour une page restée ouverte
+    expect(left).not.toContain("phono-b|" + NEXT + "|20261101000000");   // ses propres versions plus anciennes, non
   });
 
   it("test 2 : ne supprime aucun cache d'une autre version, ni leurs pochettes ; range les siennes à part", async () => {
@@ -58,6 +66,33 @@ describe("service worker : caches partagés sans casse", () => {
 
   it("le fichier contient bien les marqueurs remplis à la construction", () => {
     expect(TPL).toContain("= __SHELL__, BUILD = __BUILD__;");
+  });
+});
+
+describe("service worker : ouverture rapide, même avec un mauvais réseau", () => {
+  const shell = ["./", "index.html", "assets/app-AAA.js", "assets/catalogue-BBB.js"], old = "phono-b|" + ROOT + "|1", A = ROOT + "assets/app-AAA.js";
+  const never: Net = () => new Promise(() => {}), down: Net = () => Promise.reject(new Error("hors ligne"));
+
+  it("fichiers à empreinte : jamais redemandés au réseau ; une mise à jour reprend ceux qui n'ont pas changé", async () => {
+    const sw = await runSW(ROOT, [old], {[old]: [ROOT + "assets/catalogue-BBB.js", ROOT + "assets/app-000.js"]}, {shell});
+    expect(sw.asked).toContain(A); expect(sw.asked).not.toContain(ROOT + "assets/catalogue-BBB.js");
+    sw.setNet(never);
+    expect(await sw.get(A)).toBe("net:" + A); expect(await sw.get(ROOT + "assets/catalogue-BBB.js")).toContain("vieux:");
+    expect(await sw.get(ROOT + "assets/app-000.js")).toContain("vieux:");                              // page restée ouverte sur la version d'avant
+    expect(sw.asked).toEqual([]);
+  });
+
+  it("la page : version du réseau si elle répond, sinon celle du téléphone après 1,5 s, ou aussitôt hors ligne et en cas de panne", async () => {
+    const sw = await runSW(ROOT, [], {}, {shell, net: async u => text("installée:" + u)});
+    sw.setNet(async () => text("nouvelle")); expect(await sw.get(ROOT, "navigate")).toBe("nouvelle");
+    sw.setNet(down); expect(await sw.get(ROOT + "?x=1", "navigate")).toBe("installée:" + ROOT);         // la page du réseau n'a pas remplacé celle du cache
+    sw.setNet(async () => new Response("panne", {status: 503})); expect(await sw.get(ROOT, "navigate")).toBe("installée:" + ROOT);
+    vi.useFakeTimers();
+    try { sw.setNet(never); let got = ""; const p = sw.get(ROOT, "navigate").then(x => { got = x; }); await vi.advanceTimersByTimeAsync(1400); expect(got).toBe(""); await vi.advanceTimersByTimeAsync(200); await p; expect(got).toBe("installée:" + ROOT); } finally { vi.useRealTimers(); }
+  });
+
+  it("installation incomplète (fichier absent du site) : la nouvelle version ne prend pas la place", async () => {
+    await expect(runSW(ROOT, [], {}, {shell, net: async u => u === A ? new Response("", {status: 404}) : text("ok")})).rejects.toThrow("404");
   });
 });
 
