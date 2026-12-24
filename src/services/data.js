@@ -26,7 +26,8 @@ function jsonp(url) {
   return new Promise((resolve, reject) => {
     const cb = "vb_" + Math.random().toString(36).slice(2);
     const s = document.createElement("script");
-    const finish = (fn, v) => { clearTimeout(timer); delete window[cb]; s.remove(); fn(v); };
+    /* réponse arrivée trop tard : ignorée sans erreur, puis oubliée */
+    const finish = (fn, v) => { clearTimeout(timer); window[cb] = () => {}; setTimeout(() => { delete window[cb]; }, 60000); s.remove(); fn(v); };
     const timer = setTimeout(() => finish(reject, new Error(T("délai dépassé"))), CONFIG.timeoutMs);
     window[cb] = d => finish(resolve, d);
     s.onerror = () => finish(reject, new Error(T("réseau")));

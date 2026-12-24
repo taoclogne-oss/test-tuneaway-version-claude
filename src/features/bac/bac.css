@@ -94,3 +94,4 @@ body.hasmini #v-bac{padding-bottom:68px}
 /* texte agrandi : la tranche du disque a une hauteur fixe, ses deux lignes gardent leur taille */
 html[data-text] .rec-top b{font-size:14px}
 html[data-text] .rec-top span{font-size:11px}
+.daycard .pill{max-width:100%;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:left}   /* textes longs (italien, petit écran) : deux lignes au lieu de dépasser */

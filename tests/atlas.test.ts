@@ -161,6 +161,16 @@ describe("écran Atlas", () => {
     expect(calls.play[0].al.why).toBe("Sélection Reggae & dub");
   });
 
+  it("« Sortir un disque » trouve toujours, même si le hasard tombe sur une source vide", async () => {
+    const {cb, calls} = await freshAtlas();
+    const CUR = await import("../src/features/discovery/curation");
+    vi.spyOn(Math, "random").mockReturnValue(.99);      // toujours « autres disques des artistes », vides ici
+    cb.onPick((CUR.SC as Map<string, never>).get("reggae")!, 0, 0);
+    [...sheet().querySelectorAll<HTMLButtonElement>(".sc-acts .big")].find(b => b.textContent === "Sortir un disque")!.click();
+    for (let i = 0; i < 400 && !calls.play.length; i++) await vi.advanceTimersByTimeAsync(20);
+    expect(calls.play.length).toBe(1);
+  });
+
   it("« Ailleurs » saute vers une scène lointaine et propose un disque", async () => {
     const {V} = await freshAtlas();
     (V.querySelector(".dbtn") as HTMLButtonElement).click();

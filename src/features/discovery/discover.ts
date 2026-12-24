@@ -172,12 +172,17 @@ export function makeStream(o: StreamOpts): Stream {
     return a < .8 ? 0 : .6 + 2 * (a - .8);
   };
   st.next = async (n = 6) => {
-    const out: Album[] = [];
+    /* dry : sources qui viennent de répondre « rien » ; on demande aux autres d'abord (avant : une fois sur cent, le hasard retombait
+       4 fois sur une source vide et l'app disait « Tu as tout vu » alors qu'il restait des disques) */
+    const out: Album[] = [], dry = new Set<Source>();
     for (let guard = 0; out.length < n && guard < n * 4; guard++) {
-      const live = SRC.filter(s => weight(s) > 0); if (!live.length) { st.done = true; break; }
+      const all = SRC.filter(s => weight(s) > 0); if (!all.length) { st.done = true; break; }
+      if (all.every(s => dry.has(s))) dry.clear();
+      const live = all.filter(s => !dry.has(s));
       const tot = live.reduce((t, s) => t + weight(s), 0); let r = Math.random() * tot, s = live[0];
       for (const x of live) { r -= weight(x); if (r <= 0) { s = x; break; } }
       let al: Album | null = null; try { al = await s.pull(); } catch (e) { al = null; }
+      if (!al) dry.add(s);
       if (okAl(al)) { given.add(akey(al)); out.push(al); }
       if (!al && SRC.every(x => x.dead || weight(x) === 0)) { st.done = true; break; }
     }
