@@ -38,7 +38,7 @@ async function refill() {
   busy = true; const k = keyOf(s); let ok = true;
   try {
     while (P.queue.length < AHEAD) {
-      const got = await pull(s, 2), now = stationOf(); if (!now || keyOf(now) !== k) break;
+      const got = await pull(s, P.queue.length ? 2 : 1), now = stationOf(); if (!now || keyOf(now) !== k) break;
       if (!got.length) { ok = false; break; }
       enqueue(got); if (P.state === "end") skipDisc();          // la musique attendait la suite
     }
@@ -56,7 +56,7 @@ export async function startRadio(s: Station, keep?: Album | null) {
 }
 export function stopRadio() { if (!isRadio()) return; P.ctx = null; enqueue([], true); toast(T("Radio arrêtée : le disque continue normalement")); }
 /** à appeler une fois au démarrage */
-export function initRadio() { on("load", () => void refill()); on("state", s => { if (s === "end") void refill(); }); }
+export function initRadio() { on("load", () => void refill()); on("state", s => { if (s === "end") void refill(); }); on("track", () => void refill()); }
 
 /* ---------- minuteur ---------- */
 export const sleepLeft = () => (sleepAt() ? Math.max(1, Math.ceil((sleepAt() - Date.now()) / 60000)) : 0);

@@ -247,3 +247,12 @@ html.vy-nomask .rg-press{display:none}
 .dk-radio .tog{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}.dk-radio .tog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dk-radio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
+/* ordinateur : la platine à gauche (elle reste en vue), les commandes et les pistes à droite — le bouton lecture n'est plus sous les onglets */
+@media (min-width:1000px){
+  #v-deck.view:has(.dk-now){--gut:max(0px,calc((100vw - 1120px) / 2))}
+  #v-deck.view.on:has(.dk-now){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px;align-content:start}
+  #v-deck:has(.dk-now)>*{grid-column:2;min-width:0}
+  #v-deck:has(.dk-now)>.vhead{grid-column:1/-1;grid-row:1}
+  #v-deck:has(.dk-now)>.dk-stage{grid-column:1;grid-row:2/-1;align-self:start;position:sticky;top:16px;margin-top:16px}
+  #v-deck:has(.dk-now)>.dk-now{margin-top:16px}
+}

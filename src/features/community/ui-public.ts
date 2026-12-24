@@ -217,6 +217,7 @@ export const localOf = (p: PubReview) => myReviews().find(x => itemKey(x) === p.
 /* ---------- en haut de l'écran : moi (profil public, connexion) + modération ---------- */
 export function meRow(): HTMLElement {
   const row = el("div", "cm-me");
+  if (TEST2) return row;                                    // pas de compte dans cette version : pas de bouton qui mène à rien
   if (!accountUser()) { row.appendChild(btn("pill", T("Se connecter pour publier"), () => needLogin(loginWhy()))); return row; }
   const fill = (p: PubProfile | null) => {
     row.textContent = "";

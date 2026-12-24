@@ -297,9 +297,14 @@ describe("radio et minuteur", () => {
     expect(pl.P.state).toBe("playing"); expect(pl.P.i).toBeLessThan(8);
     eng.fire("ended"); await tick();
     expect(pl.P.al!.id).toBe("2"); expect(pl.P.state).toBe("playing");
-    eng.fire("ended"); await tick();
-    expect(pl.P.state).toBe("end"); expect(pl.P.msg).toContain("cherche la suite");
+    const was = pl.P.i; eng.fire("ended"); await tick();
+    expect(pl.P.state).toBe("playing"); expect(pl.P.al!.id).toBe("2"); expect(pl.P.i).not.toBe(was);   // suite pas encore trouvée : jamais de silence
     pl.enqueue([album("1")]); pl.skipDisc(); await tick(); expect(pl.P.al!.id).toBe("1");
+  });
+  it("radio : plus rien à passer du tout → on le dit", async () => {
+    TRACKS["1"] = mkTracks(1); const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, ctx: RADIO}); eng.fire("ended");
+    expect(pl.P.state).toBe("end"); expect(pl.P.msg).toContain("cherche la suite");
   });
   it("radio : un disque sans extrait est passé tout seul", async () => {
     TRACKS["1"] = mkTracks(3, {noSrc: [0, 1, 2]}); TRACKS["2"] = mkTracks(3);

@@ -22,5 +22,5 @@ TREE=$(GIT_INDEX_FILE="$IDX" git write-tree); rm -rf "$T"
 PARENT=$(git rev-parse -q --verify gh-pages || true)
 C=$(git commit-tree "$TREE" ${PARENT:+-p $PARENT} -m "Test 2 en ligne ($SRC)")
 git update-ref refs/heads/gh-pages "$C"
-git push -q origin main gh-pages
+git -c http.postBuffer=157286400 -c http.version=HTTP/1.1 push -q origin gh-pages main
 echo "Publié : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ ($SRC)"

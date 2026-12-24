@@ -148,7 +148,12 @@ export function toggle() {
 }
 export function playTrack(i: number) { if (!playable(i)) return; unlock(); startTrack(i, 0); }
 export function next() {
-  if (isRadio()) { unlock(); if (advance()) return; engine.pause(); setState("end", T("La radio cherche la suite…")); return; }
+  if (isRadio()) {
+    unlock(); if (advance()) return;
+    /* le disque suivant n'est pas encore trouvé (premier démarrage, réseau lent) : un autre morceau du même disque, jamais de silence */
+    const more = P.tracks.map((_t, i) => i).filter(i => i !== P.i && playable(i)); if (more.length) { emit("queue"); startTrack(more[Math.floor(Math.random() * more.length)], 0); return; }
+    engine.pause(); setState("end", T("La radio cherche la suite…")); return;
+  }
   const side = P.sides[P.side]; if (!side) return;
   const k = side.idx.indexOf(P.i), rest = side.idx.slice(k + 1).filter(playable);
   if (rest.length) { startTrack(rest[0], 0); return; }
