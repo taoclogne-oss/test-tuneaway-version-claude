@@ -1,5 +1,5 @@
 /* =====================================================================
-   LA PLATINE. Modèles au choix : models.ts ; l'Audiophile (par défaut) : belt.ts ; ici, la Classique (« dj » dans le code).
+   LA PLATINE. Modèles au choix : models.ts ; l'Audiophile (par défaut) : belt.ts ; Automatique, Console, Rétro : trio.ts ; ici, la Classique (« dj » dans le code).
    PLATINE à entraînement direct (vue de dessus, en SVG) — dessin Tuneaway, aucune marque réelle.
    Châssis en métal brossé, plateau à points stroboscopiques, bras en S avec contrepoids,
    START/STOP, 33/45, POWER, anti-skate, levier, lampe et pitch : vraies commandes, dans controls.ts (on ne modifie jamais le son des extraits).
@@ -11,9 +11,10 @@
    ===================================================================== */
 import {el} from "../../core/dom";
 import type {Album} from "../../core/types";
-import {addControls, addTouch, CONTROLS, DOTS, type ControlOpts} from "./controls";
+import {addControls, addPanel, addTouch, CONTROLS, DOTS, type ControlOpts} from "./controls";
 import {GAUGE, placeModel, type DeckModel} from "./models";
 import {beltArm, beltBase} from "./belt";
+import {panelArm, panelBase} from "./trio";
 import {armArt, armBase, armDefs, armShadow} from "./arm";
 import {DEFAULT_LOOK, TEXTURED, finishVars, finishTexture, readyTexture, type Look} from "./finish";
 
@@ -45,7 +46,7 @@ const DISC = `<i class="rg-cast"></i><div class="rg-flip"><div class="rg-disc"><
 export function turntable(al: Album | null, look: Look = DEFAULT_LOOK, opts: ControlOpts & {model?: DeckModel; still?: boolean} = {}) {
   const w = el("div", "rega"), model = opts.model || "dj"; placeModel(w, model);
   const b = "ttb" + (++uid);
-  w.innerHTML = model !== "dj" ? beltBase(b, model) + DISC + beltArm(b, model) : `<svg class="rg-base" viewBox="0 0 360 280" aria-hidden="true">
+  w.innerHTML = model === "ref" ? beltBase(b) + DISC + beltArm(b) : model !== "dj" ? panelBase(b, model) + DISC + panelArm(b, model) : `<svg class="rg-base" viewBox="0 0 360 280" aria-hidden="true">
 <defs><clipPath id="${b}c"><rect x="2" y="2" width="356" height="272" rx="8"/></clipPath>
 <linearGradient id="${b}g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".42" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <linearGradient id="${b}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -88,6 +89,6 @@ ${armShadow()}
   const lab = w.querySelector<HTMLElement>(".rg-label")!;
   /* sans pochette : macaron sombre ; le mot Tuneaway seulement si un disque tourne (pour voir la rotation), jamais sur la platine vide */
   if (al && al.cover) lab.style.backgroundImage = `url("${al.cover}")`; else { lab.classList.add("blank"); if (al) lab.appendChild(el("span", "", "Tuneaway")); }
-  if (opts.still) w.classList.add("still"); else if (model === "dj") addControls(w, opts); else addTouch(w, opts);
+  if (opts.still) w.classList.add("still"); else if (model === "dj") addControls(w, opts); else if (model === "ref") addTouch(w, opts); else addPanel(w, opts, model);
   return w;
 }

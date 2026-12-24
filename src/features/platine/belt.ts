@@ -4,18 +4,16 @@
    Repère : axe du disque (130,140), disque r 121,5, plateau r 126, pivot du bras (304,71), pointe à 205. Études : tools/platines/rega.js.
    Le châssis suit la finition (couleur + matériau) : mêmes calques .tt-plinth / .tt-tex / .tt-fx que la platine DJ, découpés à sa forme.
    ===================================================================== */
-import type {DeckModel} from "./models";
-import {GAUGE} from "./models";
+import {GAUGE, type DeckModel} from "./models";
 
-export type BeltModel = Exclude<DeckModel, "dj">;
-type Stops = [number, string][];
-const f = (v: number) => +v.toFixed(2);
-const lg = (id: string, st: Stops, a = "x2='1' y2='0'") => `<linearGradient id="${id}" x1="0" y1="0" ${a}>${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+export type Stops = [number, string][];
+export const f = (v: number) => +v.toFixed(2);
+export const lg = (id: string, st: Stops, a = "x2='1' y2='0'") => `<linearGradient id="${id}" x1="0" y1="0" ${a}>${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
 const white = (id: string, st: [number, number, string?][], a: string) => `<linearGradient id="${id}" x1="0" y1="0" ${a}>${st.map(([o, k, c]) => `<stop offset="${o}" stop-color="${c || "#fff"}" stop-opacity="${k}"/>`).join("")}</linearGradient>`;
-const BK: Stops = [[0, "#08080a"], [.14, "#26282c"], [.3, "#70757d"], [.42, "#3b3e43"], [.7, "#17181b"], [.92, "#34363b"], [1, "#0a0a0b"]], AL: Stops = [[0, "#5b5e64"], [.16, "#a9adb3"], [.32, "#ffffff"], [.48, "#d0d3d8"], [.78, "#7d8087"], [.92, "#c3c6cb"], [1, "#55585e"]];
-const E = `stroke="#000" stroke-opacity=".6" stroke-width=".5"`;
+export const BK: Stops = [[0, "#08080a"], [.14, "#26282c"], [.3, "#70757d"], [.42, "#3b3e43"], [.7, "#17181b"], [.92, "#34363b"], [1, "#0a0a0b"]], AL: Stops = [[0, "#5b5e64"], [.16, "#a9adb3"], [.32, "#ffffff"], [.48, "#d0d3d8"], [.78, "#7d8087"], [.92, "#c3c6cb"], [1, "#55585e"]];
+export const E = `stroke="#000" stroke-opacity=".6" stroke-width=".5"`;
 /** métal tourné : reflets en étoile */
-const star = (cx: number, cy: number, r: number, c: string, o = 1) => {
+export const star = (cx: number, cy: number, r: number, c: string, o = 1) => {
   const p = (q: number) => `${f(cx + Math.cos(q * Math.PI / 180) * r)} ${f(cy + Math.sin(q * Math.PI / 180) * r)}`;
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/>` + [[-68, 34, .11], [112, 34, .1], [18, 26, .05], [198, 26, .05]].map(([a, w, k]) => Array.from({length: 8}, (_, i) => { const h = w * (i + 1) / 8; return `<path d="M${cx} ${cy}L${p(a - h)}A${r} ${r} 0 0 1 ${p(a + h)}z" fill="#fff" fill-opacity="${k * o}"/>`; }).join("")).join("");
 };
@@ -34,12 +32,11 @@ const spindle = `<circle cx="130" cy="140" r="5" fill="#1a1b1d"/><circle cx="130
 
 /* ---------- châssis dans la finition choisie ---------- */
 const X = -10.5, Y = -4.7, W = 366, H = 293, SLAB = `M${X + 1.6} ${Y}H${X + W - 1.6}q1.6 0 1.6 1.6V${Y + H - 1.6}q0 1.6 -1.6 1.6H${X + 1.6}q-1.6 0 -1.6 -1.6V${Y + 1.6}q0 -1.6 1.6 -1.6Z`;
-const AREA = `x="${X}" y="${Y}" width="${W}" height="${H}"`;
-/** calques de matière, découpés à la forme (d) ; at = transformation de cette forme */
-const finish = (u: string, d: string, at: string, k: number) => `<g ${at} fill-rule="evenodd"><path class="tt-plinth" d="${d}"/></g><g clip-path="url(#${u}sh)"><image class="tt-tex" ${AREA} preserveAspectRatio="none"/>
+/** calques de matière, découpés à la forme (d) ; at = transformation de cette forme ; b = cadre [x, y, l, h] */
+export const finish = (u: string, d: string, at: string, k: number, [x, y, w, h]: number[] = [X, Y, W, H]) => { const AREA = `x="${x}" y="${y}" width="${w}" height="${h}"`; return `<g ${at} fill-rule="evenodd"><path class="tt-plinth" d="${d}"/></g><g clip-path="url(#${u}sh)"><image class="tt-tex" ${AREA} preserveAspectRatio="none"/>
 <g class="tt-fx tt-fx-mat"><rect ${AREA} fill="url(#${u}m)"/></g><g class="tt-fx tt-fx-bois"><rect ${AREA} fill="url(#${u}s)"/></g>
 <g class="tt-fx tt-fx-laque"><rect ${AREA} fill="url(#${u}g)"/><path d="M-60 300L70 -10h66L6 300z" fill="#fff" opacity=".1"/><path d="M214 300L344 -10h20L234 300z" fill="#fff" opacity=".08"/></g>
-<g class="tt-fx tt-fx-acryl"><path d="M60 -8H130L58 290H-12z" fill="url(#${u}r)"/><path d="M296 -8H318L246 290H224z" fill="url(#${u}r)" opacity=".7"/></g><rect class="tt-top" ${AREA}/></g><g ${at}><path class="tt-line" d="${d}" stroke-width="${k}"/></g>`;
+<g class="tt-fx tt-fx-acryl"><path d="M60 -8H130L58 290H-12z" fill="url(#${u}r)"/><path d="M296 -8H318L246 290H224z" fill="url(#${u}r)" opacity=".7"/></g><rect class="tt-top" ${AREA}/></g><g ${at}><path class="tt-line" d="${d}" stroke-width="${k}"/></g>`; };
 const hinges = [-6, 296].map(x => `<rect x="${x}" y="-9.4" width="57" height="6" rx="1" fill="#1c1d20" stroke="#4d5056" stroke-width=".5"/><rect x="${x + 3}" y="-10.6" width="8" height="4" rx="1" fill="#33353a"/><rect x="${x + 46}" y="-10.6" width="8" height="4" rx="1" fill="#33353a"/>`).join("");
 const slab = (u: string) => `${hinges}<path class="tt-lip" d="M${X} ${Y + H - 3}h${W}v6.4q0 1.6 -1.6 1.6H${X + 1.6}q-1.6 0 -1.6 -1.6z"/>${finish(u, SLAB, "", .8)}${brace(u)}<text class="tt-brand" x="-3" y="280.5">TUNEAWAY</text>`;
 
@@ -53,19 +50,21 @@ const SHAPE = "M-5.7 60C-5.8 34 -7.4 18 -17 8L-18.6 -9Q-18.6 -13 -14 -13.4L8 -13
 const CUTS = [[1.2, 203.8, 1.2], [3, 198.2, 1.8], [5.2, 190.8, 2.3], [1, 183.6, 2.5]].map(([x, y, r]) => RING(x, y, r)).join("") + "M-4.4 200.6a1.3 1.3 0 0 0 2.5 .7L.3 193.4a1.3 1.3 0 0 0 -2.5 -.7ZM5.8 204a1.1 1.1 0 0 0 2.1 .6L9 199.4a1.1 1.1 0 0 0 -2.1 -.5Z";
 const LIFT = "M9.4 193C15 194.6 21 198 27.6 203.4";
 
+/** reflets des matériaux (laqué, acrylique, bois, mat) */
+export const fxDefs = (u: string) => white(u + "g", [[0, .18], [.42, .03], [1, .22, "#000"]], "x2='.6' y2='1'") + white(u + "r", [[0, 0], [.5, .16], [1, 0]], "x2='1' y2='0'") + white(u + "s", [[0, .1], [.4, 0], [1, .16, "#000"]], "x2='1' y2='1'") + white(u + "m", [[0, .05], [1, .14, "#000"]], "x2='0' y2='1'");
 /** dégradés, dans le socle : les deux dessins sont dans la même page */
 const defs = (u: string) => `<defs>${lg(u + "bk", BK)}${lg(u + "al", AL)}${lg(u + "bkh", BK, "x2='0' y2='1'")}${lg(u + "alh", AL, "x2='0' y2='1'")}<linearGradient id="${u}tube" gradientUnits="userSpaceOnUse" x1="-5.4" x2="5.4" y1="0" y2="0">${BK.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient><linearGradient id="${u}mk" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="6" y2="58"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${u}ms" maskUnits="userSpaceOnUse" x="-30" y="0" width="60" height="215"><rect x="-30" y="0" width="60" height="180" fill="url(#${u}mk)"/></mask><clipPath id="${u}cl"><path d="${SHAPE}"/></clipPath>
 <clipPath id="${u}sh"><path d="${SLAB}"/></clipPath><clipPath id="${u}cg"><circle cx="130" cy="140" r="126"/></clipPath>
 ${lg(u + "bar", [[0, "#c4c7cb"], [.45, "#fff"], [.7, "#c4c7cb"], [1, "#fff"]], "x2='1' y2='.35'")}${lg(u + "gl", [[0, "#fff"], [.3, "#dff5ef"], [.55, "#fff"], [1, "#dff5ef"]], "x2='1' y2='1'")}${lg(u + "ed", [[0, "#cfeee6"], [.5, "#6fb3a4"], [1, "#a6f7e4"]], "x2='0' y2='1'")}
-${white(u + "g", [[0, .18], [.42, .03], [1, .22, "#000"]], "x2='.6' y2='1'")}${white(u + "r", [[0, 0], [.5, .16], [1, 0]], "x2='1' y2='0'")}${white(u + "s", [[0, .1], [.4, 0], [1, .16, "#000"]], "x2='1' y2='1'")}${white(u + "m", [[0, .05], [1, .14, "#000"]], "x2='0' y2='1'")}<radialGradient id="${u}ds"><stop offset=".9" stop-opacity=".42"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>`;
+${fxDefs(u)}<radialGradient id="${u}ds"><stop offset=".9" stop-opacity=".42"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>`;
 
-const frame = (m: BeltModel, cls: string, body: string) => { const [x, y, w, h] = GAUGE[m].view; return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><g transform="translate(${-x} ${-y})">${body}</g></svg>`; };
+export const frame = (m: DeckModel, cls: string, body: string) => { const [x, y, w, h] = GAUGE[m].view; return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><g transform="translate(${-x} ${-y})">${body}</g></svg>`; };
 /** tout ce qui est sous le disque */
-export const beltBase = (u: string, m: BeltModel) => frame(m, "rg-base", defs(u) + slab(u) + hub +
+export const beltBase = (u: string) => frame("ref", "rg-base", defs(u) + slab(u) + hub +
   `<circle cx="131" cy="147" r="134" fill="url(#${u}ds)"/>` + glass(u) + spindle + armBase(u));
 /** le bras : le <svg> entier pivote (--arm), .rg-lift se lève */
-export function beltArm(u: string, m: BeltModel) {
-  return frame(m, "rg-arm", `<g transform="translate(304 71)"><g class="tt-armshadow"><g transform="translate(5 6)" style="fill:var(--tt-armshadow);stroke:none"><path d="${SHAPE}"/><path d="M-14 -34h28v17h-28z"/></g></g><g class="rg-lift">
+export function beltArm(u: string) {
+  return frame("ref", "rg-arm", `<g transform="translate(304 71)"><g class="tt-armshadow"><g transform="translate(5 6)" style="fill:var(--tt-armshadow);stroke:none"><path d="${SHAPE}"/><path d="M-14 -34h28v17h-28z"/></g></g><g class="rg-lift">
 <path d="${LIFT}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="${LIFT}" fill="none" stroke="#2b2d31" stroke-width="2" stroke-linecap="round"/><path d="M10 192.7C15.4 194.2 21 197.3 27.4 202.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".5" stroke-linecap="round"/>
 <g transform="rotate(6 1.5 196)"><rect class="tt-cart" x="-4.2" y="187" width="11" height="24.6" rx="1.2" stroke="#000" stroke-opacity=".6" stroke-width=".5"/></g>
 <rect x="-5.2" y="-40.5" width="10.4" height="8" rx="1" fill="url(#${u}al)" ${E}/>${WEIGHT(u)}<rect x="-5.6" y="-19" width="11.2" height="7" fill="url(#${u}al)" ${E}/>

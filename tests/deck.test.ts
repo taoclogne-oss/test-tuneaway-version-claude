@@ -342,7 +342,7 @@ describe("textes de la Platine", () => {
     const {pl, V} = await freshDeck(), c = await import("../src/features/platine/controls"); await pl.load(FOR_YOU); pl.toggle(); vi.advanceTimersByTime(pl.ARM_DROP_MS);
     V.querySelector<HTMLButtonElement>(".dk-finish")!.click();
     const sh = document.getElementById("sheet")!, deck = () => V.querySelector<HTMLElement>(".rega")!, tap = (sel: string, name: string) => [...sh.querySelectorAll<HTMLButtonElement>(sel)].find(b => b.textContent!.endsWith(name))!.click();
-    expect([...sh.querySelectorAll(".ttm > span")].map(s => s.textContent)).toEqual(["Audiophile", "Classique"]);
+    expect([...sh.querySelectorAll(".ttm > span")].map(s => s.textContent)).toEqual(["Audiophile", "Classique", "Automatique", "Console", "Rétro"]);
     expect(sh.querySelectorAll(".ttm .tt-hit")).toHaveLength(0);                                     // vignettes : des images
     tap(".ttrows .ttth", "Vert forêt"); expect(deck().dataset.color).toBe("vert");
     tap(".ttm", "Classique"); expect(deck().dataset.model).toBe("dj"); expect(deck().dataset.color).toBe("rouge"); expect(deck().dataset.mat).toBe("laque");
@@ -352,6 +352,38 @@ describe("textes de la Platine", () => {
     tap(".ttm", "Audiophile"); expect(deck().dataset.model).toBe("ref"); expect(c.DECK).toMatchObject({pitch: 0, skate: 2, power: true});   // plus de bouton pour les remettre : tout redevient neutre
     expect(deck().dataset.color).toBe("vert"); expect(sh.querySelector(".ttm.on")!.textContent).toContain("Audiophile");
     const st = await import("../src/core/store"); expect(st.SET.ttColor).toBe("rouge"); expect(st.SET.ttModel).toBe("ref");
+  });
+
+  it("Automatique, Console et Rétro : chaque bouton dessiné fait quelque chose", async () => {
+    const {HITS} = await import("../src/features/platine/trio"), {GAUGE} = await import("../src/features/platine/models");
+    for (const m of ["auto", "mix", "retro"] as const) {
+      localStorage.setItem("ph17:set", JSON.stringify({ttModel: m, crackle: false}));
+      const {pl, V} = await freshDeck(), c = await import("../src/features/platine/controls"), st = await import("../src/core/store"); await pl.load(FOR_YOU);
+      const deck = V.querySelector<HTMLElement>(".rega")!, q = (k: string) => deck.querySelector<HTMLElement>(".tt-hit." + k)!, tap = (k: string) => q(k).click(), msg = () => document.getElementById("toast")!.textContent;
+      expect(deck.dataset.model).toBe(m); expect(deck.querySelectorAll(".tt-hit")).toHaveLength(HITS[m].length + 1); expect(deck.querySelector(".tt-brand")!.textContent).toBe("TUNEAWAY");
+      /* zones dans le cadre, assez grandes pour un doigt, sans se recouvrir */
+      const [x0, y0, W, H] = GAUGE[m].view;
+      HITS[m].forEach(([k, x, y, w, h], i) => { expect(w, k).toBeGreaterThan(26); expect(h, k).toBeGreaterThan(24); expect(x).toBeGreaterThanOrEqual(x0); expect(x + w).toBeLessThanOrEqual(x0 + W); expect(y + h).toBeLessThanOrEqual(y0 + H);
+        HITS[m].slice(i + 1).forEach(([k2, a, b, w2, h2]) => expect(x < a + w2 && a < x + w && y < b + h2 && b < y + h, k + "/" + k2).toBe(false)); });
+      tap("cu"); expect(msg()).toMatch(/au repos/);
+      tap("st"); vi.advanceTimersByTime(pl.ARM_DROP_MS); expect(pl.P.state).toBe("playing");
+      tap("cu"); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("spin")).toBe(true); expect(text(V, ".dk-msg")).toMatch(m === "auto" ? /petit levier/ : /CUE/);
+      tap("cu"); vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
+      tap("sp"); expect(deck.dataset.speed).toBe("45"); tap(m === "retro" ? "ad" : "sp"); expect(deck.dataset.speed).toBe("33");
+      expect([...V.querySelectorAll(".dk-foot .tog")].some(b => b.textContent === "45 tours")).toBe(false);          // déjà sur la platine
+      if (m !== "auto") { tap("sk"); expect(msg()).toMatch(/3 : trop fort/); tap("sk"); tap("sk"); tap("sk"); expect(c.DECK.skate).toBe(2); }
+      if (m === "mix") {
+        tap("lp"); expect(deck.classList.contains("lamp")).toBe(true); tap("lp");
+        tap("cr"); expect(st.SET.crackle).toBe(true); expect(deck.classList.contains("crk")).toBe(true); expect([...V.querySelectorAll(".dk-foot .tog")].find(b => b.textContent === "Craquement")!.classList.contains("on")).toBe(true); tap("cr"); expect(st.SET.crackle).toBe(false);
+        const i = pl.P.i; tap("nx"); expect(pl.P.i).toBe(i + 1); tap("pv"); expect(pl.P.i).toBe(i);
+        const pt = q("pt"), ev = (t: string, y: number) => pt.dispatchEvent(new MouseEvent(t, {bubbles: true, buttons: 1, clientX: 0, clientY: y}));
+        ev("pointerdown", 100); ev("pointermove", 80); ev("pointerup", 80); expect(c.DECK.pitch).toBeGreaterThan(1); expect(deck.querySelector(".tt-lcdp")!.textContent).toBe("+" + c.DECK.pitch.toFixed(1));
+        ev("pointerdown", 100); ev("pointerup", 100); expect(c.DECK.pitch).toBe(0);                                  // un simple appui : retour à 0
+        ev("pointerdown", 100); ev("pointerup", 100); expect(msg()).toMatch(/glisser/);
+        tap("pw"); expect(deck.classList.contains("off")).toBe(true); expect(pl.P.state).toBe("paused"); tap("st"); expect(msg()).toMatch(/touche POWER/); tap("pw"); tap("st"); expect(pl.P.state).toBe("playing");
+      }
+      q("disc").click(); expect(pl.P.state).toBe("paused");
+    }
   });
 
   it("« Écouter en entier » : 4 plateformes, lien direct si connu, et l'extrait se met en pause avant d'ouvrir", async () => {

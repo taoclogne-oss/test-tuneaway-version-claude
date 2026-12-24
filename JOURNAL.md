@@ -73,3 +73,4 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 3. Contrôle automatique (`tools/audit/`) fait le 24/12 (Edge sans fenêtre, 22 écrans × 6 langues × 320 / 393 px, + PC) : aucune erreur, aucun texte hors de l'écran. À refaire après chaque gros changement.
 4. À regarder : les mêmes parcours sur 320 px, sur ordinateur et dans les autres langues.
 - 24/12 soir : Tao garde DEUX platines, l'Audiophile (par défaut) et la Classique ; les 7 autres genres dessinés attendent (« on fera ça plus tard »). Les deux platines sont portées sur le site principal.
+- 24/12 soir : 3 platines d'après les photos de Tao : Automatique (noire et fine), Console (argentée, 6 boutons, 3 touches, écran), Rétro (cadre épais, points, bras argenté). Chaque bouton marche. Sur test 2 seulement, OK de Tao attendu pour le site principal.
