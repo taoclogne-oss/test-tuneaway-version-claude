@@ -8,8 +8,8 @@
    ===================================================================== */
 import * as CUR from "../discovery/curation";
 import {WORLD, worldById} from "../../data/mondial";
-import {WORLD_ARTISTS} from "../../data/mondial-artistes";
-import {popularite} from "../../data/mondial-popularite";
+import {WORLD_ARTISTS} from "../../data/artistes";
+import {popularite} from "../../data/artistes";
 import {dist} from "../discovery/discover";
 import {hashStr, rng} from "../../core/util";
 import {ld, sv, notifyLog} from "../../core/store";

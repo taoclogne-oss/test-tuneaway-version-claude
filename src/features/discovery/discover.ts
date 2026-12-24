@@ -15,7 +15,7 @@ import type {Album} from "../../core/types";
 import type {CurItem, Scene, Artist} from "./types";
 import {worldById} from "../../data/mondial";
 import {t as T} from "../../i18n/i18n";
-import {WORLD_ARTISTS} from "../../data/mondial-artistes";
+import {WORLD_ARTISTS} from "../../data/artistes";
 
 /* données de curation encore en JavaScript : on leur donne ici leur forme */
 const SCENES10 = CUR.SCENES10 as unknown as Scene[];

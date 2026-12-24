@@ -9,12 +9,12 @@ import * as CUR from "../discovery/curation";
 import {createGlobe, type Globe, type FocusOpts} from "./globe";
 import {pinchGlobeOnly} from "./pinch";
 import {resolveItem, albumTracks, loadArtist, dzFind} from "../../services/data";
-import {WORLD_ARTISTS} from "../../data/mondial-artistes";
+import {WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
 import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
-import {WORLD_LINKS} from "../../data/mondial-liens";
+import {WORLD_LINKS} from "../../data/artistes";
 import {genreHistory, trimText} from "../../services/liner";
 import {SET, saveSet, isSeen, markSeen, seenCount, markExplore, markFlight} from "../../core/store";
 import {P, on as onPlayer} from "../platine/player";
@@ -71,8 +71,8 @@ function artistIndex() {
   };
   for (const sc of SCENES10) for (const it of sc.items) add(it.a, {kind: "scene", id: sc.id, nom: sc.nom});
   for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.dz); }
-  ARTIDX = [...m.values()];
-  return ARTIDX;
+  const all = [...m.values()]; if (WORLD_ARTISTS.size) ARTIDX = all;   // artistes pas encore arrivés (toute première visite) : on refera la liste
+  return all;
 }
 /** genres nés dans un pays (scènes signées comprises) */
 export function genresIn(c: string): SearchHit[] {

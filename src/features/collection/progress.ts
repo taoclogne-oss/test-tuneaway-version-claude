@@ -6,7 +6,7 @@
    ===================================================================== */
 import {ld, log, past, albumHash, type Past, explore, owned, crates, side, hearts, reviewCount, type LogEntry, type Explore} from "../../core/store";
 import {worldById} from "../../data/mondial";
-import {WORLD_ARTISTS} from "../../data/mondial-artistes";
+import {WORLD_ARTISTS} from "../../data/artistes";
 import {SCENE_ORDER} from "../../data/genres";
 import {tk} from "../../i18n/i18n";
 

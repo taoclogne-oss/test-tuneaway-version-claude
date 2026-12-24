@@ -24,7 +24,7 @@ import {metrics, pose, settle, resist, springStep, DRAG_PX_PER_RECORD, MAX_VELOC
 import {knownTint, readTint, fallbackTint, textOn} from "./tint";
 import {t as T, tk, lbl, countryName} from "../../i18n/i18n";
 import {WORLD, FAMILIES, familyOf} from "../../data/mondial";
-import {WORLD_ARTISTS} from "../../data/mondial-artistes";
+import {WORLD_ARTISTS} from "../../data/artistes";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
 
