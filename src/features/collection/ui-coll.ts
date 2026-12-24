@@ -20,7 +20,7 @@ import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
 import {setCrackle} from "../platine/player";
 import {finishPicker} from "../platine/finish-panel";
-import {openPressage} from "../platine/vinyl-panel";
+import {vinylPicker} from "../platine/vinyl-panel";
 import {drawHearts} from "../hearts/ui-hearts";
 import {myProgress, XP_RULES, GRADES, tierOf} from "./progress";
 import {NAV} from "../../app/nav";
@@ -356,7 +356,8 @@ function drawSet(b: HTMLElement) {
   row(T("Relancer la visite guidée"), T("Les écrans de Tuneaway en une minute, sur la vraie interface."), btn("pill ghost", T("Lancer"), () => startTour()));
   b.appendChild(sec("", T("Platine")));
   b.appendChild(finishPicker({preview: true, toast: true}));
-  row(T("Pressage du vinyle"), T("Noir, couleur, cristal, marbré ou splatter : à voir en direct sur la platine."), btn("pill", T("Régler"), () => { NAV.go("deck"); openPressage(); }));
+  b.appendChild(sec("", T("Style du disque")));
+  b.appendChild(vinylPicker());
   row(T("Craquement du vinyle"), T("Un léger souffle superposé, jamais mélangé au son."), sw(!!SET.crackle, v => { SET.crackle = v; saveSet(); (setCrackle as (v: boolean) => void)(v); }));
   b.appendChild(sec("", T("Taille du texte")));
   b.appendChild(textPicker());

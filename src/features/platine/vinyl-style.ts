@@ -136,8 +136,8 @@ function drops(g: CanvasRenderingContext2D, N: number, r: () => number, burst: b
   }
   if (!burst) for (let i = 0; i < 1500; i++) drop(r() * TAU, R * (.34 + Math.pow(r(), .8) * .64), .4 + Math.pow(r(), 7) * 9, 1 + r() * 1.3);
 }
-function makeMask(f: Finish): string | null {
-  const N = f === "marble" || f === "smoke" ? 512 : 720, k = canvas(N); if (!k) return null;   // volutes douces : plus petit suffit
+function makeMask(f: Finish, size = 0): string | null {
+  const N = size || (f === "marble" || f === "smoke" ? 512 : 720), k = canvas(N); if (!k) return null;   // volutes douces : plus petit suffit
   const {c, g} = k, R = N / 2, r = rng(77), {nz, fbm} = makeNoise(r);
   try {
     if (f === "splatter" || f === "burst") drops(g, N, r, f === "burst");
@@ -170,6 +170,13 @@ export function maskFor(f: Finish): string | null {
   if (!hasSecond(f)) return null;
   if (!(f in masks)) masks[f] = makeMask(f);
   return masks[f] || null;
+}
+/** le même motif en tout petit (pastilles) : dessiné en un instant, même pour toutes les matières à la fois */
+const minis: Partial<Record<Finish, string | null>> = {};
+export function miniMask(f: Finish): string | null {
+  if (!hasSecond(f)) return null;
+  if (!(f in minis)) minis[f] = makeMask(f, 144);
+  return minis[f] || null;
 }
 /** sillons de la couleur : irréguliers comme de la musique gravée, avec les plages entre les morceaux (motif jamais répété, donc pas de moiré) */
 let fine: string | null | undefined;

@@ -168,10 +168,10 @@ describe("écran Collection", () => {
     const {ui, st, V} = await freshColl();
     document.body.insertAdjacentHTML("beforeend", '<div class="rega" id="deckrega"></div>');   // la platine déjà affichée
     ui.showColl("set");
-    const rows = () => [...V.querySelectorAll(".ttfinish .ttthemes")];
+    const rows = () => [...V.querySelectorAll(".ttfinish:not(.vyset) .ttthemes")];
     const names = (r: Element) => [...r.querySelectorAll(".ttth span")].map(s => s.textContent);
     expect(V.querySelector(".ttprev .rega")).not.toBeNull();                                   // aperçu de la platine
-    expect([...V.querySelectorAll(".ttlab")].map(p => p.textContent)).toEqual(["Matériau", "Couleur"]);
+    expect([...V.querySelectorAll(".ttfinish:not(.vyset) .ttlab")].map(p => p.textContent)).toEqual(["Matériau", "Couleur"]);
     expect(names(rows()[0])).toEqual(["Mat", "Laqué", "Bois", "Aluminium", "Acrylique"]);
     expect(names(rows()[1])).toEqual(["Noir", "Blanc", "Argent", "Rouge", "Bleu nuit", "Vert forêt"]);   // pas de noyer hors bois
     expect(rows()[0].querySelector(".ttth.on span")!.textContent).toBe("Mat");
@@ -187,6 +187,29 @@ describe("écran Collection", () => {
     [...rows()[0].querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === "Aluminium")!.click();
     expect(st.SET.ttMat).toBe("alu"); expect(st.SET.ttColor).toBe("bleu");                    // la couleur suit le matériau
     expect(deck.style.getPropertyValue("--tt-plinth")).toBe("rgb(46,66,106)");                 // aluminium anodisé bleu
+  });
+
+  it("réglages : le disque en grand sous la platine, puis Style et Couleur ; changé tout de suite et gardé ; suit le tiroir de la Platine", async () => {
+    const {ui, V} = await freshColl();
+    const vs = await import("../src/features/platine/vinyl-style");
+    ui.showColl("set");
+    const box = V.querySelector<HTMLElement>(".vyset")!, lab = () => [...box.querySelectorAll(".ttlab")].map(p => p.textContent);
+    const tap = (name: string) => [...box.querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === name)!.click();
+    expect(box.querySelector(".vyprev .rg-disc .rg-label")).not.toBeNull();
+    expect(V.querySelector(".ttprev")!.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // juste en dessous de la platine
+    expect(lab()).toEqual(["Style"]);                                                            // noir : pas de couleur à choisir
+    expect(box.querySelectorAll(".ttthemes")[0].children.length).toBe(vs.FINISHES.length);
+    expect(box.querySelector<HTMLElement>(".vyp-ctl")!.hidden).toBe(true);
+    tap("Bicolore");
+    expect(document.documentElement.dataset.vy).toBe("split");
+    expect(lab()).toEqual(["Style", "Couleur"]);
+    tap("Cobalt et blanc");
+    expect(JSON.parse(localStorage.getItem("ph17:vinyl-style")!)).toMatchObject({finish: "split", primaryColor: "#1D46A8"});
+    expect(box.querySelectorAll(".ttth.on").length).toBe(2);
+    vs.saveVinyl(vs.withFinish(vs.VINYL_DEFAULT, "opaque"));                                     // changé depuis la Platine
+    expect(box.querySelector(".ttth.on")!.textContent).toBe("Opaque");
+    tap("Noir");
+    expect(document.documentElement.dataset.vy).toBeUndefined();
   });
 
   it("réglages : « Prise en main » juste après la langue (tuto d'installation, relancer la visite guidée)", async () => {

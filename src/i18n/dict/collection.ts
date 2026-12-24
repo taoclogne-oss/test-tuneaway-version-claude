@@ -183,8 +183,6 @@ export const COLLECTION: Dict = {
   /* réglages */
   "Langue": ["Language", "Idioma", "Sprache", "Lingua", "言語"],
   "Pressage du vinyle": ["Vinyl pressing", "Prensado del vinilo", "Vinyl-Pressung", "Stampa del vinile", "レコードのプレス"],
-  "Noir, couleur, cristal, marbré ou splatter : à voir en direct sur la platine.": ["Black, colour, crystal, marbled or splatter: see it live on the turntable.", "Negro, color, cristal, marmolado o splatter: míralo en directo en el tocadiscos.", "Schwarz, Farbe, Kristall, marmoriert oder Splatter: live auf dem Plattenspieler zu sehen.", "Nero, colore, cristallo, marmorizzato o splatter: da vedere dal vivo sul giradischi.", "ブラック、カラー、クリスタル、マーブル、スプラッター：プレーヤーでその場で確認できます。"],
-  "Régler": ["Adjust", "Ajustar", "Einstellen", "Regola", "調整"],
   "Craquement du vinyle": ["Vinyl crackle", "Crepitar del vinilo", "Vinyl-Knistern", "Fruscio del vinile", "レコードのノイズ"],
   "Un léger souffle superposé, jamais mélangé au son.": ["A light hiss layered on top, never mixed into the sound.", "Un ligero soplido superpuesto, nunca mezclado con el sonido.", "Ein leichtes Rauschen obendrauf, nie in den Ton gemischt.", "Un leggero fruscio sovrapposto, mai mescolato al suono.", "軽いノイズを重ねるだけで、音そのものには混ぜません。"],
   "Découverte": ["Discovery", "Descubrimiento", "Entdecken", "Scoperta", "発見"],

@@ -100,6 +100,7 @@ export const PLATINE: Dict = {
   "On devine le plateau à travers le disque.": ["You can glimpse the platter through the record.", "Se adivina el plato a través del disco.", "Der Plattenteller schimmert durch die Platte.", "Si intravede il piatto attraverso il disco.", "レコード越しにターンテーブルが透けて見えます。"],
   "Marbré": ["Marbled", "Marmolado", "Marmoriert", "Marmorizzato", "マーブル"],
   "Deux couleurs qui tournent depuis le centre.": ["Two colours swirling out from the centre.", "Dos colores que giran desde el centro.", "Zwei Farben, die sich aus der Mitte drehen.", "Due colori che ruotano dal centro.", "中心から渦を巻く2色。"],
+  "Style": ["Style", "Estilo", "Stil", "Stile", "スタイル"],
   "Bicolore": ["Two-tone", "Bicolor", "Zweifarbig", "Bicolore", "ツートン"],
   "Deux moitiés, deux couleurs.": ["Two halves, two colours.", "Dos mitades, dos colores.", "Zwei Hälften, zwei Farben.", "Due metà, due colori.", "半分ずつ、2つの色。"],
   "Éclaté": ["Burst", "Estallido", "Explosion", "Esplosione", "バースト"],
