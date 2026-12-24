@@ -83,8 +83,11 @@ export const setSleep = (at: number) => { sleepT = at; };
 /* ---------- charger un disque ---------- */
 export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; at?: {i: number; t?: number} }
 let loadTok = 0;
+/** « lecture » touchée pendant que le disque charge : la musique partira dès qu'il est prêt (avant, l'appui était perdu) */
+let wanted = false;
+export const playWanted = () => wanted;
 export async function load(al: Album, opts: LoadOpts = {}) {
-  const tok = ++loadTok; engine.pause(); clearTimeout(startT); turning = false;
+  const tok = ++loadTok; wanted = false; engine.pause(); clearTimeout(startT); turning = false;
   P.al = al; P.tracks = []; P.sides = []; P.side = 0; P.i = -1; P.started = false; P.pendingSeek = null;
   if (opts.queue) P.queue = opts.queue.slice(); if (opts.ctx !== undefined) P.ctx = opts.ctx;
   setState("loading", ""); emit("load", al);
@@ -102,7 +105,7 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   else if (isRadio()) { P.i = showcase(tr); P.side = Math.max(0, sideOfTrack(P.i)); }
   else { P.side = 0; P.i = firstPlayable(0); }
   setState(at ? "paused" : "ready", ""); emit("load", al); emit("track", current());
-  if (opts.autoplay) drop(true);
+  if (opts.autoplay) drop(true); else if (wanted) drop();
   return true;
 }
 
@@ -145,6 +148,7 @@ function stalled(tok: number, attempt: number) {
 }
 export function toggle() {
   if (!P.al) return;
+  if (P.state === "loading") { wanted = !wanted; if (wanted) unlock(); setState("loading", ""); return; }
   if (P.state === "starting" || P.state === "flip") { clearTimeout(startT); turning = false; setState("ready", ""); return; }
   if (P.state === "playing") { engine.pause(); setState("paused"); save(); return; }
   if (P.state === "end") { P.side = 0; P.i = firstPlayable(0); drop(); return; }

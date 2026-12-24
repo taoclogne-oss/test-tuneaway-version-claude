@@ -4,7 +4,7 @@
    ===================================================================== */
 import "./quiz.css";
 import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, sheetIsOpen, toast} from "../../core/dom";
-import {resolveItem, albumTracks, loadArtist, refreshTrack} from "../../services/data";
+import {deezerFirst, resolveItem, albumTracks, loadArtist, refreshTrack} from "../../services/data";
 import {P, toggle as deckToggle} from "../platine/player";
 import {worldScene, inArtistEra} from "../discovery/discover";
 import {keepBtn} from "../../shared/ui-common";
@@ -44,7 +44,7 @@ async function firstTrack(al: Album | null | undefined, pick: number): Promise<T
 }
 async function prepSelection(p: Plan): Promise<Round | null> {
   for (const it of p.items) {
-    const al = await resolve(it, -9).catch(() => null), tr = await firstTrack(al, p.pick);
+    const al = await deezerFirst(() => resolve(it, -9)).catch(() => null) as Album | null, tr = await firstTrack(al, p.pick);
     if (al && tr) return {place: p.place, al: {...al, y0: it.y, year: it.y, sc: it.sc, cc2: p.place.pays}, tr, y: it.y};
   }
   return null;

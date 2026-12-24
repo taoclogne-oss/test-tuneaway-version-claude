@@ -357,6 +357,8 @@ const link_ = (href: string, txt: string) => link("", txt, href);
    Le catalogue d'abord (tout de suite, hors ligne) ; puis « Partout » : Deezer (artistes, albums, titres en écoute). */
 type DzFind = {artists: {n: string; dz: number; pic: string | null; fans: number}[]; albums: Album[]; tracks: {t: string; a: string; al: Album}[]};
 const find = dzFind as unknown as (q: string) => Promise<DzFind>;
+/** dernière recherche : proposée de nouveau, déjà sélectionnée (taper la remplace) ; avant, ouvrir un résultat la faisait perdre */
+let lastQ = "";
 function searchSheet() {
   const root = el("div", "sh-pad gsearch");
   root.append(el("div", "kick", T("Atlas")), el("h2", "sh-h", T("Rechercher")));
@@ -438,10 +440,11 @@ function searchSheet() {
       }, () => { if (tok === wtok) { web.textContent = ""; web.appendChild(el("p", "gs-sec", T("Partout · recherche en ligne indisponible (réseau ?)"))); } });
     }, 350);
   };
-  inp.addEventListener("input", () => { country = null; draw(); });
+  inp.addEventListener("input", () => { country = null; lastQ = inp.value; draw(); });
+  inp.value = lastQ;
   drawFams(); draw();
   openSheet(root, {tall: true, closeButton: true, onClose: () => { clearTimeout(wtimer); wtok++; }});
-  setTimeout(() => inp.focus(), 350);
+  setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 350);
 }
 /** un artiste trouvé « partout » : ses albums en écoute (Deezer, par son identifiant : jamais un homonyme) */
 /** la même fiche, d'après le nom seul (Platine) ; « A & B » introuvable → A */

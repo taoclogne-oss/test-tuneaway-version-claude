@@ -114,28 +114,37 @@ function renderShop() {
   };
   draw();
 }
+/** dernière recherche : gardée quand on ouvre un disque ou un autre onglet (avant, il fallait tout retaper) */
+let LAST: {q: string; list: Album[] | null; top: number} = {q: "", list: null, top: 0};
 function drawCompare(body: HTMLElement) {
   body.appendChild(infoNote(T("Prix Discogs en direct : le plus bas, hors frais de port."), T("Prix Discogs en direct (plus bas prix, en euros, hors frais de port). Les autres enseignes ne publient pas leurs prix : Tuneaway ouvre leur recherche.")));
   const s = el("label", "search"); s.innerHTML = ICON.search;
   const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.autocomplete = "off"; inp.setAttribute("aria-label", T("Chercher un disque"));
-  s.appendChild(inp); body.appendChild(s);
+  const wipe = svgBtn("search-x", ICON.x, T("Effacer"), e => { e.preventDefault(); inp.value = ""; inp.dispatchEvent(new Event("input")); inp.focus(); });
+  s.append(inp, wipe); body.appendChild(s);
   const res = el("div", "shopres"); body.appendChild(res);
+  const show = (list: Album[]) => {
+    res.textContent = "";
+    if (!list.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
+    list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => { LAST.top = V ? V.scrollTop : 0; showShop(al); }); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(playRow(r, al)); });
+  };
   let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
   inp.addEventListener("input", () => {
     clearTimeout(tm);
     tm = setTimeout(async () => {
-      const q = inp.value.trim(), my = ++tok; res.textContent = ""; if (q.length < 2) return;
+      const q = inp.value.trim(), my = ++tok; res.textContent = ""; LAST = {q, list: null, top: 0}; if (q.length < 2) return;
       res.appendChild(el("p", "muted", T("Recherche…")));
       let list: Album[] = []; try { list = await searchAny(q); } catch (e) { list = []; }
-      if (my !== tok) return; res.textContent = "";
-      if (!list.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
-      list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(playRow(r, al)); });
+      if (my !== tok) return; if (LAST.q === q && list.length) LAST.list = list; show(list);
     }, SEARCH_DEBOUNCE_MS);
   });
   inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
   /* raccourcis tirés de TES listes (rien d'inventé) : masqués pendant une recherche */
   const quick = el("div", "shop-quick"); body.appendChild(quick);
-  inp.addEventListener("input", () => { quick.hidden = inp.value.trim().length >= 2; });
+  const mode = () => { quick.hidden = inp.value.trim().length >= 2; wipe.hidden = !inp.value; };
+  inp.addEventListener("input", mode);
+  if (LAST.list) { inp.value = LAST.q; show(LAST.list); }
+  mode();
   if (P.al) {
     const al = P.al as Album;
     quick.appendChild(sec("", T("Sur la platine")));
@@ -163,6 +172,7 @@ function drawCompare(body: HTMLElement) {
     c.addEventListener("click", () => { void got.then(al => showShop(al ? {...al, y0: it.y, year: it.y, sc: it.sc} : {t: it.t, a: it.a, y0: it.y, year: it.y, sc: it.sc} as unknown as Album)); });
   }
   quick.appendChild(box);
+  if (LAST.list && LAST.top && V) V.scrollTop = LAST.top;
 }
 /* icône code-barres (traits fins, comme les autres icônes) */
 const CAM_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>';

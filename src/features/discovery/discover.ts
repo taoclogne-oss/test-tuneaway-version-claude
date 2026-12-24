@@ -7,7 +7,7 @@
    Aucun algorithme de recommandation opaque : chaque disque dit pourquoi il est là (champ `why`).
    ===================================================================== */
 import * as CUR from "./curation";
-import {resolveItem, resolvedSync, loadArtist, dzRelated, srcOf, itunesDown} from "../../services/data";
+import {deezerFirst, resolveItem, resolvedSync, loadArtist, dzRelated, srcOf, itunesDown} from "../../services/data";
 import {isSeen, akey, SET} from "../../core/store";
 import {ARTISTS as ARTISTS_JS} from "../../data/artists";
 import {ukey as norm} from "../../core/util";
@@ -224,7 +224,9 @@ export function farScene(fromId: string | null, exclude: string[] = []): {sc: Sc
 
 /* ---------- l'avion : trois escales, trois villes, trois époques ---------- */
 export interface Stop { sc: Scene; dec: number; y: number; al: Album }
-export async function flightRoute(fromId: string | null): Promise<Stop[]> {
+/** Deezer d'abord, comme « Découverte » : Apple n'accepte qu'une demande toutes les 3,5 s et le vol restait « en préparation » */
+export const flightRoute = (fromId: string | null): Promise<Stop[]> => deezerFirst(() => route(fromId));
+async function route(fromId: string | null): Promise<Stop[]> {
   const stops: Stop[] = [], usedDec = new Set<number>(); let cur = fromId || null;
   for (let k = 0; k < 3; k++) {
     let found: Stop | null = null;

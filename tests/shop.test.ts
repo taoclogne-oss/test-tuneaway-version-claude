@@ -55,6 +55,21 @@ const settle = async (ms = 30000) => { for (let i = 0; i < ms / 500; i++) await 
 beforeEach(() => { localStorage.clear(); net.calls = []; net.master = 42; net.mbFail = false; vi.useFakeTimers(); vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("réseau"); })); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
+describe("recherche du Shop gardée", () => {
+  it("ouvrir un disque puis revenir : texte et résultats sont toujours là ; « Effacer » vide tout", async () => {
+    const {shop, V} = await freshShop(); shop.showShop(null);
+    const inp = () => V.querySelector<HTMLInputElement>(".search input")!, wipe = () => V.querySelector<HTMLButtonElement>(".search-x")!;
+    expect(wipe().hidden).toBe(true);
+    inp().value = "for you"; inp().dispatchEvent(new Event("input")); await vi.advanceTimersByTimeAsync(1500);
+    V.querySelector<HTMLButtonElement>(".shopres .lrow")!.click(); expect(shop.shopDeep()).toBe(true);
+    shop.showShop(null);
+    expect([inp().value, V.querySelectorAll(".shopres .lrow").length, V.querySelector<HTMLElement>(".shop-quick")!.hidden, wipe().hidden]).toEqual(["for you", 1, true, false]);
+    wipe().click(); await vi.advanceTimersByTimeAsync(1500);
+    expect([inp().value, V.querySelectorAll(".shopres .lrow").length, V.querySelector<HTMLElement>(".shop-quick")!.hidden]).toEqual(["", 0, false]);
+    shop.showShop(null); expect(inp().value).toBe("");
+  });
+});
+
 describe("moteur Discogs", () => {
   it("range les éditions : originaux (2 ans), rééditions, collector, live ; repère les pressages japonais", async () => {
     vi.resetModules();

@@ -64,6 +64,17 @@ describe("lecteur : lancer un disque", () => {
     expect(eng.loads).toEqual([0]);
   });
 
+  it("« lecture » touchée pendant que le disque charge n'est pas perdue ; une deuxième touche l'annule ; un autre disque l'oublie", async () => {
+    TRACKS["1"] = mkTracks(8); TRACKS["2"] = mkTracks(8);
+    const {pl, eng} = await freshPlayer();
+    let p = pl.load(album("1")); pl.toggle();
+    expect([pl.P.state, pl.playWanted()]).toEqual(["loading", true]);
+    await p; expect(pl.P.state).toBe("starting");
+    vi.advanceTimersByTime(pl.ARM_DROP_MS + 10); expect([pl.P.state, eng.loads]).toEqual(["playing", [0]]);
+    p = pl.load(album("2")); pl.toggle(); pl.toggle(); await p; expect(pl.P.state).toBe("ready");
+    const p1 = pl.load(album("1")); pl.toggle(); p = pl.load(album("2")); await Promise.all([p1, p]); expect(pl.P.state).toBe("ready");
+  });
+
   it("toucher pendant que le bras descend annule le lancement", async () => {
     TRACKS["1"] = mkTracks(8);
     const {pl, eng} = await freshPlayer();

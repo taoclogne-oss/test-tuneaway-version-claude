@@ -6,7 +6,7 @@
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, stage, ARM_SWING_MS, type PlayerModel} from "./player";
+import {playWanted, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, stage, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -43,7 +43,7 @@ const sideL = (p: PlayerModel, s = p.side) => p.sides[s] ? p.sides[s].l : "A";
 /** message sous les commandes, selon l'état du lecteur */
 export function deckMessage(p: PlayerModel): string {
   const s = p.state;
-  if (s === "loading") return T("Je sors le disque de sa pochette…");
+  if (s === "loading") return playWanted() ? T("La musique part dès que le disque est prêt.") : T("Je sors le disque de sa pochette…");
   if (s === "starting") return T("Le bras se pose…");
   if (s === "ready") return hasPreview(p) ? T("Touche lecture : le disque tourne, le bras se pose, la musique part.") : p.msg;
   if (s === "end" && (p.ctx as PlayCtx | null)?.kind === "radio") return p.msg;
