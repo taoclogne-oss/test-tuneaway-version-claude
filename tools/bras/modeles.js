@@ -5,9 +5,10 @@ const M = {
   al: [[0, "#5f6268"], [.18, "#aeb1b7"], [.33, "#f3f4f6"], [.5, "#c6c9ce"], [.8, "#878a91"], [1, "#5d6066"]],
   bk: [[0, "#050506"], [.16, "#24262a"], [.29, "#777b83"], [.4, "#36383d"], [.7, "#141517"], [.92, "#33353a"], [1, "#0a0a0b"]],
   wd: [[0, "#2e160a"], [.18, "#74401f"], [.33, "#d29560"], [.5, "#9c5a2e"], [.8, "#582c14"], [1, "#2c1408"]],
+  gd: [[0, "#4a350f"], [.14, "#a27a2c"], [.29, "#fff3c9"], [.42, "#e3bd64"], [.7, "#8f6a22"], [.9, "#d9b25a"], [1, "#4f3910"]],
   wh: [[0, "#8f9093"], [.16, "#cfd0d2"], [.32, "#ffffff"], [.6, "#e4e4e3"], [.86, "#b4b4b4"], [1, "#858689"]],
 };
-const T = {ch: ["#5a5d63", "#a4a8af", "#eceef1", "#fff"], al: ["#6a6d73", "#a9acb2", "#dfe1e5", "#fff"], bk: ["#0b0b0c", "#26282c", "#53565d", "#a5a9b1"]};
+const T = {ch: ["#5a5d63", "#a4a8af", "#eceef1", "#fff"], al: ["#6a6d73", "#a9acb2", "#dfe1e5", "#fff"], gd: ["#5d4415", "#b98f3c", "#f2d68a", "#fff6d8"], bk: ["#0b0b0c", "#26282c", "#53565d", "#a5a9b1"]};
 const f = n => +n.toFixed(2);
 
 export function kit(u) {
@@ -17,6 +18,8 @@ export function kit(u) {
 <radialGradient id="${u}dm" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
 <linearGradient id="${u}pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
 <linearGradient id="${u}cy"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".18" stop-color="#000" stop-opacity=".2"/><stop offset=".32" stop-color="#fff" stop-opacity=".5"/><stop offset=".44" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient>
+<radialGradient id="${u}sp" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#e9ecf0"/><stop offset=".42" stop-color="#8a8f97"/><stop offset=".66" stop-color="#2b2d32"/><stop offset=".8" stop-color="#5b5f66"/><stop offset="1" stop-color="#c3c8cf"/></radialGradient>
+<pattern id="${u}fc" width="22" height="26" patternUnits="userSpaceOnUse"><rect width="22" height="26" fill="#1d1f22"/><path d="M0 3L9 0L13 6L4 9zM14 9L22 7V14L16 16zM2 14L10 12L12 19L5 22z" fill="#3c4046"/><path d="M12 1L20 3L17 7zM5 9L12 8L10 12zM13 18L20 20L15 25z" fill="#5b6068"/><path d="M0 22L4 23L3 26H0zM18 15L22 17V20z" fill="#7a8088"/></pattern>
 <pattern id="${u}cb" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#17181b"/><rect width="1.5" height="1.5" fill="#4a4d54"/><rect x="1.5" y="1.5" width="1.5" height="1.5" fill="#3a3d43"/></pattern></defs>`;
   const S = `stroke="#000" stroke-opacity=".6" stroke-width=".55"`;
   const box = (x, y, w, h, m, r = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${url(m)}" ${S}/>`;
@@ -132,6 +135,70 @@ export const MODELES = [
 ];
 
 FUSIONS.forEach(m => { const s = MODELES[0], old = k => at(7.4, 159, 18, shellHS(k, "al", "ch")); Object.assign(m, {rest: s.rest, base: s.base, ombre: s.ombre, art: k => s.art(k).replace(old(k), at(7.4, 159, 18, m.tete(k)))}); });
+
+/* ---------- Bras de luxe à tête carrée (24/12), d'après des photos de vrais bras très haut de gamme ---------- */
+const rot = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`;
+/* tête = bloc carré ; trou : "fente", "ronds", "vis" (une grosse vis centrale), "rang" */
+const bloc = (k, {c1 = "#1b1c1f", c2 = "#393b40", m = null, trou = "fente", bague = "ch", w = 7, y1 = 22.6, r = .5, lift = "#dfe1e5"} = {}) => at(7.4, 159, 18, k.lift("M6 15H15.6", lift, 2.2) + k.cart(9.4, 10, y1 - 6.4) +
+  `<rect x="${-w}" y="2" width="${2 * w}" height="${y1 - 2}" rx="${r}" fill="${c1}" stroke="#000" stroke-opacity=".65" stroke-width=".55"/><rect x="${-w + 1}" y="3" width="${2 * w - 2}" height="${y1 - 4}" rx="${r * .6}" fill="${m ? k.url(m) : c2}"/><rect x="${-w + 1}" y="3" width="${2 * w - 2}" height="${y1 - 4}" rx="${r * .6}" fill="${k.url("pl")}" opacity=".35"/>` +
+  ({fente: () => k.slit(-3, 9.4, 8) + k.slit(3, 9.4, 8) + k.screw(-3, 15, 1.6) + k.screw(3, 15, 1.6, 90),
+    ronds: () => [[-3, 6.6], [3, 6.6], [-3, 11], [3, 11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#070708" stroke="#fff" stroke-opacity=".35" stroke-width=".35"/>`).join("") + k.screw(-3, 16.4, 1.7) + k.screw(3, 16.4, 1.7, 90),
+    vis: () => `<circle cy="11.6" r="4.3" fill="#c9ccd2" stroke="#000" stroke-opacity=".6" stroke-width=".5"/><circle cy="11.6" r="4.3" fill="${k.url("dm")}"/>` + k.line("M-2.4 13.4L2.4 9.8", "#000", .7, .9),
+    rang: () => [5.6, 9.4, 13.2].map(y => `<circle cy="${y}" r="1.35" fill="#070708" stroke="#fff" stroke-opacity=".35" stroke-width=".35"/>`).join("") + k.screw(-3.4, 17.6, 1.6) + k.screw(3.4, 17.6, 1.6, 90)})[trou]() +
+  k.box(-4.4, -5.8, 8.8, 8.2, bague, 1) + k.knurl(-4.4, -5.2, 8.8, 7, 11));
+/* disque plat brossé vu de dessus : reflets en étoile */
+const flat = (k, r, c = "#b4b7bd") => `<circle r="${r}" fill="${c}" stroke="#000" stroke-opacity=".6" stroke-width=".55"/>` + [[-62, 26, .5], [118, 26, .42], [28, 22, .18], [208, 22, .18]].map(([a, w, o]) => { const p = q => `${f(Math.cos(q * Math.PI / 180) * (r - .5))} ${f(Math.sin(q * Math.PI / 180) * (r - .5))}`; return Array.from({length: 7}, (_, q) => { const h = w * 1.5 * (q + 1) / 7; return `<path d="M0 0L${p(a - h)}A${r - .5} ${r - .5} 0 0 1 ${p(a + h)}z" fill="#fff" fill-opacity="${f(o * .19)}"/>`; }).join(""); }).join("") + `<circle r="${f(r - .7)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>`;
+const ombre0 = r => `<circle cy="2.6" r="${r + 1}" fill="#000" fill-opacity=".38"/>`;
+const S1 = "M0 10V85C0 112 13 118 13 138C13 148 10 153 7.4 160", S2 = "M0 8V56C0 98 11.6 118 11.6 139C11.6 149 9.8 154 7.4 160";
+const chrome = (k, y, r) => `<circle cy="${y}" r="${r}" fill="${k.url("sp")}" stroke="#000" stroke-opacity=".6" stroke-width=".55"/><path d="M${f(-r * .82)} ${f(y + r * .22)}Q0 ${f(y + r * .62)} ${f(r * .82)} ${f(y + r * .22)}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="${f(r * .12)}"/><ellipse cx="${f(-r * .34)}" cy="${f(y - r * .42)}" rx="${f(r * .26)}" ry="${f(r * .15)}" transform="rotate(-38 ${f(-r * .34)} ${f(y - r * .42)})" fill="#fff" fill-opacity=".95"/>`;
+
+export const LUXE = [
+{ ...FUSIONS[2], get nom() { return "Ta préférée"; }, esprit: "en place sur test 2", base: k => FUSIONS[2].base(k), art: k => FUSIONS[2].art(k), get rest() { return 0; }, get ombre() { return MODELES[0].ombre; } },
+
+{ id: "ref", nom: "Référence", esprit: "façon Technics SL-1000R", rest: 0, ombre: [S1, 6, 22],
+  base: k => ombre0(33) + flat(k, 33, "#9a9da3") + k.line(ringTicks(30.2, 150, 2.6), "#000", .6, .55) + `<circle r="29.4" fill="none" stroke="#000" stroke-opacity=".6" stroke-width=".8"/>` + flat(k, 28.6, "#8f9298") + k.line(ringTicks(25, 60, 2.2), "#000", .55, .45) + `<circle r="21" fill="#1a1b1e"/><circle r="21" fill="${k.url("pl")}" opacity=".6"/><circle cx="-24" cy="17" r="0"/>`,
+  art: k => k.tube("M0 -36V12", 5.4, "al") + k.box(-6.4, -51, 12.8, 7, "bk", 1.6) + k.line("M-6.4 -47.6h12.8", "#fff", .35, .6) + k.box(-11, -45, 22, 16.5, "al", 1.6) + k.line("M-11 -41.6h22M-11 -40h22", "#000", .4, .5) + k.dial(-9.8, -28.6, 19.6, 5.6) + k.tube(S1, 5.4, "al") +
+    /* cadre ouvert du cardan, taillé dans la masse */
+    `<path fill-rule="evenodd" d="M-18 -13L-10 -21H10L18 -13V9L11 17H-11L-18 9zM-10.4 -10.4V7.4H10.4V-10.4z" fill="#000" fill-opacity=".45" transform="translate(.6 1.6)"/><path fill-rule="evenodd" d="M-18 -13L-10 -21H10L18 -13V9L11 17H-11L-18 9zM-10.4 -10.4V7.4H10.4V-10.4z" fill="#a9acb2" stroke="#000" stroke-opacity=".6" stroke-width=".55"/><path fill-rule="evenodd" d="M-18 -13L-10 -21H10L18 -13V9L11 17H-11L-18 9zM-10.4 -10.4V7.4H10.4V-10.4z" fill="${k.url("pl")}"/>` + k.line("M-17.2 -12.6L-9.7 -20.2H9.7", "#fff", .8, .7) +
+    k.box(-6, -16, 12, 30, "al", 1.6) + k.box(-12.6, -4, 6.8, 5, "alh", .8) + k.box(5.8, -4, 6.8, 5, "alh", .8) + k.screw(-14.2, -1.6, 2.1) + k.screw(14.2, -1.6, 2.1, 90) + k.screw(0, -1.6, 3.2, 40, "#c4c7cc") + bloc(k, {trou: "fente"})},
+
+{ id: "inox", nom: "Inox massif", esprit: "façon Fidelity Research", rest: 0, ombre: [S1, 7.4, 26],
+  base: k => ombre0(22) + flat(k, 22, "#2a2b2f") + flat(k, 18.4, "#a7aab0") + k.screw(-15, 9, 1.4) + k.screw(15, 9, 1.4, 90),
+  art: k => k.box(-3, -55, 6, 6, "al", 1) + k.box(-13.2, -51, 26.4, 21, "al", 1.4) + k.line("M-13.2 -48.8h26.4M-13.2 -32.2h26.4", "#000", .3, .5) + k.tube("M0 -30V12", 6, "al") + k.tube(S1, 6.6, "al") +
+    /* grand disque du ressort, vu par la tranche, et son bouton de l'autre côté */
+    k.box(-20.4, -15.5, 8, 31, "alh", 1.6) + k.line("M-18.4 -15v30", "#000", .35, .6) + k.box(-22.4, -6, 2.4, 12, "bkh", .8) + k.box(11, -7, 8, 14, "alh", 1.4) + k.box(19, -4, 3.4, 8, "alh", 1) + k.box(-12.6, -11.6, 25.2, 23.2, "al", 2.6) + k.box(-5, -18, 10, 7, "al", 1.4) + k.box(-5, 11, 10, 8, "al", 1.4) + flat(k, 9.2, "#b9bcc2") + `<circle r="5.6" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".55"/>` + k.screw(0, 0, 1.8) +
+    bloc(k, {trou: "vis", r: 1.6, c1: "#101113", c2: "#26272b", bague: "al"})},
+
+{ id: "chrome", nom: "Chrome poli", esprit: "façon Ikeda", rest: 0, ombre: [S2, 5.4, 24],
+  base: k => ombre0(24) + `<circle r="24" fill="${k.url("sp")}" stroke="#000" stroke-opacity=".6" stroke-width=".55"/><circle r="19" fill="#17181b"/><circle r="19" fill="${k.url("pl")}" opacity=".7"/><circle r="19" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>`,
+  art: k => k.box(-2.4, -56, 4.8, 50, "ch", 1) + chrome(k, -35, 13.4) + `<path d="M-13.2 -37.6H13.2" stroke="#000" stroke-opacity=".7" stroke-width="1"/><path d="M-13.2 -36.6H13.2" stroke="#fff" stroke-opacity=".7" stroke-width=".5"/>` + k.tube(S2, 4.8, "ch") + k.box(-5, 9, 10, 9, "ch", 1.6) + k.line("M-5 12h10M-5 15h10") + k.box(-17, -3, 34, 6, "chh", 3) + chrome(k, 0, 12.4) + bloc(k, {m: "al", c1: "#6d7076", trou: "fente"})},
+
+{ id: "couteau", nom: "Double couteau", esprit: "façon SAEC", rest: 0, ombre: [S1, 6, 28],
+  base: k => `<path d="M-13 -4L-11.6 74Q-6.4 85 -1 74L13 -4z" fill="#000" fill-opacity=".36" transform="translate(1 2.6)"/>` + ombre0(24) + flat(k, 24, "#a4a7ad") + k.line(ringTicks(21.4, 110, 2.4), "#000", .6, .5) + `<circle r="20.6" fill="#141517"/><path d="M-13 -4L-11.6 74Q-6.4 85 -1 74L13 -4z" fill="#303237" stroke="#000" stroke-width=".5"/><path d="M-12.2 -4L-10.8 73.6Q-6.4 83.4 -1.8 73.6L12.2 -4" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".6"/><path d="M-13 -4L-11.6 74Q-6.4 85 -1 74L13 -4z" fill="${k.url("pl")}" opacity=".45"/>` + k.screw(-6.8, 50, 1.7),
+  art: k => k.box(-3.6, -57, 7.2, 4, "ch", 1) + k.box(-7, -54, 14, 5.4, "ch", 1.4) + k.box(-14, -50, 28, 21, "ch", 2.2) + k.line("M-14 -45.6h28M-14 -33.4h28", "#000", .4, .6) + k.tube("M0 -30V12", 5.4, "ch") + k.tube(S1, 5.4, "ch") +
+    k.box(12, -9.6, 12, 2.4, "alh", .8) + k.box(18, -14.4, 8, 12, "alh", 1.4) + k.line("M22 -14.4v12", "#000", .4) +
+    `<rect x="-13" y="-16" width="26" height="31" rx="1" fill="#000" fill-opacity=".45" transform="translate(.8 1.6)"/><rect x="-13" y="-16" width="26" height="31" rx="1" fill="#b6b9bf" stroke="#000" stroke-opacity=".6" stroke-width=".55"/><rect x="-13" y="-16" width="26" height="31" rx="1" fill="${k.url("pl")}"/>` + k.line("M-12.4 -15.3H12.4", "#fff", .9, .7) + `<rect x="-7" y="-12.4" width="14" height="23.6" rx=".8" fill="#17181b"/>` + k.box(-4.8, -12.4, 9.6, 23.6, "ch", .8) + k.line("M-12 -.8h5M7 -.8h5", "#000", .8, 1.1) + k.screw(-10, -11.6, 1.5) + k.screw(10, -11.6, 1.5, 90) + k.screw(-10, 10.6, 1.5, 10) + k.screw(10, 10.6, 1.5, 70) + bloc(k, {trou: "ronds"})},
+
+{ id: "poutre", nom: "Poutre", esprit: "façon Dynavector", rest: 0, ombre: ["M0 6V122L7.4 160", 11, 24],
+  base: k => ombre0(31) + flat(k, 31, "#7f8288") + `<circle r="25.6" fill="#17181b"/><circle r="25.6" fill="${k.url("pl")}" opacity=".55"/>` + [40, 140, 270].map(a => k.screw(f(Math.cos(a * Math.PI / 180) * 28.2), f(Math.sin(a * Math.PI / 180) * 28.2), 1.4, a)).join(""),
+  art: k => k.tube("M0 122C0 139 11.4 137 11.4 149C11.4 154 9.4 156.4 7.4 160", 5.2, "al") + k.box(-2.4, -40, 4.8, 24, "al", .8) + k.box(-10, -44, 20, 17, "al", 1) + k.line("M-10 -38.4h20M-10 -36.8h20", "#000", .4, .5) +
+    k.box(10, -9, 14, 3, "alh", 1) + rot(21, -7.4, flat(k, 7.4, "#a9acb2") + k.screw(0, 0, 1.7)) +
+    `<rect x="-6.8" y="-14" width="13.6" height="130" rx=".8" fill="#000" fill-opacity=".45" transform="translate(.8 1.4)"/><rect x="-6.8" y="-14" width="13.6" height="130" rx=".8" fill="#b9bcc2" stroke="#000" stroke-opacity=".6" stroke-width=".55"/><rect x="-6.8" y="-14" width="3" height="130" fill="#fff" fill-opacity=".5"/><rect x="4.4" y="-14" width="2.4" height="130" fill="#000" fill-opacity=".28"/>` + k.line(Array.from({length: 13}, (_, i) => `M4 ${26 + i * 3}h-${i % 4 ? 2.6 : 4.6}`).join(""), "#000", .7, .5) + k.screw(0, 96, 1.7) + k.screw(0, 106, 1.7, 90) +
+    k.box(-15, 113, 30, 13, "alh", 1.6) + k.line("M-11.6 113v13M11.6 113v13", "#000", .4) + k.box(-18, 116.4, 3.4, 6, "alh", .8) + flat(k, 15.4, "#b4b7bd") + `<circle r="10.4" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".55"/>` + k.screw(0, 0, 2.4) + bloc(k, {trou: "rang", bague: "al"})},
+
+{ id: "octo", nom: "Octogone noir", esprit: "façon Micro Seiki", rest: 0, ombre: [S1, 6, 24],
+  base: k => ombre0(25) + flat(k, 25, "#8e9197") + `<circle r="20.6" fill="#0f1011"/>` + k.line(ringTicks(21.6, 48, 2.2), "#000", .6, .5),
+  art: k => { const o = r => Array.from({length: 8}, (_, i) => { const a = (i * 45 + 22.5) * Math.PI / 180; return (i ? "L" : "M") + f(Math.cos(a) * r) + " " + f(Math.sin(a) * r); }).join("") + "z"; return k.box(-4.4, -56, 8.8, 26, "al", 1) + k.box(-11, -50, 22, 16, "al", 1.4) + k.box(-11.3, -45.4, 22.6, 6.6, "bk", .6) + k.knurl(-11.3, -45.4, 22.6, 6.6, 19, .9) + k.tube("M0 -30V12", 5.2, "al") + k.tube(S1, 5.2, "bk") + k.box(-4.6, 17, 9.2, 6, "al", 1) +
+    k.box(-28, -3.8, 13, 7.6, "alh", 1.2) + k.box(15, -3.8, 13, 7.6, "alh", 1.2) + k.line("M-24.6 -3.8v7.6M24.6 -3.8v7.6", "#000", .45) + `<path d="${o(19)}" fill="#000" fill-opacity=".45" transform="translate(.8 1.8)"/><path d="${o(19)}" fill="#1c1d20" stroke="#000" stroke-width=".5"/><path d="${o(19)}" fill="${k.url("pl")}" opacity=".55"/><path d="${o(17.6)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".6"/>` + flat(k, 12.4, "#b9bcc2") + `<circle r="8" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".55"/>` + k.screw(0, 0, 2.2) + bloc(k, {trou: "fente", bague: "al"}); }},
+
+{ id: "forge", nom: "Carbone forgé", esprit: "façon SAT, bras suédois", rest: 3, ombre: ["M0 6L7.4 160", 9, 30],
+  base: k => ombre0(26) + flat(k, 26, "#a4a7ad") + `<circle r="21" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".7"/>` + [20, 160, 270].map(a => k.screw(f(Math.cos(a * Math.PI / 180) * 23.4), f(Math.sin(a * Math.PI / 180) * 23.4), 1.4, a)).join(""),
+  art: k => `<g transform="rotate(-2.66)">` + k.box(-3.4, -50, 6.8, 8, "al", 1) + k.box(-5.6, -45, 11.2, 6, "al", 1) + k.knurl(-5.6, -44.4, 11.2, 4.8, 13) + k.box(-15.6, -39.6, 31.2, 15, "al", 2.4) + k.line("M-15.6 -36h31.2", "#000", .4) + k.box(-14.6, -25, 29.2, 5, "bk", 1) + ["fc", "cy"].map(m => k.shape("M-7 8L-4.4 156H4.4L7 8z", m)).join("") + k.box(-7.2, 27, 14.4, 6.6, "al", .8) + k.box(-4.9, 147, 9.8, 6, "bk", .8) + k.box(-18.4, -20.6, 36.8, 28, "al", 3) + k.line("M-18.4 -16.4h36.8M-18.4 3.4h36.8", "#000", .4, .6) + `<rect x="-7.4" y="-26" width="14.8" height="15" rx="2" fill="#000" fill-opacity=".001"/>` + rot(0, -6.6, flat(k, 8.6, "#b9bcc2") + k.line("M-5.6 0H5.6", "#000", .7, 1.3)) + "</g>" + bloc(k, {trou: "ronds", bague: "bk", c1: "#0e0f10", c2: "#26282b"})},
+
+{ id: "or", nom: "Noir et or", esprit: "esprit platines dorées", rest: 0, ombre: [S1, 6, 22],
+  base: k => ombre0(27) + `<circle r="27" fill="${k.url("gd")}" stroke="#000" stroke-opacity=".6" stroke-width=".5"/><circle r="24.4" fill="#111214"/><circle r="24.4" fill="${k.url("pl")}" opacity=".5"/>` + k.line(ringTicks(19.6, 60, 2.8), "#e3bd64", .8, .5) + `<circle r="17" fill="none" stroke="#e3bd64" stroke-opacity=".7" stroke-width=".6"/>`,
+  art: k => k.box(-5, -51, 10, 5, "gd", 1.2) + k.box(-11.6, -47, 23.2, 18, "bk", 1.8) + k.box(-11.9, -42, 23.8, 7, "gd", .8) + k.knurl(-11.9, -42, 23.8, 7, 21, .6) + k.tube("M0 -30V12", 5.2, "gd") + k.tube(S1, 5.4, "bk") + k.box(-4.8, 17.6, 9.6, 4, "gd", .8) + k.box(-17, -7, 34, 14, "bkh", 2) + k.box(-6.6, -17, 13.2, 35, "bk", 2) + k.line("M-6.6 -13.4h13.2M-6.6 14.2h13.2", "#e3bd64", .9, .9) + k.screw(-13, 0, 2, 40, "#e3bd64") + k.screw(13, 0, 2, 100, "#e3bd64") + `<circle r="7.6" fill="#d9b25a" stroke="#000" stroke-opacity=".6" stroke-width=".6"/><circle r="7.6" fill="${k.url("dm")}" opacity=".8"/>` + k.line("M-4 4L4 -4", "#000", .7, 1.2) + bloc(k, {trou: "fente", bague: "gd", c1: "#0e0f10", c2: "#26272a", lift: "#e3bd64"})},
+];
 
 let n = 0;
 /** pose un modèle sur une platine déjà dessinée */
