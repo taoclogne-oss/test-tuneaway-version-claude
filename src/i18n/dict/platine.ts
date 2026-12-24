@@ -111,6 +111,7 @@ export const PLATINE: Dict = {
   "Rempli de liquide": ["Liquid-filled", "Relleno de líquido", "Mit Flüssigkeit gefüllt", "Riempito di liquido", "液体入り"],
   "Il bouge quand le disque tourne, et sous ton doigt.": ["It moves when the record spins, and under your finger.", "Se mueve cuando gira el disco, y bajo tu dedo.", "Sie bewegt sich, wenn die Platte dreht, und unter deinem Finger.", "Si muove quando il disco gira, e sotto il tuo dito.", "レコードが回ると動き、指でも動かせます。"],
   "Cristal et orange": ["Crystal and orange", "Cristal y naranja", "Kristall und Orange", "Cristallo e arancione", "クリスタル×オレンジ"],
+  "Cristal et vert": ["Crystal and green", "Cristal y verde", "Kristall und Grün", "Cristallo e verde", "クリスタル×グリーン"],
   "Cristal et bleu": ["Crystal and blue", "Cristal y azul", "Kristall und Blau", "Cristallo e blu", "クリスタル×ブルー"],
   "Nuit et ambre": ["Night and amber", "Noche y ámbar", "Nacht und Bernstein", "Notte e ambra", "ナイト×アンバー"],
   "Glacier et noir": ["Glacier and black", "Glaciar y negro", "Gletscher und Schwarz", "Ghiaccio e nero", "グレイシャー×ブラック"],

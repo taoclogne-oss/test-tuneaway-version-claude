@@ -60,8 +60,8 @@ export const PRESETS: Record<Finish, Preset[]> = {
     {name: tk("Vert et noir"), s: {primaryColor: "#1E9A62", secondaryColor: "#0C0C0E", opacity: .66}}, {name: tk("Cristal et noir"), s: {primaryColor: "#DCE5EB", secondaryColor: "#0C0C0E", opacity: .4}}
   ],
   liquid: [
-    {name: tk("Cristal et orange"), s: {primaryColor: "#DCE5EB", secondaryColor: "#FF6B1F", opacity: .3}}, {name: tk("Cristal et bleu"), s: {primaryColor: "#DCE5EB", secondaryColor: "#1F6BFF", opacity: .3}},
-    {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#C21F2B", opacity: .3}}, {name: tk("Nuit et ambre"), s: {primaryColor: "#16305E", secondaryColor: "#F2A33A", opacity: .8}}
+    {name: tk("Cristal et bleu"), s: {primaryColor: "#DCE5EB", secondaryColor: "#124A9C", opacity: .3}}, {name: tk("Cristal et orange"), s: {primaryColor: "#DCE5EB", secondaryColor: "#FF6B1F", opacity: .3}},
+    {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#C21F2B", opacity: .3}}, {name: tk("Cristal et vert"), s: {primaryColor: "#DCE5EB", secondaryColor: "#2FA84F", opacity: .3}}
   ]
 };
 /** l'opacité ne concerne que les matières qui peuvent laisser passer la lumière */
@@ -141,7 +141,6 @@ function drops(g: CanvasRenderingContext2D, N: number, r: () => number, burst: b
   }
   if (!burst) for (let i = 0; i < 1500; i++) drop(r() * TAU, R * (.34 + Math.pow(r(), .8) * .64), .4 + Math.pow(r(), 7) * 9, 1 + r() * 1.3);
 }
-const BLOBS = [[-.55, -.5, .17], [-.2, -.72, .13], [.35, -.66, .16], [.7, -.3, .12], [.66, .2, .19], [.3, .7, .15], [-.15, .66, .18], [-.6, .45, .13], [-.78, .05, .11], [.05, -.5, .07], [.5, .5, .08], [-.42, .72, .05]];
 function makeMask(f: Finish, size = 0): string | null {
   const N = size || (f === "marble" || f === "smoke" ? 512 : 720), k = canvas(N); if (!k) return null;   // volutes douces : plus petit suffit
   const {c, g} = k, R = N / 2, r = rng(77), {nz, fbm} = makeNoise(r);
@@ -159,9 +158,8 @@ function makeMask(f: Finish, size = 0): string | null {
         } else if (f === "smoke") {
           const t = th + 1.1 * Math.log(d + .25), q = (1 + .6 * d) * 1.7, u = Math.cos(t) * q + 31, v = Math.sin(t) * q + 12, w = fbm(u + 4, v + 1);
           m = ss(.4, .66, fbm(u + 2 * w, v + 2 * w)) * .95;
-        } else if (f === "liquid") {                                          // gouttes fixes (pastilles, ou téléphone sans WebGL)
-          let e = 0; for (const [bx, by, br] of BLOBS) { const w = 1 - ((dx - bx) ** 2 + (dy - by) ** 2) / (4 * br * br); if (w > 0) e += w * w; }
-          m = ss(.5, .62, e * (1 - ss(.92, .97, d))) * .95;
+        } else if (f === "liquid") {                                          // à moitié rempli (pastilles, ou téléphone sans WebGL)
+          const e = dy - .05 * Math.sin(dx * 4.2 + .6); m = ss(-.012, .012, e) * (.55 + .42 * ss(0, .3, e)) * (1 - ss(.955, .97, d));
         } else if (f === "split") {
           m = ss(-.008, .008, dy + .06 * (fbm(dx * 2.2 + 9, 3) - .5) + .012 * (nz(dx * 14 + 30, 8) - .5));
         } else {

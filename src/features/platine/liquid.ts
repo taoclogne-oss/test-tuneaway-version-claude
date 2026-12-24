@@ -1,109 +1,89 @@
 /* =====================================================================
-   DISQUE LIQUIDE : un liquide coloré enfermé entre deux couches transparentes, comme les vrais vinyles remplis.
-   · Le mouvement est calculé dans le repère du disque (qui, lui, tourne tout seul en CSS) : au démarrage le liquide
-     prend du retard, puis il est entraîné ; à l'arrêt il continue sur sa lancée et se calme. Le doigt le pousse aussi.
-   · Dessin : une seule petite image WebGL, recopiée dans chaque disque visible. Rien ne tourne si aucun disque
-     liquide n'est à l'écran, ni quand tout est calme.
+   DISQUE LIQUIDE : une fine chambre transparente à moitié remplie d'eau colorée, comme les vrais vinyles remplis.
+   · Le mouvement : water.ts (vraie simulation d'eau). L'eau ne tourne pas avec le disque : elle est entraînée par lui,
+     retombe, éclabousse, et le doigt la pousse. L'image est donc posée SOUS le disque (sillons et macaron tournent par-dessus).
+   · Dessin (WebGL) : les particules forment une carte d'épaisseur, puis une seule passe en tire la surface, la profondeur
+     (voile clair en haut, couleur dense au fond) et l'écume. Une seule image, recopiée dans chaque disque visible.
+   · Rien ne tourne si aucun disque liquide n'est à l'écran, ni quand l'eau est calme.
    · Sans WebGL : rien n'est posé, le motif fixe (vinyl-style.ts) reste affiché.
    ===================================================================== */
 import type {VinylStyle} from "./vinyl-style";
+import {Water, IN, OUT, LITE, grid, gap} from "./water";
 
-const N = 38, SIZE = 440, IN = .37, OUT = .955, TAU = Math.PI * 2;
-interface Blob { x: number; y: number; vx: number; vy: number; r: number }
-interface Disc { el: HTMLElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; b: Blob[]; w: number; slip: number; calm: number; show: boolean; preview: boolean; off: () => void }
+const SIZE = 480, MAP = 300, TAU = Math.PI * 2, DT = 1 / 60;
+interface Disc { el: HTMLElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; b: Water; w: number; calm: number; show: boolean; off: () => void }
 
-const VERT = "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}";
-const FRAG = `precision highp float;varying vec2 p;uniform vec4 b[${N}];uniform vec3 c;uniform vec2 L;uniform float t;
+const PV = `attribute vec4 a;varying vec2 k;uniform float z;void main(){k=a.zw;gl_Position=vec4(a.x,-a.y,0.,1.);gl_PointSize=z;}`;
+const PF = `precision mediump float;varying vec2 k;void main(){vec2 d=gl_PointCoord*2.-1.;float w=1.-dot(d,d);if(w<=0.)discard;w*=w*.16;gl_FragColor=vec4(w,w*k.x,w*k.y,w);}`;
+const VERT = "attribute vec4 a;varying vec2 p;void main(){p=a.xy;gl_Position=vec4(a.xy,0.,1.);}";
+const FRAG = `precision highp float;varying vec2 p;uniform sampler2D m;uniform vec3 c;uniform float t;
+/* tout contre une paroi, on lit l'eau juste à côté : elle touche le bord, sans liseré */
+vec3 at(vec2 q){float r=max(length(q),.01);return texture2D(m,q*(clamp(r,${(IN + .05).toFixed(3)},${(OUT - .05).toFixed(3)})/r)*.5+.5).rgb;}
 void main(){
-  float r=length(p);if(r>1.||r<.3){gl_FragColor=vec4(0.);return;}
-  vec2 q=p+.011*vec2(sin(p.y*17.+t*.7)+sin(p.y*31.-t*.4)*.4,cos(p.x*15.-t*.6)+cos(p.x*29.+t*.5)*.4);
-  float f=0.;vec2 g=vec2(0.);
-  for(int i=0;i<${N};i++){vec2 d=q-b[i].xy;float k=.25/(b[i].z*b[i].z),w=1.-dot(d,d)*k;if(w>0.){f+=w*w;g-=4.*w*k*d;}}
-  float wall=smoothstep(.99,.93,r)*smoothstep(.335,.385,r);f*=wall;
-  float T=.5625,a=smoothstep(T-.035,T+.035,f),h=clamp((f-T)/1.15,0.,1.),dome=sqrt(h*(2.-h)),edge=1.-dome;
-  vec2 n2=-g/(length(g)+1e-4)*edge+.10*vec2(sin(q.x*13.+q.y*7.+t*.5),cos(q.y*12.-q.x*6.-t*.45));vec3 n=normalize(vec3(n2,.3+dome));
-  float v=.5+.5*sin(q.x*6.+q.y*9.+2.4*sin(q.y*7.-q.x*4.+t*.35)+t*.2);      /* courants plus clairs et plus foncés dans la goutte */
-  vec3 col=c*(.5+.42*dome+.2*v);
-  col+=(c*.8+.12)*pow(edge,1.4)*max(0.,dot(-n2,L));                    /* la lumière traverse et ressort de l'autre côté */
-  vec3 H=normalize(vec3(L*.95,.8));float s=max(0.,dot(n,H));col+=vec3(1.)*(pow(s,90.)*.95+pow(s,14.)*.13);
-  float sh=smoothstep(.1,T,f)*(1.-a)*.34;                               /* ombre douce sous la goutte */
-  float o=a*mix(.8,.97,dome);gl_FragColor=vec4(min(col,1.)*o,o+sh);
+  float r=length(p);if(r>.99||r<.32){gl_FragColor=vec4(0.);return;}
+  vec3 s=at(p);float e=1./${MAP}.;
+  float a=smoothstep(.20,.34,s.r);
+  vec2 g=vec2(at(p+vec2(2.*e,0.)).r-at(p-vec2(2.*e,0.)).r,at(p+vec2(0.,2.*e)).r-at(p-vec2(0.,2.*e)).r);
+  float d=s.g/max(s.r,.01),f=s.b/max(s.r,.01);
+  float haze=sin(p.x*9.+t*.5+3.*sin(p.y*5.-t*.3))*.5+sin(p.x*21.-t*.7+p.y*13.)*.3;           /* voile irrégulier sous la surface */
+  float z=smoothstep(.0,.62,d+haze*.09*(1.-d));
+  vec3 top=mix(c,vec3(.80,.90,1.),.34)*1.05,low=pow(c,vec3(1.45))*.74,col=mix(top,mix(c*.86,low,smoothstep(.35,1.,z)),smoothstep(0.,.55,z));
+  float o=mix(.62,.965,smoothstep(0.,.5,z));
+  float rim=a*(1.-smoothstep(.34,.62,s.r));                                                    /* ménisque : fin trait de lumière à la surface */
+  float up=clamp(-g.y*2.2+.35,0.,1.);col+=vec3(.75,.85,.95)*rim*(.05+.40*up);o=mix(o,.85,rim*.6);
+  col+=vec3(.10)*clamp(dot(normalize(g+1e-4),normalize(vec2(-.6,-.8))),0.,1.)*smoothstep(.02,.25,length(g));
+  col=mix(col,vec3(.93,.97,1.),f*.42);
+  o*=a*smoothstep(.988,.976,r)*smoothstep(.325,.335,r);
+  gl_FragColor=vec4(min(col,1.)*o,o);
 }`;
 
-let gl: WebGLRenderingContext | null = null, glc: HTMLCanvasElement | null = null, U: Record<string, WebGLUniformLocation | null> = {};
-let discs: Disc[] = [], raf = 0, timer: ReturnType<typeof setInterval> | undefined, last = 0, clock = 0, color = [1, .42, .12];
+let gl: WebGLRenderingContext | null = null, glc: HTMLCanvasElement | null = null, pts: WebGLProgram, scr: WebGLProgram, fb: WebGLFramebuffer | null, tex: WebGLTexture | null, vb: WebGLBuffer | null, tri: WebGLBuffer | null;
+let discs: Disc[] = [], raf = 0, timer: ReturnType<typeof setInterval> | undefined, last = 0, acc = 0, cost = 4, seen = 0, lite = false, clock = 0, color = [.07, .25, .56], data = new Float32Array(0);
 
 function initGl(): boolean {
   if (gl) return !gl.isContextLost();
   try {
     glc = document.createElement("canvas"); glc.width = glc.height = SIZE;
-    gl = glc.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true}) as WebGLRenderingContext | null; if (!gl) return false;
-    const x = gl, pr = x.createProgram()!;
-    ([[x.VERTEX_SHADER, VERT], [x.FRAGMENT_SHADER, FRAG]] as [number, string][]).forEach(([k, src]) => { const s = x.createShader(k)!; x.shaderSource(s, src); x.compileShader(s); x.attachShader(pr, s); });
-    x.linkProgram(pr); if (!x.getProgramParameter(pr, x.LINK_STATUS)) { gl = null; return false; }
-    x.useProgram(pr); x.bindBuffer(x.ARRAY_BUFFER, x.createBuffer()); x.bufferData(x.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), x.STATIC_DRAW);
-    const a = x.getAttribLocation(pr, "a"); x.enableVertexAttribArray(a); x.vertexAttribPointer(a, 2, x.FLOAT, false, 0, 0); x.viewport(0, 0, SIZE, SIZE);
-    U = {}; ["b", "c", "L", "t"].forEach(k => { U[k] = x.getUniformLocation(pr, k); });
-    return true;
+    const x = glc.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true}) as WebGLRenderingContext | null; if (!x) return false;
+    const prog = (v: string, f: string) => {
+      const pr = x.createProgram()!; ([[x.VERTEX_SHADER, v], [x.FRAGMENT_SHADER, f]] as [number, string][]).forEach(([k, src]) => { const s = x.createShader(k)!; x.shaderSource(s, src); x.compileShader(s); x.attachShader(pr, s); });
+      x.bindAttribLocation(pr, 0, "a"); x.linkProgram(pr); if (!x.getProgramParameter(pr, x.LINK_STATUS)) throw new Error("webgl"); return pr;
+    };
+    pts = prog(PV, PF); scr = prog(VERT, FRAG);
+    tex = x.createTexture(); x.bindTexture(x.TEXTURE_2D, tex); x.texImage2D(x.TEXTURE_2D, 0, x.RGBA, MAP, MAP, 0, x.RGBA, x.UNSIGNED_BYTE, null);
+    ([[x.TEXTURE_MIN_FILTER, x.LINEAR], [x.TEXTURE_MAG_FILTER, x.LINEAR], [x.TEXTURE_WRAP_S, x.CLAMP_TO_EDGE], [x.TEXTURE_WRAP_T, x.CLAMP_TO_EDGE]]).forEach(([k, v]) => x.texParameteri(x.TEXTURE_2D, k, v));
+    fb = x.createFramebuffer(); x.bindFramebuffer(x.FRAMEBUFFER, fb); x.framebufferTexture2D(x.FRAMEBUFFER, x.COLOR_ATTACHMENT0, x.TEXTURE_2D, tex, 0);
+    if (x.checkFramebufferStatus(x.FRAMEBUFFER) !== x.FRAMEBUFFER_COMPLETE) return false;
+    vb = x.createBuffer(); tri = x.createBuffer(); x.bindBuffer(x.ARRAY_BUFFER, tri); x.bufferData(x.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 0, 3, -1, 0, 0, -1, 3, 0, 0]), x.STATIC_DRAW);
+    x.enableVertexAttribArray(0); gl = x; return true;
   } catch (e) { gl = null; return false; }
 }
 
-function blobs(): Blob[] {
-  let s = 91; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, out: Blob[] = [];
-  for (let i = 0; i < N; i++) {
-    const a = r() * TAU, d = .46 + r() * .4;
-    out.push({x: Math.cos(a) * d, y: Math.sin(a) * d, vx: 0, vy: 0, r: i < 19 ? .09 + r() * .07 : i < 28 ? .04 + r() * .025 : .018 + r() * .012});
-  }
-  return out;
-}
-/** angle du disque à l'écran (animation CSS) : la lumière, elle, ne tourne pas */
-function angle(d: HTMLElement): number {
-  try { const a = d.getAnimations()[0], n = a && a.effect && a.effect.getComputedTiming(); return n && n.progress != null ? n.progress * TAU : 0; } catch (e) { return 0; }
-}
-
-/** un pas de mouvement (pur : testé) ; dw = vitesse gagnée par le disque, drift = petit courant permanent */
-export function step(b: Blob[], slip: number, dt: number, t: number, drift: number) {
-  for (let i = 0; i < b.length; i++) {
-    const p = b[i], d = Math.hypot(p.x, p.y) || 1e-4, near = .55 + .75 * (1 - Math.abs(d - .66) / .3);   // le long des parois, le liquide est retenu
-    let ux = -p.y * slip * near, uy = p.x * slip * near;
-    ux += drift * (Math.sin(p.y * 5.1 + t * .31) + .6 * Math.sin(p.y * 9.7 - t * .23 + 1)); uy += drift * (Math.sin(p.x * 4.7 - t * .27 + 2) + .6 * Math.sin(p.x * 8.9 + t * .19));
-    const c0 = (p.x * p.vy - p.y * p.vx) / d, pull = c0 * c0 / d * dt + (d - .68) * .35 * dt;              // il tourne en rond (sinon tout s'entasse au bord) et tient le milieu
-    p.vx -= p.x / d * pull; p.vy -= p.y / d * pull;
-    const k = Math.min(1, dt * (p.r < .035 ? 7 : 4)); p.vx += (ux - p.vx) * k; p.vy += (uy - p.vy) * k;
-    for (let j = i + 1; j < b.length; j++) {                                       // les gouttes se touchent, fusionnent, mais ne s'empilent pas
-      const q = b[j], dx = q.x - p.x, dy = q.y - p.y, m = (p.r + q.r) * 1.12, e = dx * dx + dy * dy; if (e > m * m || e < 1e-9) continue;
-      const l = Math.sqrt(e), f = (m - l) / m * 1.5 * dt, wp = q.r / (p.r + q.r); p.vx -= dx / l * f * wp; p.vy -= dy / l * f * wp; q.vx += dx / l * f * (1 - wp); q.vy += dy / l * f * (1 - wp);
-    }
-    p.x += p.vx * dt; p.y += p.vy * dt;
-    const n = Math.hypot(p.x, p.y) || 1e-4, lo = IN + p.r * .75, hi = OUT - p.r * .8, c = Math.max(lo, Math.min(hi, n));
-    if (c !== n) { const nx = p.x / n, ny = p.y / n, vn = p.vx * nx + p.vy * ny; p.x = nx * c; p.y = ny * c; p.vx -= vn * nx; p.vy -= vn * ny; }
-  }
-}
-
 function draw(d: Disc) {
-  if (!gl || !glc) return;
-  const data = new Float32Array(N * 4); d.b.forEach((p, i) => { data[i * 4] = p.x; data[i * 4 + 1] = -p.y; data[i * 4 + 2] = p.r; });
-  const a = angle(d.el) + Math.PI / 4;                                            // lumière fixe, en haut à droite
-  gl.uniform4fv(U.b, data); gl.uniform3f(U.c, color[0], color[1], color[2]); gl.uniform2f(U.L, Math.cos(a), Math.sin(a)); gl.uniform1f(U.t, clock);
-  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!gl || !glc) return; const x = gl, w = d.b;
+  if (data.length !== w.n * 4) data = new Float32Array(w.n * 4);
+  for (let i = 0, k = 0; i < w.n; i++) { data[k++] = w.x[i]; data[k++] = w.y[i]; data[k++] = w.deep[i]; data[k++] = w.foam[i]; }
+  x.bindFramebuffer(x.FRAMEBUFFER, fb); x.viewport(0, 0, MAP, MAP); x.clearColor(0, 0, 0, 0); x.clear(x.COLOR_BUFFER_BIT);
+  x.useProgram(pts); x.enable(x.BLEND); x.blendFunc(x.ONE, x.ONE); x.uniform1f(x.getUniformLocation(pts, "z"), MAP * 2.58 * gap());
+  x.bindBuffer(x.ARRAY_BUFFER, vb); x.bufferData(x.ARRAY_BUFFER, data, x.DYNAMIC_DRAW); x.vertexAttribPointer(0, 4, x.FLOAT, false, 0, 0); x.drawArrays(x.POINTS, 0, w.n);
+  x.bindFramebuffer(x.FRAMEBUFFER, null); x.viewport(0, 0, SIZE, SIZE); x.disable(x.BLEND); x.clear(x.COLOR_BUFFER_BIT);
+  x.useProgram(scr); x.uniform3f(x.getUniformLocation(scr, "c"), color[0], color[1], color[2]); x.uniform1f(x.getUniformLocation(scr, "t"), clock);
+  x.bindBuffer(x.ARRAY_BUFFER, tri); x.vertexAttribPointer(0, 4, x.FLOAT, false, 0, 0); x.drawArrays(x.TRIANGLES, 0, 3);
   d.g.clearRect(0, 0, SIZE, SIZE); d.g.drawImage(glc, 0, 0);
 }
 
 function mount(e: HTMLElement): Disc | null {
   const cv = document.createElement("canvas"); cv.className = "rg-liq"; cv.width = cv.height = SIZE; const g = cv.getContext("2d"); if (!g) return null;
-  const d: Disc = {el: e, cv, g, b: blobs(), w: 0, slip: 1.6, calm: 0, show: true, preview: !!e.closest(".vyprev"), off: () => { /* */ }};
+  const d: Disc = {el: e, cv, g, b: new Water(.03, -.42), w: 0, calm: 0, show: true, off: () => { /* */ }};
   const host = (e.closest(".rega,.vyprev") || e) as HTMLElement; let px = 0, py = 0, on = false;
-  const at = (ev: PointerEvent) => { const r = e.parentElement!.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 2 - 1, y = (ev.clientY - r.top) / r.height * 2 - 1, a = -angle(e); return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
-  const down = (ev: PointerEvent) => { [px, py] = at(ev); on = Math.hypot(px, py) < 1; if (on) push(px, py, 0, 0, true); };
-  const move = (ev: PointerEvent) => { if (!on) return; const [x, y] = at(ev); push(x, y, x - px, y - py, false); px = x; py = y; };
-  const up = () => { on = false; };
-  const push = (x: number, y: number, dx: number, dy: number, tap: boolean) => {
-    d.b.forEach(p => { const ex = p.x - x, ey = p.y - y, l = Math.hypot(ex, ey) || 1e-3; if (l > .42) return; const f = 1 - l / .42; if (tap) { p.vx += ex / l * f * .9; p.vy += ey / l * f * .9; } else { p.vx += dx * f * 9; p.vy += dy * f * 9; } });
-    d.calm = 0; wake();
-  };
-  host.addEventListener("pointerdown", down); host.addEventListener("pointermove", move); ["pointerup", "pointercancel", "pointerleave"].forEach(k => host.addEventListener(k, up));
-  d.off = () => { host.removeEventListener("pointerdown", down); host.removeEventListener("pointermove", move); ["pointerup", "pointercancel", "pointerleave"].forEach(k => host.removeEventListener(k, up)); cv.remove(); e.classList.remove("liq"); };
-  e.insertBefore(cv, e.firstChild); e.classList.add("liq"); return d;
+  const at = (ev: PointerEvent) => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 2 - 1, (ev.clientY - r.top) / r.height * 2 - 1]; };
+  const stir = () => { d.calm = 0; wake(); };
+  const down = (ev: PointerEvent) => { [px, py] = at(ev); on = Math.hypot(px, py) < 1; if (on) { d.b.push(px, py, px >= 0 ? -1.6 : 1.6, -2.4, .5); stir(); } };
+  const move = (ev: PointerEvent) => { if (!on) return; const [x, y] = at(ev); d.b.push(x, y, (x - px) * 14, (y - py) * 14); px = x; py = y; stir(); };
+  const up = () => { on = false; }, ends = ["pointerup", "pointercancel", "pointerleave"] as const;
+  host.addEventListener("pointerdown", down); host.addEventListener("pointermove", move); ends.forEach(k => host.addEventListener(k, up));
+  d.off = () => { host.removeEventListener("pointerdown", down); host.removeEventListener("pointermove", move); ends.forEach(k => host.removeEventListener(k, up)); cv.remove(); e.classList.remove("liq"); };
+  e.parentElement!.insertBefore(cv, e); e.classList.add("liq"); return d;
 }
 
 /** trouve les disques à l'écran (la platine est redessinée à chaque disque), lit leur vitesse */
@@ -117,24 +97,29 @@ function scan() {
     if (show && !d.show) d.calm = 0;
     d.show = show;
     const dur = parseFloat(getComputedStyle(e).animationDuration) || 1.8, w = e.closest(".rega.spin") ? TAU / dur : 0;
-    if (Math.abs(w - d.w) > .01) { d.slip = Math.max(-4, Math.min(4, d.slip - (w - d.w))); d.w = w; d.calm = 0; }
+    if (Math.abs(w - d.w) > .01) { d.w = w; d.calm = 0; }
   });
   if (discs.some(busy)) wake();
 }
-const busy = (d: Disc) => d.show && (d.w > 0 || d.preview || d.calm < 7);
+const busy = (d: Disc) => d.show && (d.w > 0 || d.calm < 1.5);
 function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
 function tick(now: number) {
-  raf = 0; const dt = last ? Math.min(.034, (now - last) / 1000) : .016; last = now; clock += dt;
+  raf = 0; if (gl && gl.isContextLost()) { stopLiquid(); return; }
+  acc = Math.min(.05, acc + (last ? (now - last) / 1000 : DT)); last = now;
+  /* 60 pas par seconde, même sur un écran à 120 ; téléphone lent : un seul pas plus long par image, jamais de retard qui s'accumule */
+  const slow = cost > 7, n = slow ? +(acc >= DT * .85) : Math.min(2, Math.floor(acc / DT + .15)), dt = slow ? Math.min(1 / 32, acc) : DT; acc = slow ? (n ? 0 : acc) : Math.max(0, acc - n * DT);
   let any = false;
-  if (gl && gl.isContextLost()) { stopLiquid(); return; }
   for (const d of discs) {
-    if (!busy(d)) continue; any = true;
-    d.slip *= Math.exp(-dt * .6); d.calm = d.w || Math.abs(d.slip) > .05 ? 0 : d.calm + dt;
-    const rest = d.w ? 1 : d.preview ? .8 : Math.max(0, 1 - d.calm / 7);
-    step(d.b, d.slip - (d.w ? .22 : 0), dt, clock, .055 * rest);                    // en marche, le liquide traîne toujours un peu
-    draw(d);
+    if (!busy(d)) continue; any = true; if (!n) continue;
+    const t = performance.now(); for (let k = 0; k < n; k++) d.b.step(dt, d.w); cost += ((performance.now() - t) / n - cost) * .05;
+    d.calm = d.w || d.b.energy() > .12 ? 0 : d.calm + n * dt; draw(d);
   }
-  if (any) raf = requestAnimationFrame(tick);
+  /* après une seconde de mesure, téléphone trop lent : on passe à une eau plus légère, à la même hauteur et la même pente */
+  if (n && any && !lite && ++seen > 45 && cost > 8) {
+    lite = true; grid(LITE); cost = 5;
+    for (const d of discs) { let m = 0; for (let i = 0; i < d.b.n; i++) m += d.b.x[i]; d.b = new Water(.03, m / d.b.n * 2); }
+  }
+  clock += n * dt; if (any) raf = requestAnimationFrame(tick);
 }
 
 export function runLiquid(s: VinylStyle) {

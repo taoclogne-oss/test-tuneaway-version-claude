@@ -41,12 +41,19 @@ describe("pressage du vinyle", () => {
   });
 });
 
-describe("disque liquide", () => {
-  it("les gouttes restent enfermées entre le macaron et le bord, même secouées fort", async () => {
-    const {step} = await import("../src/features/platine/liquid");
-    const b = Array.from({length: 30}, (_, i) => ({x: Math.cos(i) * .6, y: Math.sin(i) * .6, vx: 0, vy: 0, r: .02 + (i % 5) * .025}));
-    for (let k = 0; k < 600; k++) step(b, k < 300 ? -4 : 4, 1 / 30, k / 30, .055);
-    for (const p of b) { const d = Math.hypot(p.x, p.y); expect(d).toBeGreaterThan(.36); expect(d).toBeLessThan(.96); expect(Number.isFinite(p.vx + p.vy)).toBe(true); }
+describe("disque liquide : la physique de l'eau", () => {
+  const mean = (w: {n: number; x: Float32Array; y: Float32Array}) => { let a = 0, b = 0; for (let i = 0; i < w.n; i++) { a += w.x[i]; b += w.y[i]; } return [a / w.n, b / w.n]; };
+  it.each(["FINE", "LITE"] as const)("%s — au repos : à plat en bas et calme ; en marche : grimpe d'un côté ; à l'arrêt : retombe ; jamais hors du disque", async q => {
+    const m = await import("../src/features/platine/water"), {Water, IN, OUT} = m; m.grid(m[q]);
+    const w = new Water(), run = (s: number, om: number) => { for (let k = 0; k < s * 60; k++) w.step(1 / 60, om); };
+    const inside = () => { for (let i = 0; i < w.n; i++) { const d = Math.hypot(w.x[i], w.y[i]); if (!(d > IN && d < OUT)) return false; } return true; };
+    run(1.5, 0); const [x0, y0] = mean(w);
+    expect(Math.abs(x0)).toBeLessThan(.06); expect(y0).toBeGreaterThan(.38); expect(w.energy()).toBeLessThan(.15);
+    run(2, 3.49); const [x1] = mean(w);
+    expect(x1).toBeLessThan(-.12); expect(w.energy()).toBeGreaterThan(.5); expect(inside()).toBe(true);     // le côté qui monte (gauche)
+    run(4, 0); const [x2, y2] = mean(w);
+    expect(Math.abs(x2)).toBeLessThan(.08); expect(Math.abs(y2 - y0)).toBeLessThan(.06); expect(w.energy()).toBeLessThan(.2);   // même volume, même niveau
+    w.push(0, .5, 5, -5, 1); run(1, 9); expect(inside()).toBe(true);
   });
 });
 
