@@ -57,6 +57,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 
 ## À décider par Tao
+- Bras au choix (24/12, demande de Tao) : 9 modèles proposés, `tools/bras/` (modeles.js, photo.mjs), images dans `../prototype-bras/`. Choix de Tao attendu. À corriger avec le modèle retenu : la tête actuelle est tournée du mauvais côté, et la pointe se pose sur le bord du plateau (31°) au lieu du disque (≈ 37° → 50°) ; anti-skate à sortir du chemin du contrepoids.
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
