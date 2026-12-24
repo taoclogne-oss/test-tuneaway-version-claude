@@ -342,7 +342,7 @@ export function importCrate(d: SharedCrate) {
 
 /* ---------- réglages ---------- */
 function drawSet(b: HTMLElement) {
-  const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); b.appendChild(r); };
+  const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); if (control.classList.contains("sw")) control.setAttribute("aria-label", title); b.appendChild(r); };
   const sw = (on: boolean, fn: (v: boolean) => void) => { const s = btn("sw" + (on ? " on" : ""), null, () => { const v = !s.classList.contains("on"); s.classList.toggle("on", v); s.setAttribute("aria-pressed", String(v)); fn(v); }); s.setAttribute("aria-pressed", String(on)); s.appendChild(el("i")); return s; };
   drawAccount(b);                                     // compte en ligne (seulement s'il est configuré)
   drawDiscogs(b, () => { if (NAV.view() === "coll" && tab === "set") showColl(); });   // compte Discogs (seulement si le relais existe)

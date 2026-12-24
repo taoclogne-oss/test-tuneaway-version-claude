@@ -69,7 +69,7 @@ button.cm-disc:active,button.cm-disc.wait{opacity:.6}
 .cm-me{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 20px 12px}
 .cm-meb{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;background:none;border:0;color:var(--ink);font:600 var(--fs-md) var(--sans);text-align:left}
 .cm-meb .avatar.sm{width:32px;height:32px;font-size:var(--fs-sm)}
-.cm-name{display:block;max-width:100%;padding:0;background:none;border:0;color:var(--ink);font-size:var(--fs-md);font-weight:650;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.cm-name{display:block;max-width:100%;padding:10px 0;margin:-10px 0;background:none;border:0;color:var(--ink);font-size:var(--fs-md);font-weight:650;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .cm-pub{font:500 var(--fs-meta) var(--mono);color:var(--cop);letter-spacing:.08em;text-transform:uppercase}
 .cm-hidden{padding:10px 12px;background:var(--card);box-shadow:inset 3px 0 0 var(--cop);font-size:var(--fs-sm);color:var(--ink)}
 .cm-acts .hb.globe.on svg{stroke:var(--cop)}

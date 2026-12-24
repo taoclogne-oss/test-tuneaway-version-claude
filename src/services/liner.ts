@@ -6,6 +6,7 @@
    · Le lien Discogs du disque (pour le Shop) vient aussi de MusicBrainz : pas besoin de clé Discogs.
    Clés de cache inchangées depuis la v17 : ph17mb:, ph17cr:, ph17wk:.
    ===================================================================== */
+import {fetchT} from "./net";
 import {ukey} from "../core/util";
 import {akey} from "../core/store";
 import {tk, getLang} from "../i18n/i18n";
@@ -112,7 +113,7 @@ export const wikiLangs = (l: string = getLang()) => [...new Set([l, "en", "fr"])
 const wkKey = (base: string) => getLang() === "fr" ? base : base + ":" + getLang();
 /** titres des articles liés à une fiche Wikidata, pour quelques langues */
 async function sitelinks(qid: string, langs: string[]): Promise<Record<string, string>> {
-  const d = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=sitelinks&sitefilter=${langs.map(l => l + "wiki").join("|")}&format=json&origin=*`)).json();
+  const d = await (await fetchT(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=sitelinks&sitefilter=${langs.map(l => l + "wiki").join("|")}&format=json&origin=*`)).json();
   const sl = (d && d.entities && d.entities[qid] && d.entities[qid].sitelinks) || {}, out: Record<string, string> = {};
   for (const l of langs) if (sl[l + "wiki"]) out[l] = sl[l + "wiki"].title;
   return out;
@@ -125,7 +126,7 @@ export function trimText(ex: unknown, max: number) {
 }
 export interface History { text: string; url: string; lang: string; title: string }
 async function wpSummary(lang: string, title: string): Promise<History | null> {
-  const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`);
+  const r = await fetchT(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`);
   if (!r.ok) return null; const s = await r.json();
   if (!s || s.type === "disambiguation" || !s.extract) return null;
   return {text: s.extract, url: (s.content_urls && s.content_urls.desktop && s.content_urls.desktop.page) || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`, lang, title: s.title};
@@ -169,7 +170,7 @@ export function history(al: AlbumRef): Promise<History | null> {
     const tt = titleKey(al.t), ar = String(al.a).split(/\s+/).map(ukey).filter(x => x.length > 1);
     for (const lang of wikiLangs()) {
       try {
-        const s = await (await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(al.t + " " + al.a + " album")}&srlimit=5&format=json&origin=*`)).json();
+        const s = await (await fetchT(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(al.t + " " + al.a + " album")}&srlimit=5&format=json&origin=*`)).json();
         for (const r of (s.query && s.query.search) || []) {
           if (!titleKey(r.title).includes(tt)) continue;
           const sm = await wpSummary(lang, r.title); if (!sm) continue;

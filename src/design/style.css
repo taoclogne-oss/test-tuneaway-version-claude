@@ -74,7 +74,8 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 .dchip::after{content:"";position:absolute;inset:-6px -3px}
 .ib::after{content:"";position:absolute;inset:-2px}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
-.pill.ghost{background:transparent}
+/* tout ce qui se touche a un fond plein (règle de Tao, 24/12) : un bouton « discret » reste un bouton */
+.pill.ghost{background:var(--card2)}
 .ib,.rb{flex:none;display:grid;place-items:center;border-radius:0}
 .ib{width:40px;height:40px;border:0;background:var(--card2)}
 .rb{width:48px;height:48px;border:0;background:var(--card2)}
@@ -83,9 +84,12 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 /* « gardé » / « aimé » : l'icône se remplit et se pose en douceur (sans rebond élastique : c'est un simple appui) */
 .keep.pop svg{animation:pop .22s var(--ease-out)}
 @keyframes pop{from{transform:scale(.8)}to{transform:scale(1)}}
-.lnk{color:var(--cop2);font-size:var(--fs-sm);font-weight:600;padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.tog{height:36px;padding:0 14px;border-radius:0;border:0;font-size:var(--fs-sm);font-weight:600;color:var(--mut);background:var(--card2)}
-.tog.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.lnk{color:var(--cop2);font-size:var(--fs-sm);font-weight:600;padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;position:relative}
+/* petits liens et interrupteurs : zone de toucher agrandie sans rien déplacer */
+.lnk::after,button.sw::after{content:"";position:absolute;inset:-8px -10px}
+.tog{height:36px;padding:0 14px;border-radius:0;border:0;font-size:var(--fs-sm);font-weight:600;color:var(--ink);background:var(--card2)}
+/* règle de Tao (24/12), partout : fond noir et texte blanc = on peut appuyer, orange = en marche */
+.tog.on{color:var(--on-cop);background:var(--cop)}
 .togs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .seg{display:flex;gap:22px;margin:0 0 18px;padding:0 20px;border-radius:0;background:none;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
@@ -174,6 +178,10 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 @media (hover:hover) and (pointer:fine){#sheet .sheet-x:hover::before{background:var(--card3)}}
 .sh-pad{padding:0 20px}
 .sh-pad .big{width:100%;margin-left:0;margin-right:0}
+/* dans une fiche, la marge est déjà là : rien n'est décalé une deuxième fois */
+:is(.sh-pad,.albsheet,.liner) :is(.fine,.search,.srow,.lrow,.as-reviews,.note-b){margin-left:0;margin-right:0}
+:is(.sh-pad,.albsheet,.liner) .lrow{width:100%}
+:is(.sh-pad,.albsheet,.liner) .sec{padding-left:0;padding-right:0}
 .sh-h{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:4px}
 .sh-sub{color:var(--mut);font:500 var(--fs-meta)/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
 #toast{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;max-width:calc(100% - 32px);padding:10px 16px;border-radius:0;background:var(--ink);color:var(--bg);font-size:var(--fs-sm);font-weight:650;transition:transform .38s var(--ease),visibility 0s .38s;z-index:60;text-align:center}
@@ -204,9 +212,10 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 .as-meta,.ln-top>div{flex:1;min-width:0}
 .as-meta h2,.ln-top h2{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:3px}
 .as-meta p,.ln-top p{color:var(--mut);font-size:var(--fs-md);margin-top:2px}
-.as-meta .why{margin-top:7px}
+.as-meta .why,.ln-top .why{margin-top:7px;font-size:var(--fs-meta);line-height:1.4;color:var(--cop2)}
 .as-acts{display:flex;align-items:center;gap:10px;margin-top:18px}
-.as-acts .big{margin:0;flex:1;width:auto}
+.as-acts .big{margin:0;flex:1;min-width:0;width:auto;padding:0 12px}
+@media (max-width:374px){.as-acts{flex-wrap:wrap}.as-acts .big{flex-basis:100%}}
 .as-notes{margin-top:18px}
 .as-notes p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft);margin-top:6px}
 .src{display:inline-block;margin-top:8px;font-size:var(--fs-sm);font-weight:600;color:var(--cop2);text-decoration:none}
@@ -294,7 +303,8 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 /* états vides propres à un écran */
 .deck-empty{margin:18px 28px 4px}
 .deck-empty b{font-size:var(--fs-md)}
-.deck-ways{display:flex;gap:8px;margin-top:6px}
+.deck-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;width:100%;max-width:340px}
+.deck-ways .pill{justify-content:center;height:44px;padding:0 8px;min-width:0}.deck-ways .pill:first-child:nth-last-child(odd){grid-column:1/-1}
 .shop-empty{margin-top:32px}
 
 /* ---------- direction artistique : survol à la souris uniquement (l'iPhone n'a pas de survol) ---------- */

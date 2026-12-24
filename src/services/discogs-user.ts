@@ -11,6 +11,7 @@
      ré-ajouté par la synchro (ni retiré dans Tuneaway puis ré-importé, ni retiré sur Discogs puis renvoyé).
    · Envoyer : ajouter une édition à sa collection ou à sa wantlist Discogs.
    ===================================================================== */
+import {fetchT} from "./net";
 import {TEST2} from "../app/edition";
 import {dGet, RELAY_FN, setDiscogsPass} from "./discogs";
 import {mergeVinyl, owned, wanted, editionOf, type Owned, type Wanted, type VinylEdition} from "../core/store";
@@ -62,7 +63,7 @@ export async function dgsClaim(): Promise<boolean> {
   if (!p || !RELAY_FN) return false;
   if (Date.now() - p.at > PEND_MIN * 60e3) { localStorage.removeItem(PEND); return false; }
   try {
-    const r = await fetch(RELAY_FN + "/oauth/claim?n=" + encodeURIComponent(p.n));
+    const r = await fetchT(RELAY_FN + "/oauth/claim?n=" + encodeURIComponent(p.n));
     if (!r.ok) return false;
     const j = await r.json() as {pass?: string; user?: string};
     if (!j.pass || !j.user) return false;

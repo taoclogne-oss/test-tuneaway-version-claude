@@ -16,6 +16,11 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Fin de face automatique** (demande de Tao) : bras levé et écarté, disque qui se soulève et tourne sur sa tranche, bras replacé puis descendu, musique. Mêmes durées qu'au lancement. Plus de bouton « Retourner le disque ». Platine pas à l'écran ou téléphone verrouillé : enchaînement direct.
 - **« Ailleurs », recherche** (avis de Tao) : le globe s'arrête pile sur la ville, puis seulement le genre s'affiche.
 - **30 grades** au lieu de 7, jusqu'à 100 000 XP (demande de Tao), noms compris par tous, paliers de plus en plus grands. Les écoutes au-delà de 1 500 comptent enfin toujours (`ph17:past`) : avant, l'XP baissait.
+- **Ouverture rapide avec un mauvais réseau** : l'app installée ne redemande plus ses fichiers à chaque ouverture, et n'attend jamais le réseau plus de 1,5 s. Mesuré avec Edge, réseau simulé à 4 s par réponse : 8,1 s → 1,6 s ; hors ligne : instantané. Une mise à jour télécharge moitié moins (le catalogue est à part).
+- **Plus de chargement sans fin** : Communauté, Shop (Discogs) et Wikipédia abandonnent au bout de 12 s au plus par demande et l'écran le dit ; une demande Discogs bloquée ne bloque plus les suivantes.
+- **Fiches alignées** : « Pourquoi ce disque » était en trop gros, les avis, la recherche et des textes étaient décalés de 20 px, et des boutons sortaient de l'écran sur petit téléphone ou en allemand.
+- **Tout bouton a un fond plein, texte blanc ; orange = en marche** (règle de Tao), dans toute l'app : Platine vide, Shop, Réglages…
+- **Plus facile à toucher** : petits liens et interrupteurs ont une zone plus grande. Interrupteurs nommés pour les lecteurs d'écran.
 - **Platine** : « Ranger » → « Playlist », « Vinyle » → « Shop » (avis de Tao). Les bacs personnels s'appellent « Playlists » partout ; l'onglet Bac garde son nom.
 - **Défi sur ordinateur** (avis de Tao) : le monde entier visible sans bouger la carte, plus de zoom automatique au premier clic, époques sur une ligne, boutons de fin centrés.
 - **Minuteur** (Platine, à côté de « Découverte ») : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.
@@ -33,6 +38,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Défi : le son qui part tout seul à la manche suivante ; pincer la carte ; le menu de partage.
 - « Ton année » : le partage de l'image.
 - Découverte : l'enchaînement des disques écran verrouillé ; minuteur écran verrouillé.
+- Ouverture rapide (nouveau service worker) : essayée avec Edge, pas sur Safari.
 - Bouton retour : un vrai Android ; sur iPhone, le glissement depuis le bord gauche.
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 
@@ -41,4 +47,5 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
-2. Vitesse (un seul gros fichier de 947 ko, 374 ko compressé).
+2. Contrôle automatique fait le 24/12 (Edge sans fenêtre, 22 écrans × 6 langues × 320 / 393 px, + PC) : aucune erreur, aucun texte hors de l'écran. À refaire après chaque gros changement.
+3. Vitesse : première visite encore 374 ko compressés (artistes = 125 ko) ; possible de les charger juste après le globe.

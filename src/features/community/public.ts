@@ -5,6 +5,7 @@
    · Requêtes REST directes (PostgREST / Storage) : petites, et la base fait respecter les règles (RLS) quoi que l'appli envoie.
    · Aucun pistage : rien n'est envoyé tant qu'on n'ouvre pas « Tout le monde » ou qu'on ne publie pas.
    ===================================================================== */
+import {fetchT} from "../../services/net";
 import {SUPABASE_URL as U, SUPABASE_KEY as K} from "../account/config";
 import {accountReady, accountUser, accessToken} from "../account/account";
 import {TEST2} from "../../app/edition";
@@ -57,10 +58,9 @@ async function call<X>(path: string, o: Req = {}): Promise<X> {
   if (tok) h.Authorization = "Bearer " + tok;
   if (o.body !== undefined) h["Content-Type"] = "application/json";
   if (o.prefer) h.Prefer = o.prefer;
-  let res: Response;
-  try { res = await fetch(U + path, {method: o.method || "GET", headers: h, body: o.raw !== undefined ? o.raw : o.body !== undefined ? JSON.stringify(o.body) : undefined}); }
+  let res: Response, txt: string;
+  try { res = await fetchT(U + path, {method: o.method || "GET", headers: h, body: o.raw !== undefined ? o.raw : o.body !== undefined ? JSON.stringify(o.body) : undefined}); txt = await res.text(); }
   catch (e) { throw new PubError(pubWhy("", 0, ""), "net", 0); }
-  const txt = await res.text();
   let data: unknown = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
   if (!res.ok) {
     const d = (data || {}) as {code?: string; message?: string; error?: string; statusCode?: string};

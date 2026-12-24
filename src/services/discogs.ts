@@ -6,6 +6,7 @@
    · Depuis décembre 2026, Discogs exige une clé : on passe par le relais Supabase (tools/supabase/functions/discogs),
      qui la garde secrète. File d'attente : une requête toutes les 2,6 s par appareil (la clé est partagée par tous).
    ===================================================================== */
+import {fetchT} from "./net";
 import {jsonp as jsonpJS} from "./data";
 import {ukey} from "../core/util";
 import {akey} from "../core/store";
@@ -34,8 +35,8 @@ export interface DOpts { method?: "GET" | "POST" | "PUT" | "DELETE"; pass?: stri
 async function viaRelay(path: string, o?: DOpts): Promise<Response | null> {
   if (!RELAY) return null;
   try {
-    const r = o && o.pass ? await fetch(RELAY + encodeURIComponent(path), {method: o.method || "GET", headers: {"x-dgs": o.pass}})
-      : await fetch(RELAY + encodeURIComponent(path));
+    const r = o && o.pass ? await fetchT(RELAY + encodeURIComponent(path), {method: o.method || "GET", headers: {"x-dgs": o.pass}})
+      : await fetchT(RELAY + encodeURIComponent(path), {}, 10000);
     return r.headers.get("x-phono-relay") ? r : null;   // la réponse vient bien du relais (pas d'une page d'erreur Supabase)
   } catch (e) { return null; }
 }
@@ -49,7 +50,7 @@ export function dGet(path: string, o?: DOpts): Promise<Json> {
     const url = "https://api.discogs.com/" + path;
     let res: Response | null = await viaRelay(path, o);
     if (!res && o && o.pass) throw new Error("discogs relay");                 // au nom de la personne : seulement par le relais
-    if (!res) { try { res = await fetch(url); } catch (e) { res = null; } }   // réseau ou blocage : on tente le secours
+    if (!res) { try { res = await fetchT(url, {}, 6000); } catch (e) { res = null; } }   // réseau ou blocage : on tente le secours
     if (res) {
       if (!res.ok) throw new Error("discogs " + res.status);
       if (res.status === 204) return {} as Json;

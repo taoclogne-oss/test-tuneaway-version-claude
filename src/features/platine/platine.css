@@ -120,6 +120,7 @@
 .dk-meta h2{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dk-meta p{font:500 var(--fs-meta)/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srcline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px}
+.srclink{position:relative}.srclink::after{content:"";position:absolute;inset:-12px -8px -6px}
 .srclink{font-size:var(--fs-sm);font-weight:650;color:var(--cop2);text-decoration:none}
 .dk-ctx{margin:10px 20px 0;font:500 var(--fs-meta) var(--mono);color:var(--cop2);min-height:14px;letter-spacing:.08em;text-transform:uppercase}
 .dk-prog{margin:12px 20px 0}
@@ -163,8 +164,7 @@ body.playing .trk.cur .eq i:nth-child(2){animation-duration:.7s;animation-delay:
 body.playing .trk.cur .eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.6s}
 @keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .dk-foot{display:flex;flex-wrap:wrap;gap:8px;margin:18px 20px 0}
-.dk-foot .tog{flex:1;min-width:max-content;color:var(--ink)}          /* noir plein, texte blanc : un texte gris semblait désactivé */
-.dk-foot .tog.on{background:var(--cop);color:var(--on-cop)}
+.dk-foot .tog{flex:1;min-width:max-content}
 .dk-mine{margin-top:8px}
 
 /* ---------- notes de pochette ---------- */
@@ -258,13 +258,11 @@ html.vy-nomask .rg-press{display:none}
 @media (hover:hover) and (pointer:fine){.vyp-chip:hover{color:var(--ink)}}
 .dk-radio{display:flex;flex-wrap:wrap;gap:8px;margin:8px 20px 0}
 .dk-radio .tog{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}.dk-radio .tog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* couleurs pleines, jamais de contour (choix de Tao) : fond noir et texte blanc = on peut appuyer, orange = en marche */
-.dk-radio .tog{color:var(--ink)}
-.dk-radio .tog.on{background:var(--cop);color:var(--on-cop)}
 .dk-radio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
 /* ordinateur : la platine à gauche (elle reste en vue), les commandes et les pistes à droite — le bouton lecture n'est plus sous les onglets */
 @media (min-width:1000px){
+  .dk-stage.idle{width:min(100%,58vh);margin-inline:auto}   /* platine vide : les trois boutons restent visibles dessous */
   #v-deck.view:has(.dk-now){--gut:max(0px,calc((100vw - 1120px) / 2))}
   #v-deck.view.on:has(.dk-now){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px;align-content:start}
   #v-deck:has(.dk-now)>*{grid-column:2;min-width:0}

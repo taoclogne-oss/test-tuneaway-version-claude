@@ -23,8 +23,7 @@
 .pnext span{min-width:0}
 .xphow{flex:none;padding:6px 0;font-size:var(--fs-xs)}
 /* 10 000 XP et plus : le nombre entier tient dans sa case, même sur un petit iPhone */
-.pstats:has(.long){grid-template-columns:1.45fr 1fr 1fr}.pstat.long b{font-size:clamp(24px,8vw,40px);line-height:44px;letter-spacing:-.05em}
-.xpsh .sec,.xpsh .fine{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+.pstats:has(.long){grid-template-columns:1.35fr .8fr 1.1fr}.pstat.long b{font-size:clamp(24px,8vw,40px);line-height:44px;letter-spacing:-.05em}
 /* badges de grade : du plus sobre au plus lumineux */
 .gbadge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:0;font:600 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:var(--card2);border:0;color:var(--ink-soft)}
 .gbadge.g1{color:var(--ink-soft)}
@@ -62,7 +61,8 @@
 .pp-id>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .pp-id .kick{color:var(--cop2)}
 .pp-id b{font:800 var(--fs-lg)/1.1 var(--disp);letter-spacing:var(--track-tight)}
-.pbig.four{grid-template-columns:repeat(4,1fr)}
+.pbig.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:374px){.pbig.four{grid-template-columns:1fr 1fr}}
 .pbig.four b{font-size:var(--fs-2xl)}
 .tampons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 20px}
 .tampon{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:0;border:0;background:var(--card);color:var(--mut)}
@@ -91,7 +91,7 @@
 .pstat b{font:800 var(--fs-num)/.9 var(--disp);letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pstat:first-child b{color:var(--cop)}
 .pstat span{font:500 var(--fs-meta)/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-@media (max-width:380px){.pstat b{font-size:40px}}
+@media (max-width:380px){.pstat b{font-size:40px}.pstat.long b{line-height:36px}}
 /* passeport : les grands chiffres deviennent aussi des blocs */
 .pbig{gap:2px}
 .pbig>div{background:var(--card2);padding:12px 10px}
