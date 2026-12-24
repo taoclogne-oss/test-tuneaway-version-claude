@@ -57,7 +57,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 
 ## À décider par Tao
-- Bras au choix (24/12, demande de Tao) : 9 modèles proposés, `tools/bras/` (modeles.js, photo.mjs), images dans `../prototype-bras/`. Choix de Tao attendu. À corriger avec le modèle retenu : la tête actuelle est tournée du mauvais côté, et la pointe se pose sur le bord du plateau (31°) au lieu du disque (≈ 37° → 50°) ; anti-skate à sortir du chemin du contrepoids.
+- **Bras** (24/12) : sur 9 modèles, Tao a choisi le n° 1 (S studio) avec la tête carrée du n° 9, puis la variante C (bloc tout carré). C'est le bras en place sur test 2 (`arm.ts`), tête tournée du bon côté, aiguille posée sur le disque (37° → 50°), anti-skate déplacé. Il demande d'autres propositions du même style, d'après des platines très haut de gamme : choix attendu.
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).

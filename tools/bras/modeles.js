@@ -45,6 +45,17 @@ const shellHS = (k, m, collar = m) => k.lift("M7 7C11.5 7 14.5 4.5 17 .4") + k.c
   k.shape("M-4.6 2.5H4.6L7.2 7.5V20.4Q7.2 22.2 5.4 22.2H-5.4Q-7.2 22.2 -7.2 20.4V7.5z", m) + k.slit(-3.4, 9.5, 8.6) + k.slit(3.4, 9.5, 8.6) + k.screw(-3.4, 15.4, 1.7) + k.screw(3.4, 15.4, 1.7, 70) + k.line("M-4 5h8", "#fff", .4, .6) +
   k.box(-4.4, -5.6, 8.8, 8, collar, 1.1) + k.knurl(-4.4, -5, 8.8, 6.8, 11);
 
+/* tête carrée (esprit du modèle 9) sur la bague striée du modèle 1 ; coque « plate » : aplat, chanfrein clair, deux vis */
+const carre = (k, d1, d2, c1, c2, vis) => k.lift("M6 14.6H15.4", "#dfe1e5", 2.4) + k.cart(9.4, 10, 15.8) +
+  `<path d="${d1}" fill="${c1}" stroke="#000" stroke-opacity=".65" stroke-width=".55"/><path d="${d2}" fill="${c2}"/><path d="${d2}" fill="${k.url("pl")}" opacity=".35"/>` + vis + k.box(-4.4, -5.6, 8.8, 8, "ch", 1.1) + k.knurl(-4.4, -5, 8.8, 6.8, 11);
+const EP = ["M-4 1H4L7 5.6V22.4H-7V5.6z", "M-3.4 2.2H3.4L5.9 6V21.3H-5.9V6z"], DR = ["M-7 2H7V22.4H-7z", "M-5.9 3.1H5.9V21.3H-5.9z"];
+const vis2 = k => k.screw(-3, 15, 1.6) + k.screw(3, 15, 1.6, 90);
+const fentes = k => k.slit(-3, 9.4, 8) + k.slit(3, 9.4, 8) + vis2(k);
+export const FUSIONS = [["fa", "Tête carrée noire", "fusion exacte 1 + 9", k => carre(k, ...EP, "#1f2023", "#3d3f44", vis2(k))],
+  ["fb", "Tête carrée métal", "tout en métal", k => carre(k, ...EP, "#75787e", k.url("al"), fentes(k))],
+  ["fc", "Bloc tout carré", "le plus carré", k => carre(k, ...DR, "#1f2023", "#3d3f44", fentes(k))]]
+  .map(([id, nom, esprit, tete]) => ({id, nom, esprit, tete}));
+
 export const MODELES = [
 { id: "s", nom: "S studio", esprit: "platine DJ des années 70", rest: 0, base: k => base(28)(k) + k.line(ringTicks(22, 72, 3.6), "#fff", .5, .6) + `<circle r="20" fill="var(--tt-base)"/><circle r="20" fill="${k.url("pl")}"/><circle r="20" fill="none" stroke="#000" stroke-opacity=".5"/>` + k.screw(-21, 14.6, 1.7) + k.screw(21, 14.6, 1.7),
   ombre: ["M0 10V85C0 112 13 118 13 138C13 148 10 153 7.4 160", 6, 22],
@@ -120,6 +131,8 @@ export const MODELES = [
     `<circle r="14.4" fill="#000" fill-opacity=".3" cy="1.4"/><circle r="13.6" fill="#ececea" stroke="#000" stroke-opacity=".45" stroke-width=".5"/><circle r="13.6" fill="${k.url("pl")}" opacity=".35"/><circle r="9.4" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".7"/><circle cy="-6" r="1.5" fill="#FF6B1F"/></g>`; }},
 ];
 
+FUSIONS.forEach(m => { const s = MODELES[0], old = k => at(7.4, 159, 18, shellHS(k, "al", "ch")); Object.assign(m, {rest: s.rest, base: s.base, ombre: s.ombre, art: k => s.art(k).replace(old(k), at(7.4, 159, 18, m.tete(k)))}); });
+
 let n = 0;
 /** pose un modèle sur une platine déjà dessinée */
 export function poser(w, m) {
@@ -130,7 +143,7 @@ export function poser(w, m) {
   g("translate(300 62)").innerHTML = m.base(k);
   const r = g("translate(293.6 134)"); r.setAttribute("transform", `translate(${f(293.7 + m.rest)} 134) rotate(5)`);
   /* anti-skate sorti du chemin du contrepoids */
-  g("translate(334 30)").setAttribute("transform", "translate(338 98)");
+  g("translate(338 98)").setAttribute("transform", "translate(338 98)");
   const lab = [...b.querySelectorAll("text")].find(e => e.textContent === "ANTI-SKATE"); lab.setAttribute("x", "338"); lab.setAttribute("y", "112");
   a.innerHTML = `<g class="rg-armg"><g class="tt-armshadow" transform="translate(304 66)"><path d="${d}" stroke-width="${tw}"/><path d="M0 -42V-24" stroke-width="${ww}" stroke-linecap="butt"/><path d="M6 164L0 182" stroke-width="13" stroke-linecap="butt"/></g><g class="rg-lift"><g transform="translate(300 62)">${m.art(k)}</g></g></g>`;
 }

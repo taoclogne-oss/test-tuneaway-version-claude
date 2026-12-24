@@ -123,7 +123,7 @@ describe("écran Platine", () => {
     (V.querySelector(".pp") as HTMLButtonElement).click();
     expect(deck.classList.contains("spin")).toBe(true);           // le plateau tourne tout de suite
     expect(deck.classList.contains("cue-up")).toBe(true);         // bras levé pendant le pivot
-    expect((deck.querySelector(".rg-arm") as SVGElement).style.getPropertyValue("--arm")).toBe("31deg");
+    expect((deck.querySelector(".rg-arm") as SVGElement).style.getPropertyValue("--arm")).toBe("37deg");
     vi.advanceTimersByTime(pl.ARM_SWING_MS);
     expect(deck.classList.contains("cue-up")).toBe(false);        // le diamant descend…
     expect(eng.loaded).toBeNull();                                // …toujours pas de son
@@ -265,12 +265,15 @@ describe("textes de la Platine", () => {
     expect(V.querySelector(".rg-label.blank")!.textContent).toBe("");   // platine vide : pas de nom écrit au milieu
   });
 
-  it("le bras avance dans la face : repos 5°, début 31°, fin 45°", async () => {
+  it("le bras avance dans la face : repos 5°, début 37°, fin 50°", async () => {
     const tt = await import("../src/features/platine/turntable");
     expect(tt.armAngle(false, .5)).toBe(5);
-    expect(tt.armAngle(true, 0)).toBe(31);
-    expect(tt.armAngle(true, 1)).toBe(45);
-    expect(tt.armAngle(true, 3)).toBe(45);
+    expect(tt.armAngle(true, 0)).toBe(37);
+    expect(tt.armAngle(true, 1)).toBe(50);
+    expect(tt.armAngle(true, 3)).toBe(50);
+    /* la pointe (pivot 300,62 ; 182 plus loin) reste sur les sillons : entre l'étiquette (35) et le bord du disque (94) */
+    const r = (deg: number) => { const a = deg * Math.PI / 180; return Math.hypot(300 - 182 * Math.sin(a) - 130, 62 + 182 * Math.cos(a) - 140); };
+    expect(r(37)).toBeLessThan(93); expect(r(37)).toBeGreaterThan(86); expect(r(50)).toBeGreaterThan(38); expect(r(5)).toBeGreaterThan(120);
   });
 
   it("« Écouter en entier » : 4 plateformes, lien direct si connu, et l'extrait se met en pause avant d'ouvrir", async () => {
