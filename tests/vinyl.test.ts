@@ -41,20 +41,24 @@ describe("pressage du vinyle", () => {
   });
 });
 
-describe("disque liquide : la physique de l'eau", () => {
-  const mean = (w: {n: number; x: Float32Array; y: Float32Array}) => { let a = 0, b = 0; for (let i = 0; i < w.n; i++) { a += w.x[i]; b += w.y[i]; } return [a / w.n, b / w.n]; };
-  it.each(["FINE", "LITE"] as const)("%s — au repos : à plat en bas et calme ; en marche : grimpe d'un côté ; à l'arrêt : retombe ; jamais hors du disque", async q => {
-    const m = await import("../src/features/platine/water"), {Water, IN, OUT} = m; m.grid(m[q]);
-    const w = new Water(), run = (s: number, om: number) => { for (let k = 0; k < s * 60; k++) w.step(1 / 60, om); };
-    const inside = () => { for (let i = 0; i < w.n; i++) { const d = Math.hypot(w.x[i], w.y[i]); if (!(d > IN && d < OUT)) return false; } return true; };
-    run(1.5, 0); const [x0, y0] = mean(w);
-    expect(Math.abs(x0)).toBeLessThan(.06); expect(y0).toBeGreaterThan(.38); expect(w.energy()).toBeLessThan(.15);
-    run(2, 3.49); const [x1] = mean(w);
-    expect(x1).toBeLessThan(-.12); expect(w.energy()).toBeGreaterThan(.5); expect(inside()).toBe(true);     // le côté qui monte (gauche)
-    run(4, 0); const [x2, y2] = mean(w);
-    expect(Math.abs(x2)).toBeLessThan(.08); expect(Math.abs(y2 - y0)).toBeLessThan(.06); expect(w.energy()).toBeLessThan(.2);   // même volume, même niveau
-    w.push(0, .5, 5, -5, 1); run(1, 9); expect(inside()).toBe(true);
-  });
+describe("disque liquide : la physique, disque posé à plat", () => {
+  const rnd = () => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+  it.each(["FINE", "LITE"] as const)("%s — liquide dispersé, volume gardé, entraîné par le disque, calme à l'arrêt", async q => {
+    const m = await import("../src/features/platine/water"), w = new m.Water(m[q], rnd()); let a = 0;
+    const run = (s: number, om: number) => { for (let k = 0; k < s * 60; k++) { w.step(1 / 60, om, a); a += om / 60; } };
+    /** quarts du disque où il y a de l'air : rien ne « tombe » d'un côté */
+    const quarters = () => { const s = new Set<number>(); for (let k = 0; k < 720; k++) { const t = k * Math.PI / 360; for (let r = .4; r < .88; r += .04) if (w.at(Math.cos(t) * r, Math.sin(t) * r) < .3) s.add(Math.floor(k / 180)); } return s.size; };
+    const air = w.stats().air; expect(air).toBeGreaterThan(.2); expect(air).toBeLessThan(.36);
+    run(.5, 0); expect(w.energy()).toBeLessThan(.12);
+    run(.1, 3.49); expect(w.energy()).toBeGreaterThan(.8);                    // départ : le liquide reste en arrière
+    run(2.5, 3.49); expect(w.energy()).toBeLessThan(.4);                        // puis il est entraîné
+    run(3, 4.71); expect(quarters()).toBeGreaterThanOrEqual(3);
+    run(.1, 0); expect(w.energy()).toBeGreaterThan(.8);                       // arrêt : il continue sur sa lancée
+    run(3, 0); expect(w.energy()).toBeLessThan(.08);
+    w.push(0, .6, 5, 0, .5); run(.4, 0);
+    expect(Math.abs(w.stats().air - air)).toBeLessThan(.02);
+    for (const b of w.bubbles) { const d = Math.hypot(b.x, b.y); expect(d > m.IN && d < m.OUT).toBe(true); }
+  }, 20000);
 });
 
 describe("écouter en entier ailleurs", () => {

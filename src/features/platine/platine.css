@@ -191,11 +191,10 @@ html[data-vy=crystal] .rg-disc,html[data-vy=liquid] .rg-disc{background:radial-g
 html[data-vy] .rg-grooves{display:none}
 html[data-vy] .rg-fine{display:block;background-image:var(--vy-fine,repeating-radial-gradient(circle,rgba(0,0,0,.2) 0 .55px,rgba(255,255,255,.035) .55px 1.15px),radial-gradient(circle,transparent 0 36%,rgba(0,0,0,.14) 74%,rgba(0,0,0,.24) 100%));background-size:100% 100%}
 html[data-vy=crystal] .rg-fine::after,html[data-vy=liquid] .rg-fine::after,html[data-vy=smoke] .rg-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.17) 34%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.06) 93%,rgba(255,255,255,.36) 99.5%)}   /* la tranche d'un disque translucide capte la lumière */
-/* disque liquide : l'eau (canvas, qui ne tourne pas) sous le disque transparent, dont les sillons et le macaron tournent */
-.rg-liq{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,var(--vy-in) 35%,var(--vy-base))}
-html[data-vy=liquid] .rg-disc.liq{background:none}
+/* disque liquide : le liquide (canvas) tourne avec le disque, sous les sillons et le macaron */
+.rg-liq{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
 html[data-vy=liquid] .rg-disc.liq .rg-press.rg-press.rg-press{display:none}
-html[data-vy=liquid] .rg-fine{opacity:.6}
+html[data-vy=liquid] .rg-fine{opacity:.45}
 html[data-vy=smoke] .rg-disc::before{background:radial-gradient(closest-side,transparent 93%,rgba(255,255,255,.2) 99.5%)}
 /* reflet fixe (il ne tourne pas), plus marqué sur la couleur que sur le noir, jamais sur le macaron */
 html[data-vy] .rg-sheen::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 28deg,transparent 0 2%,rgba(255,255,255,.26) 8%,transparent 15% 50%,rgba(255,255,255,.18) 58%,transparent 66%);-webkit-mask:radial-gradient(closest-side,transparent 0 34%,#000 35%);mask:radial-gradient(closest-side,transparent 0 34%,#000 35%)}

@@ -9,6 +9,7 @@
 import {ld, sv} from "../../core/store";
 import {tk} from "../../i18n/i18n";
 
+const POCKETS = [[-.55, .2, .24], [-.36, .46, .25], [.08, .68, .2], [.38, .6, .2], [.6, .36, .14], [-.52, -.38, .2], [.05, -.6, .11], [.6, -.18, .1], [.45, -.5, .05], [-.2, -.72, .05]];
 export type Finish = "classic" | "opaque" | "crystal" | "marble" | "splatter" | "split" | "burst" | "smoke" | "liquid";
 export interface VinylStyle { finish: Finish; primaryColor: string; secondaryColor: string; opacity: number }
 
@@ -60,8 +61,8 @@ export const PRESETS: Record<Finish, Preset[]> = {
     {name: tk("Vert et noir"), s: {primaryColor: "#1E9A62", secondaryColor: "#0C0C0E", opacity: .66}}, {name: tk("Cristal et noir"), s: {primaryColor: "#DCE5EB", secondaryColor: "#0C0C0E", opacity: .4}}
   ],
   liquid: [
-    {name: tk("Cristal et bleu"), s: {primaryColor: "#DCE5EB", secondaryColor: "#124A9C", opacity: .3}}, {name: tk("Cristal et orange"), s: {primaryColor: "#DCE5EB", secondaryColor: "#FF6B1F", opacity: .3}},
-    {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#C21F2B", opacity: .3}}, {name: tk("Cristal et vert"), s: {primaryColor: "#DCE5EB", secondaryColor: "#2FA84F", opacity: .3}}
+    {name: tk("Cristal et vert"), s: {primaryColor: "#DCE5EB", secondaryColor: "#7FCB12", opacity: .5}}, {name: tk("Cristal et bleu"), s: {primaryColor: "#DCE5EB", secondaryColor: "#1C62C8", opacity: .5}},
+    {name: tk("Cristal et orange"), s: {primaryColor: "#DCE5EB", secondaryColor: "#FF6B1F", opacity: .5}}, {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#D01F2E", opacity: .5}}
   ]
 };
 /** l'opacité ne concerne que les matières qui peuvent laisser passer la lumière */
@@ -158,8 +159,9 @@ function makeMask(f: Finish, size = 0): string | null {
         } else if (f === "smoke") {
           const t = th + 1.1 * Math.log(d + .25), q = (1 + .6 * d) * 1.7, u = Math.cos(t) * q + 31, v = Math.sin(t) * q + 12, w = fbm(u + 4, v + 1);
           m = ss(.4, .66, fbm(u + 2 * w, v + 2 * w)) * .95;
-        } else if (f === "liquid") {                                          // à moitié rempli (pastilles, ou téléphone sans WebGL)
-          const e = dy - .05 * Math.sin(dx * 4.2 + .6); m = ss(-.012, .012, e) * (.55 + .42 * ss(0, .3, e)) * (1 - ss(.955, .97, d));
+        } else if (f === "liquid") {                                          // poches d'air fixes (pastilles, ou téléphone sans WebGL)
+          let e = 0; for (const [bx, by, br] of POCKETS) e += Math.exp(-((dx - bx) ** 2 + (dy - by) ** 2) / (br * br));
+          m = (1 - ss(.44, .5, e)) * (1 - ss(.895, .91, d)) * .95;
         } else if (f === "split") {
           m = ss(-.008, .008, dy + .06 * (fbm(dx * 2.2 + 9, 3) - .5) + .012 * (nz(dx * 14 + 30, 8) - .5));
         } else {

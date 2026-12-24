@@ -38,7 +38,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 
 - **Disques colorés refaits + 3 nouveaux** (24/12, demande de Tao : revoir les designs) : Platine › bouton disque en haut. Opaque, Cristal, Marbré, Splatter plus réalistes ; Bicolore, Éclaté, Fumé. Le noir classique ne change pas. Publié sur le site principal le 24/12.
 - **Bouton « Pressage » bloqué pendant la lecture** : le coin invisible du bras le recouvrait aux deux tiers. Corrigé (site principal aussi).
-- **Disque liquide** (24/12, essai demandé par Tao) : Collection › Réglages › Style du disque › Liquide, ou Platine › bouton rond. 1re version refusée (« lampe à lave »). 2e version d'après sa photo : disque transparent à moitié rempli d'eau colorée, vraie simulation d'eau (`water.ts`, méthode FLIP) ; à plat au repos, grimpe à gauche et ballotte quand ça tourne, retombe à l'arrêt, suit le doigt ; eau plus légère toute seule sur un téléphone lent. PAS sur le site principal : avis de Tao attendu.
+- **Disque liquide** (24/12, essai demandé par Tao) : Collection › Réglages › Style du disque › Liquide, ou Platine › bouton rond. 1re version refusée (« lampe à lave »). 2e version (à moitié rempli, gravité vers le bas de l'écran) refusée : le disque est posé À PLAT. 3e version d'après sa photo verte : chambre presque pleine, poches d'air arrondies et petites bulles dispersées ; reste en arrière au départ, est entraîné, continue sur sa lancée à l'arrêt, suit le doigt ; grille plus légère toute seule sur un téléphone lent. PAS sur le site principal : avis de Tao attendu.
 - **Le disque en grand dans les Réglages**, sous la platine, avec Style et Couleur (demande de Tao, publié aussi sur le site principal).
 
 ## Essayé puis abandonné
