@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+/* les platines telles que dans l'appli : appli.html?z=2&m=ref&f=graphite/alu,noir/mat&a=35 */
+import "/src/design/tokens.css"; import "/src/features/platine/platine.css";
+import {turntable} from "/src/features/platine/turntable.ts"; import {TT_MODELS, lookFor} from "/src/features/platine/models.ts";
+const q = new URLSearchParams(location.search), z = +(q.get("z") || 1), a = q.get("a"), ms = q.get("m") ? q.get("m").split(",") : TT_MODELS.map(m => m[0]), fs = q.get("f") ? q.get("f").split(",") : [""];
+document.head.insertAdjacentHTML("beforeend", `<style>body{margin:0;background:#09090B;color:#fff}main{display:grid;grid-template-columns:repeat(${q.get("c") || ms.length},${365 * z}px);gap:26px;padding:20px}.rg-arm{transition:none!important}.tt-hit{display:none}</style>`);
+const main = document.body.appendChild(document.createElement("main"));
+for (const f of fs) for (const m of ms) { const [color, mat] = f.split("/"), w = turntable(q.get("al") ? {t: "", a: "", id: "x"} : null, mat ? {color, mat} : lookFor({}, m), {model: m}); if (a) w.querySelector(".rg-arm").style.setProperty("--arm", a + "deg"); if (q.get("nu")) w.querySelectorAll(".rg-flip,.rg-sheen").forEach(e => e.remove()); main.append(w); }
+</script></body>

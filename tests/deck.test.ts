@@ -40,6 +40,8 @@ async function freshDeck() {
 }
 const text = (root: ParentNode, sel: string) => root.querySelector(sel)?.textContent || "";
 
+/** l'ancienne platine, celle qui a des boutons */
+const dj = () => localStorage.setItem("ph17:set", JSON.stringify({ttModel: "dj"}));
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); TRACKS["1"] = mkTracks(6); });
 afterEach(() => vi.useRealTimers());
 
@@ -62,8 +64,8 @@ describe("écran Platine", () => {
     expect(V.querySelectorAll(".trk").length).toBe(3);
     expect(text(V, ".dk-ctx")).toBe("Pourquoi ce disque : Sélection City Pop");
     expect(text(V, ".dk-msg")).toBe("Touche lecture : le disque tourne, le bras se pose, la musique part.");
-    expect(V.querySelector(".rega")!.getAttribute("data-mat")).toBe("mat");                     // finition par défaut : mat noir
-    expect(V.querySelector(".rega")!.getAttribute("data-color")).toBe("noir");
+    expect(V.querySelector(".rega")!.getAttribute("data-mat")).toBe("alu");                     // par défaut : la platine de référence, aluminium brossé graphite
+    expect(V.querySelector(".rega")!.getAttribute("data-color")).toBe("graphite"); expect(V.querySelector(".rega")!.getAttribute("data-model")).toBe("ref");
   });
 
   it("avion : « Passer à l'escale suivante » saute le disque en cours ; plus de bouton à la dernière escale", async () => {
@@ -123,7 +125,7 @@ describe("écran Platine", () => {
     (V.querySelector(".pp") as HTMLButtonElement).click();
     expect(deck.classList.contains("spin")).toBe(true);           // le plateau tourne tout de suite
     expect(deck.classList.contains("cue-up")).toBe(true);         // bras levé pendant le pivot
-    expect((deck.querySelector(".rg-arm") as SVGElement).style.getPropertyValue("--arm")).toBe("37deg");
+    expect((deck.querySelector(".rg-arm") as SVGElement).style.getPropertyValue("--arm")).toBe("35deg");
     vi.advanceTimersByTime(pl.ARM_SWING_MS);
     expect(deck.classList.contains("cue-up")).toBe(false);        // le diamant descend…
     expect(eng.loaded).toBeNull();                                // …toujours pas de son
@@ -239,6 +241,7 @@ describe("textes de la Platine", () => {
   });
 
   it("platine DJ : START/STOP lance et arrête vraiment ; 33/45 ne changent que la rotation à l'écran", async () => {
+    dj();
     const {pl, V} = await freshDeck();
     await pl.load(FOR_YOU);
     const deck = V.querySelector<HTMLElement>(".rega")!;
@@ -259,6 +262,7 @@ describe("textes de la Platine", () => {
   });
 
   it("commandes de la platine : POWER, CUE, anti-skate, lampe et pitch font vraiment quelque chose", async () => {
+    dj();
     const {pl, V} = await freshDeck(), c = await import("../src/features/platine/controls");
     await pl.load(FOR_YOU);
     const deck = V.querySelector<HTMLElement>(".rega")!, tap = (k: string) => (deck.querySelector(".tt-hit." + k) as HTMLElement).click(), msg = () => document.getElementById("toast")!.textContent;
@@ -307,6 +311,48 @@ describe("textes de la Platine", () => {
     expect(r(37)).toBeLessThan(93); expect(r(37)).toBeGreaterThan(86); expect(r(50)).toBeGreaterThan(38); expect(r(5)).toBeGreaterThan(120);
   });
 
+  it("chaque platine : la pointe reste sur les sillons, et au repos le bras est à côté du disque", async () => {
+    const {GAUGE, TT_MODELS} = await import("../src/features/platine/models"), {armAngle} = await import("../src/features/platine/turntable");
+    for (const [m] of TT_MODELS) {
+      const g = GAUGE[m], r = (deg: number) => { const a = deg * Math.PI / 180; return Math.hypot(g.pivot[0] - g.tip * Math.sin(a) - 130, g.pivot[1] + g.tip * Math.cos(a) - 140) / g.disc; };
+      expect(r(armAngle(true, 0, m))).toBeLessThan(.99); expect(r(armAngle(true, 0, m))).toBeGreaterThan(.92);
+      expect(r(armAngle(true, 1, m))).toBeGreaterThan(.4); expect(r(armAngle(false, 0, m))).toBeGreaterThan(1.3);
+    }
+  });
+
+  it("platine sans boutons : on touche le disque (lecture, pause) et le levier du bras ; un glissement n'est pas un appui ; 45 tours sous la platine", async () => {
+    const {pl, V} = await freshDeck(); await pl.load(FOR_YOU);
+    const deck = V.querySelector<HTMLElement>(".rega")!, disc = deck.querySelector<HTMLElement>(".tt-hit.ss")!, lever = deck.querySelector<HTMLElement>(".tt-hit.cu")!, msg = () => document.getElementById("toast")!.textContent;
+    expect(deck.querySelectorAll(".tt-hit")).toHaveLength(2);                                      // rien d'autre à toucher : comme la vraie
+    lever.click(); expect(msg()).toMatch(/touche le disque/);
+    disc.click(); vi.advanceTimersByTime(pl.ARM_DROP_MS); expect(pl.P.state).toBe("playing");
+    const ev = (t: string, x: number) => disc.dispatchEvent(new MouseEvent(t, {bubbles: true, buttons: 1, clientX: x, clientY: 0}));
+    ev("pointerdown", 0); ev("pointermove", 60); disc.click(); expect(pl.P.state).toBe("playing");
+    ev("pointerdown", 0); ev("pointermove", 3); disc.click(); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("spin")).toBe(false);
+    disc.click(); expect(pl.P.state).toBe("playing");
+    lever.click(); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("spin")).toBe(true); expect(text(V, ".dk-msg")).toMatch(/petit levier/);
+    lever.click(); vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
+    const t45 = [...V.querySelectorAll<HTMLButtonElement>(".dk-foot .tog")].find(b => b.textContent === "45 tours")!;
+    t45.click(); expect(deck.dataset.speed).toBe("45"); expect(t45.classList.contains("on")).toBe(true); expect(msg()).toMatch(/le son ne change pas/);
+    t45.click(); expect(deck.dataset.speed).toBe("33");
+  });
+
+  it("choisir une autre platine : redessinée tout de suite, la musique continue, chacune garde sa finition, et la DJ retrouve l'ancien réglage", async () => {
+    localStorage.setItem("ph17:set", JSON.stringify({ttColor: "rouge", ttMat: "laque"}));
+    const {pl, V} = await freshDeck(), c = await import("../src/features/platine/controls"); await pl.load(FOR_YOU); pl.toggle(); vi.advanceTimersByTime(pl.ARM_DROP_MS);
+    V.querySelector<HTMLButtonElement>(".dk-finish")!.click();
+    const sh = document.getElementById("sheet")!, deck = () => V.querySelector<HTMLElement>(".rega")!, tap = (sel: string, name: string) => [...sh.querySelectorAll<HTMLButtonElement>(sel)].find(b => b.textContent!.endsWith(name))!.click();
+    expect([...sh.querySelectorAll(".ttm > span")].map(s => s.textContent)).toEqual(["Audiophile", "Squelette", "Céramique", "DJ"]);
+    expect(sh.querySelectorAll(".ttm .tt-hit")).toHaveLength(0);                                     // vignettes : des images
+    tap(".ttrows .ttth", "Vert forêt"); expect(deck().dataset.color).toBe("vert");
+    tap(".ttm", "DJ"); expect(deck().dataset.model).toBe("dj"); expect(deck().dataset.color).toBe("rouge"); expect(deck().dataset.mat).toBe("laque");
+    expect(pl.P.state).toBe("playing"); expect(deck().classList.contains("spin")).toBe(true); expect(deck().querySelectorAll(".tt-hit").length).toBeGreaterThan(6);
+    c.setPitch(5); (deck().querySelector(".tt-hit.sk") as HTMLElement).click();
+    tap(".ttm", "Céramique"); expect(deck().dataset.model).toBe("ceram"); expect(c.DECK).toMatchObject({pitch: 0, skate: 2, power: true});   // plus de bouton pour les remettre : tout redevient neutre
+    tap(".ttm", "Audiophile"); expect(deck().dataset.color).toBe("vert"); expect(sh.querySelector(".ttm.on")!.textContent).toContain("Audiophile");
+    const st = await import("../src/core/store"); expect(st.SET.ttColor).toBe("rouge"); expect(st.SET.ttModel).toBe("ref");
+  });
+
   it("« Écouter en entier » : 4 plateformes, lien direct si connu, et l'extrait se met en pause avant d'ouvrir", async () => {
     TRACKS["1"] = mkTracks(3).map((t, i) => ({...t, url: i === 0 ? "https://music.apple.com/fr/album/for-you/1?i=11" : null}));
     const {pl, V} = await freshDeck();
@@ -352,7 +398,7 @@ describe("textes de la Platine", () => {
     expect(deck.dataset.color).toBe("rouge");
     expect(rows()[1].querySelector(".ttth.on span")!.textContent).toBe("Rouge");
     const st = await import("../src/core/store");
-    expect(st.SET.ttMat).toBe("bois"); expect(st.SET.ttColor).toBe("rouge");
+    expect(st.SET.ttFins).toEqual({ref: {color: "rouge", mat: "bois"}});
   });
 
   it("« Pressage » : le tiroir change la matière du disque en direct et la garde (ph17:vinyl-style)", async () => {

@@ -1,4 +1,5 @@
 /* =====================================================================
+   LA PLATINE. Modèles au choix : models.ts ; à courroie (Audiophile, Squelette, Céramique) : belt.ts ; ici, la DJ.
    PLATINE DJ à entraînement direct (vue de dessus, en SVG) — dessin Tuneaway, aucune marque réelle.
    Châssis en métal brossé, plateau à points stroboscopiques, bras en S avec contrepoids,
    START/STOP, 33/45, POWER, anti-skate, levier, lampe et pitch : vraies commandes, dans controls.ts (on ne modifie jamais le son des extraits).
@@ -10,7 +11,9 @@
    ===================================================================== */
 import {el} from "../../core/dom";
 import type {Album} from "../../core/types";
-import {addControls, CONTROLS, DOTS, type ControlOpts} from "./controls";
+import {addControls, addTouch, CONTROLS, DOTS, type ControlOpts} from "./controls";
+import {GAUGE, placeModel, type DeckModel} from "./models";
+import {beltArm, beltBase} from "./belt";
 import {armArt, armBase, armDefs, armShadow} from "./arm";
 import {DEFAULT_LOOK, TEXTURED, finishVars, finishTexture, readyTexture, type Look} from "./finish";
 
@@ -26,10 +29,7 @@ export function applyFinish(w: HTMLElement, l: Look) {
   img.classList.remove("on");
   void finishTexture(l).then(url => { if (!url || img.dataset.k !== key) return; img.setAttribute("href", url); requestAnimationFrame(() => img.classList.add("on")); });
 }
-export const ARM = {rest: 5, start: 37, sweep: 13} as const;
-
-/** angle du bras : au repos, ou posé et avançant dans la face (prog de 0 à 1) */
-export const armAngle = (down: boolean, prog: number) => down ? ARM.start + Math.max(0, Math.min(1, prog)) * ARM.sweep : ARM.rest;
+export {armAngle} from "./models";
 
 export {turntableSpeed, setTurntableSpeed} from "./controls";
 
@@ -37,10 +37,15 @@ let uid = 0;
 /** graduations du fader de pitch : 17 traits de +8 à −8 */
 const ticks = () => Array.from({length: 17}, (_, k) => { const y = 152 + k * 6.6, long = k % 4 === 0; return `<path class="tt-grad" d="M${long ? 324 : 327} ${y.toFixed(1)}h${long ? 8 : 5}"/>`; }).join("");
 
-export function turntable(al: Album | null, look: Look = DEFAULT_LOOK, opts: ControlOpts = {}) {
-  const w = el("div", "rega"); 
+/** le disque : mêmes couches sur toutes les platines */
+const DISC = `<i class="rg-cast"></i><div class="rg-flip"><div class="rg-disc"><div class="rg-press"></div><div class="rg-fine"></div><div class="rg-grooves"></div><div class="rg-label"></div><i class="rg-spindle"></i></div></div>
+<div class="rg-sheen"></div>`;
+
+/** still : image seule (vignettes, aperçu), rien à toucher */
+export function turntable(al: Album | null, look: Look = DEFAULT_LOOK, opts: ControlOpts & {model?: DeckModel; still?: boolean} = {}) {
+  const w = el("div", "rega"), model = opts.model || "dj"; placeModel(w, model);
   const b = "ttb" + (++uid);
-  w.innerHTML = `<svg class="rg-base" viewBox="0 0 360 280" aria-hidden="true">
+  w.innerHTML = model !== "dj" ? beltBase(b, model) + DISC + beltArm(b, model) : `<svg class="rg-base" viewBox="0 0 360 280" aria-hidden="true">
 <defs><clipPath id="${b}c"><rect x="2" y="2" width="356" height="272" rx="8"/></clipPath>
 <linearGradient id="${b}g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".42" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <linearGradient id="${b}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -71,19 +76,18 @@ ${armDefs(b)}</defs>
 <rect class="tt-slot" x="337" y="150" width="7" height="110" rx="3"/>${ticks()}
 <text class="tt-lbl" x="322" y="154" text-anchor="end">+8</text><text class="tt-lbl" x="322" y="207" text-anchor="end">0</text><text class="tt-lbl" x="322" y="260" text-anchor="end">−8</text>
 </svg>${DOTS}${CONTROLS}
-<i class="rg-cast"></i><div class="rg-flip"><div class="rg-disc"><div class="rg-press"></div><div class="rg-fine"></div><div class="rg-grooves"></div><div class="rg-label"></div><i class="rg-spindle"></i></div></div>
-<div class="rg-sheen"></div>
+${DISC}
 <svg class="rg-arm" viewBox="0 0 360 280" aria-hidden="true"><defs><radialGradient id="${b}lamp"><stop offset="0" stop-color="#fff1d6" stop-opacity=".62"/><stop offset=".35" stop-color="#ffe3b3" stop-opacity=".26"/><stop offset="1" stop-color="#ffe3b3" stop-opacity="0"/></radialGradient></defs><g class="rg-armg"><circle class="tt-lamp" cx="300" cy="243" r="34" fill="url(#${b}lamp)"/>
 ${armShadow()}
 <g class="rg-lift"><g transform="translate(300 62)">${armArt(b)}</g></g>
 </g></svg>`;
-  applyFinish(w, look);
+  applyFinish(w, look); w.querySelector<SVGElement>(".rg-arm")!.style.setProperty("--arm", GAUGE[model].rest + "deg");
   /* « retourner le disque » : l'animation joue une fois puis s'efface, la rotation n'est jamais bloquée */
   const flip = w.querySelector<HTMLElement>(".rg-flip")!;
   flip.addEventListener("animationend", () => { flip.classList.remove("flipping"); w.classList.remove("flipping"); });
   const lab = w.querySelector<HTMLElement>(".rg-label")!;
   /* sans pochette : macaron sombre ; le mot Tuneaway seulement si un disque tourne (pour voir la rotation), jamais sur la platine vide */
   if (al && al.cover) lab.style.backgroundImage = `url("${al.cover}")`; else { lab.classList.add("blank"); if (al) lab.appendChild(el("span", "", "Tuneaway")); }
-  addControls(w, opts);
+  if (opts.still) w.classList.add("still"); else if (model === "dj") addControls(w, opts); else addTouch(w, opts);
   return w;
 }

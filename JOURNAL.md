@@ -63,6 +63,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Platines style Audio-Technica** (24/12, « Fais style audiotecnika ») : 6 dessins, `../prototype-platines/platines-style-audio-technica.png` (`AUDIO` dans `tools/platines/modeles.js`) : noir total, cristal, DJ noire, DJ argent, palissandre, halo. Rien dans l'appli : choix de Tao attendu.
 - **Platines façon Rega Planar** (24/12) : 6 dessins, `../prototype-platines/platines-facon-rega.png` (`REGA` dans `tools/platines/modeles.js`) : Planar 3 noire, blanche, RS, Planar 6, Planar 8, Planar 10/Naia. Rien dans l'appli : choix de Tao attendu.
 - **Rega fidèles, sans boutons** (24/12, « enlève les boutons, fais exactement les mêmes platines ») : `tools/platines/rega.js` (`?s=vrai`, `&nu=1` = sans disque), proportions relevées sur des photos de dessus : disque plus grand (rayon 121,5 au lieu de 104), pivot 304,71, bras droit de 200. Images `../prototype-platines/rega-fideles.png` et `rega-fideles-sans-disque.png`. Rien dans l'appli : choix de Tao attendu.
+- **Nouvelle platine de référence + choix entre 4 platines** (24/12, choix de Tao : « on part sur la 3RS ») : dans l'appli (`models.ts`, `belt.ts`), voir CLAUDE.md. Vérifié : 431 tests, 15 parcours + 4 nouveaux (`platines-…`), données de l'ancienne version intactes. Le site principal attend l'accord de Tao.
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).

@@ -67,7 +67,7 @@ function release(d: Disc) { d.off(); d.cv.remove(); d.el.classList.remove("liq")
 function scan() {
   if (document.hidden || dead) return;
   const gone = discs.filter(d => !d.el.isConnected); if (gone.length) { discs = discs.filter(d => d.el.isConnected); gone.forEach(release); }
-  document.querySelectorAll<HTMLElement>(".rg-disc:not(.liq)").forEach(e => { if (e.offsetParent !== null || e.parentElement!.offsetWidth) discs.push(mount(e)); });
+  document.querySelectorAll<HTMLElement>(".rg-disc:not(.liq)").forEach(e => { if (!e.closest(".ttm") && (e.offsetParent !== null || e.parentElement!.offsetWidth)) discs.push(mount(e)); });
 }
 
 export function runLiquid(s: VinylStyle) {

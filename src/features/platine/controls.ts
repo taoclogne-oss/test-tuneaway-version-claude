@@ -27,7 +27,7 @@ export const SKATE = [
 export function syncDeck(w: HTMLElement) {
   const c = w.classList, p = DECK.pitch; w.dataset.speed = String(DECK.speed); w.dataset.pitch = String(p);
   c.toggle("off", !DECK.power); c.toggle("lamp", DECK.power && DECK.lamp); c.toggle("quartz", DECK.power && !p);
-  const g = w.querySelector<SVGElement>(".rg-ctl"); if (!g) return;
+  const g = w.querySelector<SVGElement>(".rg-ctl"); if (!g) { turn(w); return; }   // platine sans boutons
   g.style.setProperty("--skate", (DECK.skate - 1.5) * 60 + "deg"); g.style.setProperty("--pitch", String(p));
   g.querySelector(".tt-pct")!.textContent = p ? (p > 0 ? "+" : "−") + Math.abs(p).toFixed(1) : "PITCH";
   const press = (k: string, on: boolean) => w.querySelector(".tt-hit." + k)?.setAttribute("aria-pressed", String(on));
@@ -59,6 +59,11 @@ export function setPitch(v: number) {
   DECK.pitch = n; syncAll();
 }
 
+/** 33/45 choisi ailleurs que sur la platine (celles qui n'ont pas de boutons) */
+export function pickSpeed(n: 33 | 45) { setTurntableSpeed(n); if (n === 45) once("45", T("45 tours : le disque tourne plus vite à l'écran, le son ne change pas")); }
+/** platine sans boutons : tout redevient neutre (pitch à 0, lampe éteinte, allumée, anti-skate bien réglé) */
+export function neutral() { DECK.power = true; DECK.skate = 2; DECK.pitch = 0; DECK.lamp = false; syncAll(); }
+
 /** points du plateau, sur leur propre calque : ils peuvent défiler sans redessiner le châssis */
 export const DOTS = `<svg class="rg-dots" viewBox="0 0 360 280" aria-hidden="true"><circle class="tt-dots" cx="130" cy="140" r="111.2" stroke-width="1.7" stroke-dasharray=".9 2.98"/><circle class="tt-dots" cx="130" cy="140" r="108.3" stroke-width="1.5" stroke-dasharray=".85 2.9"/><circle class="tt-dots" cx="130" cy="140" r="105.8" stroke-width="1.2" stroke-dasharray=".8 2.8" opacity=".6"/></svg>`;
 const knob = (x: number, y: number, ring: number, r: number, cls: string, m: string) => `<g transform="translate(${x} ${y})"><circle class="tt-knobring" r="${ring}"/><g class="${cls}"><circle class="tt-knob" r="${r}"/><path class="tt-knobmark" d="${m}"/></g></g>`;
@@ -73,20 +78,37 @@ ${knob(20, 46, 12, 9.5, "tt-pw", "M0 -8.5V-4")}<text class="tt-lbl" x="20" y="67
 <g transform="translate(340.5 204.8)"><g class="tt-fd"><rect class="tt-fader" x="-10" y="-6" width="20" height="12" rx="1.5"/><path class="tt-fadermark" d="M-8 0h16"/></g></g>
 <circle class="tt-qled" cx="354" cy="205" r="1.6"/><text class="tt-lbl tt-pct" x="340" y="271" text-anchor="middle">PITCH</text></svg>`;
 
+const hitOn = (w: HTMLElement) => (cls: string, label: string, fn: () => void) => { const h = el("button", "tt-hit " + cls); h.type = "button"; h.setAttribute("aria-label", label); h.addEventListener("click", fn); w.appendChild(h); return h; };
+/** l'animation du disque renaît quand l'écran réapparaît : elle reprend l'allure réglée */
+const keepPace = (w: HTMLElement) => w.addEventListener("animationstart", e => { if ((e as AnimationEvent).animationName === "rgspin") syncDeck(w); });
+const noDisc = () => toast(T("Pose d'abord un disque : ouvre le Bac ou l'Atlas"));
+
+/** platines sans boutons : on touche le disque (marche / arrêt) et le levier du bras */
+export function addTouch(w: HTMLElement, opts: ControlOpts) {
+  const hit = hitOn(w); let at: [number, number] | null = null;
+  const d = hit("ss disc", T("Démarrer / arrêter la lecture"), () => { const slid = !at; at = [0, 0]; if (!slid) (opts.onStartStop || noDisc)(); });
+  at = [0, 0];
+  /* un doigt qui glisse (disque liquide, défilement) n'est pas un appui */
+  d.addEventListener("pointerdown", e => { at = [e.clientX, e.clientY]; });
+  d.addEventListener("pointermove", e => { if (at && e.buttons && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 9) at = null; });
+  hit("cu arm", T("Lever / baisser le bras"), () => (opts.onCue || noDisc)());
+  keepPace(w); syncDeck(w);
+}
+
 /** vraies zones tactiles, posées sur le dessin */
 export function addControls(w: HTMLElement, opts: ControlOpts) {
-  const hit = (cls: string, label: string, fn: () => void) => { const h = el("button", "tt-hit " + cls); h.type = "button"; h.setAttribute("aria-label", label); h.addEventListener("click", fn); w.appendChild(h); return h; };
+  const hit = hitOn(w);
   hit("ss", T("Démarrer / arrêter la lecture"), () => {
     if (!DECK.power) toast(T("La platine est éteinte : touche POWER"));
-    else if (opts.onStartStop) opts.onStartStop(); else toast(T("Pose d'abord un disque : ouvre le Bac ou l'Atlas"));
+    else (opts.onStartStop || noDisc)();
   });
-  ([33, 45] as const).forEach(n => hit("k" + n, T("{0} tours", {0: n}), () => { setTurntableSpeed(n); if (n === 45) once("45", T("45 tours : le disque tourne plus vite à l'écran, le son ne change pas")); }));
+  ([33, 45] as const).forEach(n => hit("k" + n, T("{0} tours", {0: n}), () => pickSpeed(n)));
   hit("pw", T("Allumer / éteindre la platine"), () => {
     const v = !DECK.power; opts.onPower?.(v); setPower(v);
     if (!v) once("power", T("Platine éteinte : touche POWER pour la rallumer"));
   });
   hit("sk", "", () => { DECK.skate = (DECK.skate + 1) % 4; syncAll(); opts.onSkate?.(DECK.skate); toast(T(SKATE[DECK.skate])); });
-  hit("cu", T("Lever / baisser le bras"), () => { if (opts.onCue) opts.onCue(); else toast(T("Pose d'abord un disque : ouvre le Bac ou l'Atlas")); });
+  hit("cu", T("Lever / baisser le bras"), () => (opts.onCue || noDisc)());
   hit("lp", T("Lampe du diamant"), () => {
     if (!DECK.power) { toast(T("La platine est éteinte : touche POWER")); return; }
     DECK.lamp = !DECK.lamp; syncAll(); if (DECK.lamp) once("lamp", T("Lampe du diamant : elle éclaire le sillon là où il se pose"));
@@ -109,7 +131,5 @@ export function addControls(w: HTMLElement, opts: ControlOpts) {
     e.preventDefault(); e.stopPropagation(); setPitch(d ? DECK.pitch + d : 0); say();
   });
   w.appendChild(f);
-  /* l'animation du disque renaît quand l'écran réapparaît : elle reprend l'allure réglée */
-  w.addEventListener("animationstart", e => { if ((e as AnimationEvent).animationName === "rgspin") syncDeck(w); });
-  syncDeck(w);
+  keepPace(w); syncDeck(w);
 }

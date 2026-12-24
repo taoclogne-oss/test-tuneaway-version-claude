@@ -18,7 +18,7 @@ describe("finition de la platine", () => {
     expect(fixLook("noyer", "alu")).toEqual({color: "noir", mat: "alu"});
     expect(fixLook("violet", "papier")).toEqual({color: "noir", mat: "mat"});
     expect(TT_MATS.map(m => m[0])).toEqual(["mat", "laque", "bois", "alu", "acryl"]);
-    expect(TT_COLORS).toHaveLength(7);
+    expect(TT_COLORS).toHaveLength(8);
   });
 
   it("toutes les combinaisons donnent une encre lisible : foncée sur une platine claire, claire sur une platine sombre", () => {

@@ -10,17 +10,17 @@
    ===================================================================== */
 import {tk} from "../../i18n/i18n";
 
-export type TtColor = "noir" | "blanc" | "argent" | "rouge" | "bleu" | "vert" | "noyer";
+export type TtColor = "noir" | "graphite" | "blanc" | "argent" | "rouge" | "bleu" | "vert" | "noyer";
 export type TtMat = "mat" | "laque" | "bois" | "alu" | "acryl";
 export interface Look { color: TtColor; mat: TtMat }
 
 export const TT_MATS: [TtMat, string][] = [["mat", tk("Mat")], ["laque", tk("Laqué")], ["bois", tk("Bois")], ["alu", tk("Aluminium")], ["acryl", tk("Acrylique")]];
-export const TT_COLORS: [TtColor, string][] = [["noir", tk("Noir")], ["blanc", tk("Blanc")], ["argent", tk("Argent")], ["rouge", tk("Rouge")], ["bleu", tk("Bleu nuit")], ["vert", tk("Vert forêt")], ["noyer", tk("Noyer")]];
+export const TT_COLORS: [TtColor, string][] = [["noir", tk("Noir")], ["graphite", tk("Graphite")], ["blanc", tk("Blanc")], ["argent", tk("Argent")], ["rouge", tk("Rouge")], ["bleu", tk("Bleu nuit")], ["vert", tk("Vert forêt")], ["noyer", tk("Noyer")]];
 export const DEFAULT_LOOK: Look = {color: "noir", mat: "mat"};
 
 /** couleurs proposées pour un matériau : le noyer (bois naturel) seulement en bois, et en premier */
 export const colorsFor = (mat: TtMat): [TtColor, string][] =>
-  mat === "bois" ? [TT_COLORS[6], ...TT_COLORS.slice(0, 6)] : TT_COLORS.slice(0, 6);
+  mat === "bois" ? [TT_COLORS[7], ...TT_COLORS.slice(0, 7)] : TT_COLORS.slice(0, 7);
 const isMat = (v: unknown): v is TtMat => TT_MATS.some(x => x[0] === v);
 const isColor = (v: unknown): v is TtColor => TT_COLORS.some(x => x[0] === v);
 /** une finition valable : le noyer hors bois redevient noir */
@@ -42,18 +42,18 @@ export function ttLook(s: {[k: string]: unknown}): Look {
 /* ---------- teintes (RVB) par matériau ---------- */
 type RGB = [number, number, number];
 const SOLID: Record<"mat" | "laque" | "alu", Record<Exclude<TtColor, "noyer">, RGB>> = {
-  mat: {noir: [26, 27, 30], blanc: [232, 231, 227], argent: [152, 154, 158], rouge: [158, 36, 28], bleu: [30, 42, 70], vert: [36, 58, 44]},
-  laque: {noir: [12, 12, 14], blanc: [242, 241, 238], argent: [176, 178, 182], rouge: [176, 28, 24], bleu: [22, 34, 66], vert: [22, 54, 38]},
-  alu: {noir: [54, 55, 59], blanc: [226, 226, 224], argent: [188, 190, 194], rouge: [152, 42, 36], bleu: [46, 66, 106], vert: [48, 80, 60]}
+  mat: {noir: [26, 27, 30], graphite: [70, 73, 78], blanc: [232, 231, 227], argent: [152, 154, 158], rouge: [158, 36, 28], bleu: [30, 42, 70], vert: [36, 58, 44]},
+  laque: {noir: [12, 12, 14], graphite: [56, 58, 63], blanc: [242, 241, 238], argent: [176, 178, 182], rouge: [176, 28, 24], bleu: [22, 34, 66], vert: [22, 54, 38]},
+  alu: {noir: [54, 55, 59], graphite: [101, 104, 103], blanc: [226, 226, 224], argent: [188, 190, 194], rouge: [152, 42, 36], bleu: [46, 66, 106], vert: [48, 80, 60]}
 };
 /** bois : [veine claire, veine sombre] */
 const WOOD: Record<TtColor, [RGB, RGB]> = {
-  noyer: [[128, 88, 60], [50, 31, 20]], noir: [[70, 61, 54], [15, 12, 10]], blanc: [[230, 220, 202], [168, 148, 120]], argent: [[190, 186, 178], [106, 100, 92]],
+  noyer: [[128, 88, 60], [50, 31, 20]], noir: [[70, 61, 54], [15, 12, 10]], graphite: [[122, 116, 110], [48, 45, 43]], blanc: [[230, 220, 202], [168, 148, 120]], argent: [[190, 186, 178], [106, 100, 92]],
   rouge: [[164, 70, 48], [74, 22, 12]], bleu: [[72, 94, 130], [20, 30, 50]], vert: [[84, 110, 86], [22, 38, 26]]
 };
 /** acrylique : teinte + opacité (fumé, opalin, cristal, teinté…) */
 const ACRYL: Record<Exclude<TtColor, "noyer">, [number, number, number, number]> = {
-  noir: [18, 18, 22, .82], blanc: [236, 236, 233, .92], argent: [205, 215, 222, .22], rouge: [196, 32, 32, .66], bleu: [40, 72, 150, .62], vert: [36, 128, 86, .58]
+  noir: [18, 18, 22, .82], graphite: [92, 97, 104, .55], blanc: [236, 236, 233, .92], argent: [205, 215, 222, .22], rouge: [196, 32, 32, .66], bleu: [40, 72, 150, .62], vert: [36, 128, 86, .58]
 };
 const PAGE: RGB = [9, 9, 11];
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -77,7 +77,7 @@ export function finishVars(l: Look): Record<string, string> {
   const red = seen[0] > 110 && seen[0] > seen[1] * 1.8 && seen[0] > seen[2] * 1.8;
   const top = l.mat === "alu" || l.mat === "acryl" ? 0 : light ? .22 : l.mat === "bois" ? .05 : .04;
   return {
-    "--tt-plinth": fill, "--tt-base": k(.25), "--tt-key": k(.32), "--tt-keytop": k(.2),
+    "--tt-plinth": fill, "--tt-lip": l.mat === "alu" ? "#0d0e0f" : k(light ? .8 : .45), "--tt-base": k(.25), "--tt-key": k(.32), "--tt-keytop": k(.2),
     "--tt-top1": l.mat === "bois" ? `rgba(255,236,214,${top})` : `rgba(255,255,255,${top})`,
     "--tt-ring": light ? "rgba(0,0,0,.14)" : "rgba(255,255,255,.16)",
     "--tt-edge": light ? "rgba(0,0,0,.12)" : "rgba(255,255,255,.14)",
