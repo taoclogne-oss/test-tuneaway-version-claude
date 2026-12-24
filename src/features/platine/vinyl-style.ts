@@ -1,15 +1,15 @@
 /* =====================================================================
-   PRESSAGE DU VINYLE : la matière du disque sur la platine (noir 180 g, couleur, cristal, marbré, splatter).
+   PRESSAGE DU VINYLE : la matière du disque sur la platine (noir 180 g, couleur, cristal, marbré, splatter, bicolore, éclaté, fumé).
    · Réglage gardé sur le téléphone : clé « ph17:vinyl-style » = {finish, primaryColor, secondaryColor, opacity}.
    · Rendu : variables CSS sur <html> (le disque tourne en bloc sur la carte graphique, rien n'est redessiné en rotation).
      Le noir classique = le rendu d'origine, inchangé (aucun attribut posé).
-   · Marbré / splatter : un motif en niveaux de gris fabriqué UNE fois (canvas), coloré par CSS (masque) :
+   · Deux couleurs : un motif fabriqué UNE fois (canvas), coloré par CSS (masque) :
      changer de couleur est instantané.
    ===================================================================== */
 import {ld, sv} from "../../core/store";
 import {tk} from "../../i18n/i18n";
 
-export type Finish = "classic" | "opaque" | "crystal" | "marble" | "splatter";
+export type Finish = "classic" | "opaque" | "crystal" | "marble" | "splatter" | "split" | "burst" | "smoke";
 export interface VinylStyle { finish: Finish; primaryColor: string; secondaryColor: string; opacity: number }
 
 export const VINYL_KEY = "vinyl-style";
@@ -19,8 +19,11 @@ export const FINISHES: [Finish, string, string, string][] = [
   ["classic", tk("Noir"), tk("Noir classique 180 g"), tk("Noir profond satiné, reflets de vinyle épais.")],
   ["opaque", tk("Opaque"), tk("Coloré opaque"), tk("Une teinte unie, satinée.")],
   ["crystal", tk("Cristal"), tk("Translucide"), tk("On devine le plateau à travers le disque.")],
-  ["marble", tk("Marbré"), tk("Marbré"), tk("Deux couleurs mêlées comme une fumée.")],
-  ["splatter", tk("Splatter"), tk("Splatter"), tk("Des éclaboussures d'une seconde couleur.")]
+  ["marble", tk("Marbré"), tk("Marbré"), tk("Deux couleurs qui tournent depuis le centre.")],
+  ["splatter", tk("Splatter"), tk("Splatter"), tk("Des éclaboussures d'une seconde couleur.")],
+  ["split", tk("Bicolore"), tk("Bicolore"), tk("Deux moitiés, deux couleurs.")],
+  ["burst", tk("Éclaté"), tk("Éclaté"), tk("Un éclat de couleur part du centre.")],
+  ["smoke", tk("Fumé"), tk("Fumé"), tk("Translucide, traversé de volutes.")]
 ];
 export interface Preset { name: string; s: Partial<VinylStyle> }
 /** pastilles en un geste (couleurs mates, rien de doré ni d'argenté) */
@@ -32,7 +35,7 @@ export const PRESETS: Record<Finish, Preset[]> = {
     {name: tk("Terracotta"), s: {primaryColor: "#B95A3A"}}, {name: tk("Jaune moutarde"), s: {primaryColor: "#C99A26"}}
   ],
   crystal: [
-    {name: tk("Cristal clair"), s: {primaryColor: "#DCE5EB", opacity: .3}}, {name: tk("Ambre fumé"), s: {primaryColor: "#A5611D", opacity: .6}},
+    {name: tk("Cristal clair"), s: {primaryColor: "#DCE5EB", opacity: .3}}, {name: tk("Ambre fumé"), s: {primaryColor: "#E07A1A", opacity: .74}},
     {name: tk("Bleu glacier"), s: {primaryColor: "#8CC2DC", opacity: .45}}, {name: tk("Vert émeraude"), s: {primaryColor: "#14774B", opacity: .6}}
   ],
   marble: [
@@ -42,11 +45,23 @@ export const PRESETS: Record<Finish, Preset[]> = {
   splatter: [
     {name: tk("Crème et orange"), s: {primaryColor: "#E6DECB", secondaryColor: "#FF6B1F", opacity: 1}}, {name: tk("Noir et blanc"), s: {primaryColor: "#141416", secondaryColor: "#ECE6D8", opacity: 1}},
     {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#C21F2B", opacity: .4}}, {name: tk("Vert et noir"), s: {primaryColor: "#1E4A2C", secondaryColor: "#0E0E10", opacity: 1}}
+  ],
+  split: [
+    {name: tk("Crème et orange"), s: {primaryColor: "#FF6B1F", secondaryColor: "#EDE6D6"}}, {name: tk("Noir et blanc"), s: {primaryColor: "#141416", secondaryColor: "#ECE6D8"}},
+    {name: tk("Cobalt et blanc"), s: {primaryColor: "#1D46A8", secondaryColor: "#ECECEC"}}, {name: tk("Bordeaux et rose"), s: {primaryColor: "#6B1626", secondaryColor: "#E3A3A8"}}
+  ],
+  burst: [
+    {name: tk("Nuit et ambre"), s: {primaryColor: "#16305E", secondaryColor: "#F2A33A", opacity: 1}}, {name: tk("Orange et noir"), s: {primaryColor: "#141416", secondaryColor: "#FF6B1F", opacity: 1}},
+    {name: tk("Crème et noir"), s: {primaryColor: "#E6DECB", secondaryColor: "#141416", opacity: 1}}, {name: tk("Cristal et rouge"), s: {primaryColor: "#DCE5EB", secondaryColor: "#C21F2B", opacity: .4}}
+  ],
+  smoke: [
+    {name: tk("Glacier et noir"), s: {primaryColor: "#8CC2DC", secondaryColor: "#0C0C0E", opacity: .62}}, {name: tk("Ambre et noir"), s: {primaryColor: "#E07A1A", secondaryColor: "#0C0C0E", opacity: .74}},
+    {name: tk("Vert et noir"), s: {primaryColor: "#1E9A62", secondaryColor: "#0C0C0E", opacity: .66}}, {name: tk("Cristal et noir"), s: {primaryColor: "#DCE5EB", secondaryColor: "#0C0C0E", opacity: .4}}
   ]
 };
 /** l'opacité ne concerne que les matières qui peuvent laisser passer la lumière */
-export const hasOpacity = (f: Finish) => f === "crystal" || f === "splatter" || f === "marble";
-export const hasSecond = (f: Finish) => f === "marble" || f === "splatter";
+export const hasOpacity = (f: Finish) => f !== "classic" && f !== "opaque" && f !== "split";
+export const hasSecond = (f: Finish) => f !== "classic" && f !== "opaque" && f !== "crystal";
 export const OPACITY_MIN = .2;
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -85,76 +100,113 @@ export function rgba(hex: string, a: number) {
 export function vinylVars(s: VinylStyle): Record<string, string> | null {
   if (s.finish === "classic") return null;
   const a = hasOpacity(s.finish) ? s.opacity : 1;
-  return {"--vy-base": rgba(s.primaryColor, a), "--vy-c2": rgba(s.secondaryColor, s.finish === "marble" ? Math.max(a, .85) : 1)};
+  return {"--vy-base": rgba(s.primaryColor, a), ...(s.finish === "crystal" ? {"--vy-in": rgba(s.primaryColor, a * .62)} : {}), "--vy-c2": rgba(s.secondaryColor, s.finish === "marble" ? Math.max(a, .85) : 1)};
 }
 
-/* ---------- motifs (fabriqués une fois, puis gardés en mémoire) ---------- */
+/* ---------- motifs (fabriqués une fois, puis gardés en mémoire) ----------
+   Chaque motif = une image dont seule la transparence compte (masque) ; la couleur vient du CSS. Tout part du centre,
+   comme un vrai pressage : la matière est écrasée au milieu et file vers le bord. */
 const masks: Partial<Record<Finish, string | null>> = {};
+const TAU = Math.PI * 2;
+const sm = (t: number) => t * t * (3 - 2 * t);
+const ss = (a: number, b: number, x: number) => sm(Math.max(0, Math.min(1, (x - a) / (b - a))));
 /** petit générateur pseudo-aléatoire reproductible : le même disque à chaque ouverture */
 function rng(seed: number) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 function canvas(n: number) {
   try { const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"); return g ? {c, g} : null; } catch (e) { return null; }
 }
-/** éclaboussures : gouttes principales + gouttelettes + traînées, réparties sur la zone gravée */
-function splatterMask(): string | null {
-  const k = canvas(512); if (!k) return null;
-  const {c, g} = k, r = rng(7), R = 256; g.fillStyle = "#fff";
-  const at = (rad: number, ang: number) => [R + Math.cos(ang) * rad, R + Math.sin(ang) * rad];
-  for (let i = 0; i < 46; i++) {
-    const ang = r() * Math.PI * 2, rad = R * (.3 + r() * .68), size = 3 + Math.pow(r(), 2.2) * 26, [x, y] = at(rad, ang);
-    g.beginPath(); g.arc(x, y, size, 0, Math.PI * 2); g.fill();
-    const drops = 2 + Math.floor(r() * 7);
-    for (let j = 0; j < drops; j++) {
-      const da = r() * Math.PI * 2, dd = size * (1.2 + r() * 2.6), ds = .8 + r() * size * .28;
-      g.beginPath(); g.arc(x + Math.cos(da) * dd, y + Math.sin(da) * dd, ds, 0, Math.PI * 2); g.fill();
-    }
-    if (r() < .35) {           // traînée : une goutte étirée
-      const da = r() * Math.PI * 2, len = size * (2 + r() * 3);
-      g.save(); g.translate(x, y); g.rotate(da); g.beginPath(); g.ellipse(len * .55, 0, len * .55, Math.max(1, size * .22), 0, 0, Math.PI * 2); g.fill(); g.restore();
-    }
-  }
-  try { return c.toDataURL("image/png"); } catch (e) { return null; }
-}
-/** marbré : bruit déformé (volutes), fabriqué en 256 px puis lissé par l'agrandissement */
-function marbleMask(): string | null {
-  const N = 256, k = canvas(N); if (!k) return null;
-  const {c, g} = k, r = rng(11), G = 64, grid = new Float32Array((G + 1) * (G + 1)).map(() => r());
-  const at = (x: number, y: number) => grid[(y % G) * (G + 1) + (x % G)];
-  const sm = (t: number) => t * t * (3 - 2 * t);
-  const noise = (x: number, y: number) => {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
-    const X = ((xi % G) + G) % G, Y = ((yi % G) + G) % G;
-    const a = at(X, Y), b = at(X + 1, Y), c2 = at(X, Y + 1), d = at(X + 1, Y + 1);
-    return a + (b - a) * xf + (c2 - a) * yf + (a - b - c2 + d) * xf * yf;
+function makeNoise(r: () => number) {
+  const G = 64, grid = new Float32Array(G * G).map(() => r());
+  const nz = (x: number, y: number) => {
+    const a = Math.floor(x), b = Math.floor(y), u = sm(x - a), v = sm(y - b), i = a & 63, j = b & 63, k = (a + 1) & 63, l = (b + 1) & 63;
+    return (grid[j * G + i] * (1 - u) + grid[j * G + k] * u) * (1 - v) + (grid[l * G + i] * (1 - u) + grid[l * G + k] * u) * v;
   };
-  const fbm = (x: number, y: number) => noise(x, y) * .55 + noise(x * 2.1, y * 2.1) * .3 + noise(x * 4.3, y * 4.3) * .15;
-  const img = g.createImageData(N, N), D = img.data;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = x / N * 4, v = y / N * 4;
-    const w1 = fbm(u + 1.7, v + 9.2), w2 = fbm(u + 8.3, v + 2.8);
-    const f = fbm(u + 3.2 * w1, v + 3.2 * w2);
-    const band = .5 + .5 * Math.sin((f * 11 + w1 * 4) * Math.PI);    // veines fines
-    const vein = Math.max(0, Math.min(1, (band - .8) / .17));
-    const cloud = Math.max(0, Math.min(1, (f - .44) / .3));           // nuages doux (la « fumée »)
-    const a = Math.max(vein, cloud * cloud * .7);
-    const p = (y * N + x) * 4; D[p] = D[p + 1] = D[p + 2] = 255; D[p + 3] = Math.round(a * 255);
+  const fbm = (x: number, y: number) => nz(x, y) * .5 + nz(x * 2.03 + 7, y * 2.03 + 3) * .27 + nz(x * 4.1 + 1, y * 4.1 + 9) * .15 + nz(x * 8.3, y * 8.3 + 5) * .08;
+  return {nz, fbm};
+}
+/** gouttes et filets projetés du centre vers le bord (splatter, éclaté) */
+function drops(g: CanvasRenderingContext2D, N: number, r: () => number, burst: boolean) {
+  const R = N / 2, z0 = N / 720; g.fillStyle = g.strokeStyle = "#fff"; g.lineCap = "round";
+  const drop = (a: number, d: number, z: number, st: number) => { g.save(); g.translate(R + Math.cos(a) * d, R + Math.sin(a) * d); g.rotate(a); g.beginPath(); g.ellipse(0, 0, z * st * z0, z * z0, 0, 0, TAU); g.fill(); g.restore(); };
+  for (let i = burst ? 70 : 120; i > 0; i--) {
+    const a = r() * TAU, d0 = R * (burst ? .5 : .34 + r() * .35), d1 = d0 + R * (.05 + Math.pow(r(), 1.6) * .42), z = .7 + r() * 2.1;
+    g.beginPath(); g.moveTo(R + Math.cos(a) * d0, R + Math.sin(a) * d0); g.lineTo(R + Math.cos(a) * d1, R + Math.sin(a) * d1); g.lineWidth = z * z0; g.stroke();
+    drop(a, d1, z * 1.6 + r() * 2.4, 1.5);
+    for (let j = 0; j < 5; j++) drop(a + (r() - .5) * .09, d1 + r() * R * .3, .5 + Math.pow(r(), 3) * 4, 1 + r() * 1.6);
   }
-  g.putImageData(img, 0, 0);
-  try { return c.toDataURL("image/png"); } catch (e) { return null; }
+  if (!burst) for (let i = 0; i < 1500; i++) drop(r() * TAU, R * (.34 + Math.pow(r(), .8) * .64), .4 + Math.pow(r(), 7) * 9, 1 + r() * 1.3);
+}
+function makeMask(f: Finish): string | null {
+  const N = f === "marble" || f === "smoke" ? 512 : 720, k = canvas(N); if (!k) return null;   // volutes douces : plus petit suffit
+  const {c, g} = k, R = N / 2, r = rng(77), {nz, fbm} = makeNoise(r);
+  try {
+    if (f === "splatter" || f === "burst") drops(g, N, r, f === "burst");
+    if (f !== "splatter") {
+      const img = g.getImageData(0, 0, N, N), D = img.data;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const dx = (x - R + .5) / R, dy = (y - R + .5) / R, d = Math.hypot(dx, dy), p = (y * N + x) * 4;
+        if (d > 1.02 || d < .28) { D[p + 3] = 0; continue; }                  // hors du disque, ou sous le macaron
+        const th = Math.atan2(dy, dx); let m = 0;
+        if (f === "marble") {
+          const t = th + 1.5 * Math.log(d + .22), q = (1.1 + .75 * d) * 1.9, u = Math.cos(t) * q + 20, v = Math.sin(t) * q + 20, w1 = fbm(u + 4, v + 1), w2 = fbm(u + 9, v + 6);
+          m = Math.max(ss(.44, .6, fbm(u + 1.7 * w1, v + 1.7 * w2)) * .92, ss(.58, .7, fbm(u * 2.4 + 2 * w1, v * 2.4 + 2 * w2)) * .55);
+        } else if (f === "smoke") {
+          const t = th + 1.1 * Math.log(d + .25), q = (1 + .6 * d) * 1.7, u = Math.cos(t) * q + 31, v = Math.sin(t) * q + 12, w = fbm(u + 4, v + 1);
+          m = ss(.4, .66, fbm(u + 2 * w, v + 2 * w)) * .95;
+        } else if (f === "split") {
+          m = ss(-.008, .008, dy + .06 * (fbm(dx * 2.2 + 9, 3) - .5) + .012 * (nz(dx * 14 + 30, 8) - .5));
+        } else {
+          const u = Math.cos(th) * 5 + 20, v = Math.sin(th) * 5 + 20, e = .6 + .34 * (fbm(u, v) - .5) + .2 * (nz(u * 4.5, v * 4.5) - .5);
+          m = Math.max(1 - ss(e - .02, e + .02, d), D[p + 3] / 255 * (1 - ss(.8, .99, d)));
+        }
+        D[p] = D[p + 1] = D[p + 2] = 255; D[p + 3] = Math.round(m * 255);
+      }
+      g.putImageData(img, 0, 0);
+    }
+    return c.toDataURL("image/png");
+  } catch (e) { return null; }
 }
 export function maskFor(f: Finish): string | null {
-  if (f !== "marble" && f !== "splatter") return null;
-  if (!(f in masks)) masks[f] = f === "marble" ? marbleMask() : splatterMask();
+  if (!hasSecond(f)) return null;
+  if (!(f in masks)) masks[f] = makeMask(f);
   return masks[f] || null;
 }
-
-/** applique le pressage à toute l'app (disque de la Platine, aperçus) */
-export function applyVinyl(s: VinylStyle = loadVinyl(), root: HTMLElement = document.documentElement) {
-  const vars = vinylVars(s);
-  if (!vars) { delete root.dataset.vy; ["--vy-base", "--vy-c2", "--vy-mask"].forEach(k => root.style.removeProperty(k)); return; }
-  Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
-  const m = maskFor(s.finish);
-  if (m) root.style.setProperty("--vy-mask", `url("${m}")`); else root.style.removeProperty("--vy-mask");
-  root.dataset.vy = s.finish;
-  root.classList.toggle("vy-nomask", hasSecond(s.finish) && !m);
+/** sillons de la couleur : irréguliers comme de la musique gravée, avec les plages entre les morceaux (motif jamais répété, donc pas de moiré) */
+let fine: string | null | undefined;
+function grooves(): string | null {
+  if (fine !== undefined) return fine;
+  const N = 720, k = canvas(N); if (!k) return fine = null;
+  const {c, g} = k, R = N / 2, {nz} = makeNoise(rng(77)), L = 2048, lut = new Float32Array(L + 1);
+  for (let i = 0; i <= L; i++) {
+    const d = i / L; let v = d < .4 ? 1 : 1 + (nz(d * 230, 3) - .5) * .13 + (nz(d * 52, 9) - .5) * .1;
+    if (d >= .4) for (const z of [.47, .585, .7, .8, .9]) v -= .16 * (1 - ss(.001, .0045, Math.abs(d - z)));
+    if (d > .975) v = 1.06;
+    lut[i] = v * (1 - .1 * ss(.5, 1, d));
+  }
+  try {
+    const img = g.createImageData(N, N), D = img.data;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const d = Math.min(1, Math.hypot(x - R + .5, y - R + .5) / R), v = lut[Math.round(d * L)], p = (y * N + x) * 4, w = v > 1;
+      D[p] = D[p + 1] = D[p + 2] = w ? 255 : 0; D[p + 3] = Math.round(Math.min(1, Math.abs(1 - v) * (w ? 1.6 : 1)) * 255);
+    }
+    g.putImageData(img, 0, 0); fine = c.toDataURL("image/png");
+  } catch (e) { fine = null; }
+  return fine;
 }
+
+const VARS = ["--vy-base", "--vy-in", "--vy-c2", "--vy-mask", "--vy-fine"];
+/** applique le pressage à toute l'app (disque de la Platine, aperçus) ; later = motifs dessinés juste après le premier affichage (ouverture de l'app) */
+export function applyVinyl(s: VinylStyle = loadVinyl(), root: HTMLElement = document.documentElement, later = false) {
+  const vars = vinylVars(s); clearTimeout(lateT);
+  if (!vars) { delete root.dataset.vy; root.classList.remove("vy-nomask"); VARS.forEach(k => root.style.removeProperty(k)); return; }
+  const put = (k: string, v: string | null | undefined) => { if (v) { if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v); } else root.style.removeProperty(k); };
+  ["--vy-base", "--vy-in", "--vy-c2"].forEach(k => put(k, vars[k]));
+  const draw = () => {
+    const m = maskFor(s.finish), f = grooves();
+    put("--vy-mask", m && `url("${m}")`); put("--vy-fine", f && `url("${f}")`);
+    root.classList.toggle("vy-nomask", hasSecond(s.finish) && !m);
+  };
+  root.dataset.vy = s.finish;
+  if (later) { root.classList.add("vy-nomask"); lateT = setTimeout(draw, 60); } else draw();
+}
+let lateT: ReturnType<typeof setTimeout> | undefined;

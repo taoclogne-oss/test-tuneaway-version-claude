@@ -3,15 +3,17 @@
    Tiroir compact sans voile sombre (le disque reste visible au-dessus) ; tout se règle d'un geste.
    ===================================================================== */
 import {el, btn, openSheet, toast} from "../../core/dom";
-import {FINISHES, PRESETS, VINYL_DEFAULT, OPACITY_MIN, loadVinyl, saveVinyl, applyVinyl, withFinish, withPreset, hasOpacity, hasSecond, rgba, type VinylStyle, type Preset} from "./vinyl-style";
+import {FINISHES, PRESETS, VINYL_DEFAULT, OPACITY_MIN, loadVinyl, saveVinyl, applyVinyl, withFinish, withPreset, hasOpacity, hasSecond, maskFor, rgba, type VinylStyle, type Preset} from "./vinyl-style";
 import {t as T} from "../../i18n/i18n";
 
-/** aperçu d'une pastille : un petit disque de la matière (pur CSS, pas de motif à fabriquer) */
+/** fond d'une pastille : la première couleur (la seconde passe par le même motif que le disque) ; sans motif, un aperçu en CSS */
 export function chipBg(s: VinylStyle): string {
   const a = hasOpacity(s.finish) ? s.opacity : 1, c1 = rgba(s.primaryColor, a), c2 = s.secondaryColor;
+  if (!hasSecond(s.finish) || maskFor(s.finish)) return c1;
   if (s.finish === "splatter") return `radial-gradient(circle at 30% 34%,${c2} 0 11%,transparent 12%),radial-gradient(circle at 70% 64%,${c2} 0 8%,transparent 9%),radial-gradient(circle at 64% 26%,${c2} 0 5%,transparent 6%),${c1}`;
-  if (s.finish === "marble") return `linear-gradient(128deg,${c1} 0 34%,${c2} 46%,${c1} 58%,${c2} 74%,${c1} 86%)`;
-  return c1;
+  if (s.finish === "split") return `linear-gradient(${c1} 50%,${c2} 50%)`;
+  if (s.finish === "burst") return `radial-gradient(closest-side,${c2} 58%,${c1} 62%)`;
+  return `linear-gradient(128deg,${c1} 0 34%,${c2} 46%,${c1} 58%,${c2} 74%,${c1} 86%)`;
 }
 const same = (s: VinylStyle, p: Preset) => Object.entries(p.s).every(([k, v]) => k === "opacity" ? Math.abs(s.opacity - (v as number)) < .01 : String(s[k as keyof VinylStyle]).toUpperCase() === String(v).toUpperCase());
 
@@ -29,9 +31,14 @@ export function vinylPanel() {
   const reset = btn("lnk vyp-reset", T("Réinitialiser"), () => { set({...VINYL_DEFAULT}); toast(T("Retour au noir classique")); });
   head.append(ttl, reset); root.appendChild(head);
 
-  /* les 5 matières */
+  /* les 8 matières (la rangée défile : celle qu'on choisit vient au milieu) */
+  const center = (smooth: boolean) => {
+    const cur = fins.querySelector<HTMLElement>(".on"); if (!cur) return;
+    const left = cur.offsetLeft - fins.offsetLeft - (fins.clientWidth - cur.offsetWidth) / 2;
+    try { fins.scrollTo({left, behavior: smooth ? "smooth" : "auto"}); } catch (e) { fins.scrollLeft = left; }
+  };
   const fins = el("div", "seg vyp-fin"); fins.setAttribute("role", "group"); fins.setAttribute("aria-label", T("Matière"));
-  FINISHES.forEach(([id, tab]) => { const b = btn("", T(tab), () => { if (s.finish !== id) set(withFinish(s, id)); }); b.dataset.f = id; fins.appendChild(b); });
+  FINISHES.forEach(([id, tab]) => { const b = btn("", T(tab), () => { if (s.finish !== id) set(withFinish(s, id)); center(true); }); b.dataset.f = id; fins.appendChild(b); });
   const desc = el("p", "vyp-desc");
   const chips = el("div", "vyp-chips");
 
@@ -60,6 +67,7 @@ export function vinylPanel() {
       list.forEach(p => {
         const b = btn("vyp-chip", null, () => set(withPreset(s, p))); b.setAttribute("aria-label", T(p.name));
         const disc = el("i"); disc.style.background = chipBg({...s, ...p.s, finish: s.finish} as VinylStyle);
+        if (hasSecond(s.finish) && maskFor(s.finish)) { const c = el("b"); c.style.background = (p.s.secondaryColor || s.secondaryColor); disc.appendChild(c); }
         b.append(disc, el("span", "", T(p.name))); chips.appendChild(b);
       });
       chips.hidden = !list.length;
@@ -87,5 +95,6 @@ export function vinylPanel() {
     if (live) saveT = setTimeout(() => saveVinyl(s), 400); else saveVinyl(s);
   }
   draw();
+  requestAnimationFrame(() => center(false));
   openSheet(root, {clear: true, closeButton: true, onClose: () => { clearTimeout(saveT); saveVinyl(s); }});
 }

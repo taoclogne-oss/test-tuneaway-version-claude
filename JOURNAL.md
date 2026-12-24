@@ -34,7 +34,10 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **« Lecture » touchée trop tôt n'est plus perdue** (Platine) : si le disque charge encore, l'app le dit et la musique part dès qu'il est prêt. Avant, l'appui ne faisait rien.
 - **Avion et défi prêts plus vite** : ils demandent d'abord à Deezer (Apple n'accepte qu'une demande toutes les 3,5 s). Préparation d'un vol : plus de 15 s sans réponse avant, 0,4 à 1,1 s après.
 - **Recherche gardée** (Shop et Atlas) : ouvrir un disque puis revenir ne fait plus perdre le texte tapé ni, dans le Shop, les résultats. Une croix vide le champ du Shop.
-- **Mémoire du téléphone pleine : plus rien ne se perd** (À REPRENDRE EN PREMIER dans la vraie app, qui a le défaut). Chaque disque écouté laisse une copie de ses pistes (environ 6 000 caractères), jamais effacée ; après quelques centaines de disques, cœurs, avis et collection ne s'enregistraient plus, sans message. Maintenant les plus vieilles copies partent d'abord (`putRaw` / `freeCopies` dans store.ts, `tests/storage-full.test.ts`).
+- **Mémoire du téléphone pleine : plus rien ne se perd** (repris sur le site principal le 24/12). Chaque disque écouté laisse une copie de ses pistes (environ 6 000 caractères), jamais effacée ; après quelques centaines de disques, cœurs, avis et collection ne s'enregistraient plus, sans message. Maintenant les plus vieilles copies partent d'abord (`putRaw` / `freeCopies` dans store.ts, `tests/storage-full.test.ts`).
+
+- **Disques colorés refaits + 3 nouveaux** (24/12, demande de Tao : revoir les designs) : Platine › bouton disque en haut. Opaque, Cristal, Marbré, Splatter plus réalistes ; Bicolore, Éclaté, Fumé. Le noir classique ne change pas. Choix de Tao attendu avant le site principal.
+- **Bouton « Pressage » bloqué pendant la lecture** : le coin invisible du bras le recouvrait aux deux tiers. Corrigé (le site principal a encore le défaut).
 
 ## Essayé puis abandonné
 - Préparer les pistes du disque affiché dans le Bac : le délai réel n'est que de 0,8 s en plus du bras ; pas la peine d'ajouter des demandes à Apple.
@@ -49,7 +52,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 
 ## À décider par Tao
-- Reprendre le correctif « mémoire pleine » dans la vraie app (via /next/).
+- Quels disques garder, puis les mettre sur le site principal (avec la correction du bouton « Pressage »).
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
