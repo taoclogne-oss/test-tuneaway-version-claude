@@ -106,7 +106,6 @@
 .rega:not([data-model=dj]) .rg-lift{transform-origin:0 0}
 .tt-lip{fill:var(--tt-lip,#0d0e0f)}
 .tt-line{fill:none;stroke:#fff;stroke-opacity:.38}
-.tt-brand2{font-size:5.4px}
 .tt-hit.ss.disc{left:var(--dx);top:var(--dy);width:var(--dw);height:auto;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
 .tt-hit.ss.disc:active{background:none}
 .tt-hit.cu.arm{left:var(--cx);top:var(--cy);width:var(--cw);height:var(--ch)}

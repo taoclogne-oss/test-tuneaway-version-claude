@@ -342,14 +342,15 @@ describe("textes de la Platine", () => {
     const {pl, V} = await freshDeck(), c = await import("../src/features/platine/controls"); await pl.load(FOR_YOU); pl.toggle(); vi.advanceTimersByTime(pl.ARM_DROP_MS);
     V.querySelector<HTMLButtonElement>(".dk-finish")!.click();
     const sh = document.getElementById("sheet")!, deck = () => V.querySelector<HTMLElement>(".rega")!, tap = (sel: string, name: string) => [...sh.querySelectorAll<HTMLButtonElement>(sel)].find(b => b.textContent!.endsWith(name))!.click();
-    expect([...sh.querySelectorAll(".ttm > span")].map(s => s.textContent)).toEqual(["Audiophile", "Squelette", "Céramique", "DJ"]);
+    expect([...sh.querySelectorAll(".ttm > span")].map(s => s.textContent)).toEqual(["Audiophile", "Classique"]);
     expect(sh.querySelectorAll(".ttm .tt-hit")).toHaveLength(0);                                     // vignettes : des images
     tap(".ttrows .ttth", "Vert forêt"); expect(deck().dataset.color).toBe("vert");
-    tap(".ttm", "DJ"); expect(deck().dataset.model).toBe("dj"); expect(deck().dataset.color).toBe("rouge"); expect(deck().dataset.mat).toBe("laque");
+    tap(".ttm", "Classique"); expect(deck().dataset.model).toBe("dj"); expect(deck().dataset.color).toBe("rouge"); expect(deck().dataset.mat).toBe("laque");
     expect(pl.P.state).toBe("playing"); expect(deck().classList.contains("spin")).toBe(true); expect(deck().querySelectorAll(".tt-hit").length).toBeGreaterThan(6);
+    const md = await import("../src/features/platine/models"); expect(md.ttModel({ttModel: "skel"})).toBe("ref");   // platine retirée : retour à la référence
     c.setPitch(5); (deck().querySelector(".tt-hit.sk") as HTMLElement).click();
-    tap(".ttm", "Céramique"); expect(deck().dataset.model).toBe("ceram"); expect(c.DECK).toMatchObject({pitch: 0, skate: 2, power: true});   // plus de bouton pour les remettre : tout redevient neutre
-    tap(".ttm", "Audiophile"); expect(deck().dataset.color).toBe("vert"); expect(sh.querySelector(".ttm.on")!.textContent).toContain("Audiophile");
+    tap(".ttm", "Audiophile"); expect(deck().dataset.model).toBe("ref"); expect(c.DECK).toMatchObject({pitch: 0, skate: 2, power: true});   // plus de bouton pour les remettre : tout redevient neutre
+    expect(deck().dataset.color).toBe("vert"); expect(sh.querySelector(".ttm.on")!.textContent).toContain("Audiophile");
     const st = await import("../src/core/store"); expect(st.SET.ttColor).toBe("rouge"); expect(st.SET.ttModel).toBe("ref");
   });
 

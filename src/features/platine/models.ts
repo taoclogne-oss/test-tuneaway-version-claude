@@ -1,26 +1,24 @@
 /* =====================================================================
    LES PLATINES AU CHOIX (choix de Tao, 24/12 : la platine de référence d'abord, « et on laisse aux gens la possibilité entre plusieurs platines »).
    · ref   = Audiophile, la platine de référence : grand châssis, plateau en verre, bras droit, aucun bouton (par défaut, aluminium brossé graphite) ;
-   · skel  = Squelette : châssis ajouré, plateau en verre à étages ;
-   · ceram = Céramique : châssis ajouré, plateau blanc, bras chromé ;
-   · dj    = DJ : l'ancienne platine, avec toutes ses commandes (controls.ts).
+   · dj    = Classique : l'ancienne platine, avec toutes ses commandes (controls.ts).
+   (Squelette et Céramique : essayées le 24/12, retirées à la demande de Tao ; dessins dans tools/platines/rega.js. Un réglage inconnu revient à la référence.)
    Chaque platine garde SA finition (couleur + matériau) : SET.ttFins ; celle de la DJ reste dans ttColor / ttMat, comme avant.
    view = cadre du dessin, dans le repère commun (axe du disque 130,140) ; disc = rayon du disque ; pivot et angles du bras (la pointe reste sur les sillons : testé).
    ===================================================================== */
 import {tk} from "../../i18n/i18n";
 import {fixLook, ttLook, type Look} from "./finish";
 
-export type DeckModel = "ref" | "skel" | "ceram" | "dj";
+export type DeckModel = "ref" | "dj";
 export interface Gauge { view: [number, number, number, number]; disc: number; pivot: [number, number]; tip: number; rest: number; start: number; sweep: number }
 
-export const TT_MODELS: [DeckModel, string][] = [["ref", tk("Audiophile")], ["skel", tk("Squelette")], ["ceram", tk("Céramique")], ["dj", tk("DJ")]];
+export const TT_MODELS: [DeckModel, string][] = [["ref", tk("Audiophile")], ["dj", tk("Classique")]];
 const BELT = {disc: 121.5, pivot: [304, 71] as [number, number], tip: 205, rest: 1, start: 35, sweep: 15};
-const OPEN: Gauge = {...BELT, view: [0, 5, 338, 281.4]};
 export const GAUGE: Record<DeckModel, Gauge> = {
-  ref: {...BELT, view: [-12.5, -12, 370, 308]}, skel: OPEN, ceram: OPEN,
+  ref: {...BELT, view: [-12.5, -12, 370, 308]},
   dj: {view: [0, 0, 360, 280], disc: 94, pivot: [300, 62], tip: 182, rest: 5, start: 37, sweep: 13}
 };
-const LOOKS: Record<Exclude<DeckModel, "dj">, Look> = {ref: {color: "graphite", mat: "alu"}, skel: {color: "blanc", mat: "laque"}, ceram: {color: "noir", mat: "laque"}};
+const LOOKS: Record<Exclude<DeckModel, "dj">, Look> = {ref: {color: "graphite", mat: "alu"}};
 
 type Bag = {[k: string]: unknown};
 /** la platine choisie (rien de choisi : la référence) */
