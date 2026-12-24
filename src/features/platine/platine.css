@@ -258,10 +258,9 @@ html.vy-nomask .rg-press{display:none}
 @media (hover:hover) and (pointer:fine){.vyp-chip:hover{color:var(--ink)}}
 .dk-radio{display:flex;flex-wrap:wrap;gap:8px;margin:8px 20px 0}
 .dk-radio .tog{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}.dk-radio .tog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* couleurs pleines, jamais de contour (choix de Tao) : blanc = on peut appuyer, orange = en marche */
-.dk-radio .tog{background:var(--ink);color:var(--bg)}
+/* couleurs pleines, jamais de contour (choix de Tao) : fond noir et texte blanc = on peut appuyer, orange = en marche */
+.dk-radio .tog{color:var(--ink)}
 .dk-radio .tog.on{background:var(--cop);color:var(--on-cop)}
-@media (hover:hover) and (pointer:fine){.dk-radio .tog:not(.on):hover{background:var(--ink-soft)}}
 .dk-radio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
 /* ordinateur : la platine à gauche (elle reste en vue), les commandes et les pistes à droite — le bouton lecture n'est plus sous les onglets */
