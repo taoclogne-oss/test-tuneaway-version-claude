@@ -15,6 +15,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **« Je l'ai en vinyle » et « Wishlist vinyle » tout en bas de la Platine** (demande de Tao) : même liste que le Shop, sans y passer.
 - **Fin de face automatique** (demande de Tao) : bras levé et écarté, disque qui se soulève et tourne sur sa tranche, bras replacé puis descendu, musique. Mêmes durées qu'au lancement. Plus de bouton « Retourner le disque ». Platine pas à l'écran ou téléphone verrouillé : enchaînement direct.
 - **« Ailleurs », recherche** (avis de Tao) : le globe s'arrête pile sur la ville, puis seulement le genre s'affiche.
+- **30 grades** au lieu de 7, jusqu'à 100 000 XP (demande de Tao), noms compris par tous, paliers de plus en plus grands. Les écoutes au-delà de 1 500 comptent enfin toujours (`ph17:past`) : avant, l'XP baissait.
 - **Platine** : « Ranger » → « Playlist », « Vinyle » → « Shop » (avis de Tao). Les bacs personnels s'appellent « Playlists » partout ; l'onglet Bac garde son nom.
 - **Défi sur ordinateur** (avis de Tao) : le monde entier visible sans bouger la carte, plus de zoom automatique au premier clic, époques sur une ligne, boutons de fin centrés.
 - **Minuteur** (Platine, à côté de « Découverte ») : 10 à 90 min ; la musique s'arrête à la fin du morceau, jamais au milieu.

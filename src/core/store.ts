@@ -249,11 +249,24 @@ export function markViewed(al: Album) { const k = akey(al); if (!k || k === "|" 
 export interface LogEntry { k: string; t: number; a: string; al: string; cover: string | null; y: number | null; c: string | null; sc: string | null; g: string | null; /** identifiant et source du disque, pour le relancer sans le rechercher (absents des vieilles entrées) */ id?: string; src?: string | null }
 export interface PlayInfo { y?: number | null; c?: string | null; sc?: string | null; g?: string | null }
 let LOG: LogEntry[] = ld("log", []);
+/** le journal garde les 1 500 dernières écoutes ; des plus anciennes, on garde l'essentiel (sinon l'XP baisserait en écoutant) :
+    a = disques (empreinte courte), c = pays, d = décennies, g = genres et scènes */
+export const LOG_MAX = 1500;
+export interface Past { a: string[]; c: string[]; d: number[]; g: string[] }
+let PAST: Past = Object.assign({a: [], c: [], d: [], g: []}, ld<Partial<Past>>("past", {}));
+export const past = () => PAST;
+export function albumHash(k: string) { let h = 5381, g = 52711; for (let i = 0; i < k.length; i++) { const c = k.charCodeAt(i); h = (h * 33 ^ c) >>> 0; g = (g * 31 + c) >>> 0; } return h.toString(36) + (g % 1296).toString(36); }
+export function foldPast(p: Past, gone: readonly LogEntry[]): Past {
+  const a = new Set(p.a), c = new Set(p.c), d = new Set(p.d), g = new Set(p.g);
+  gone.forEach(e => { a.add(albumHash(e.k)); if (e.c) c.add(e.c); if (e.y) d.add(Math.floor(e.y / 10) * 10); const x = e.sc || e.g; if (x) g.add(x); });
+  return {a: [...a], c: [...c], d: [...d], g: [...g]};
+}
 export function logPlay(al: Album, info: PlayInfo) {
   const k = akey(al), now = Date.now();
   if (LOG.length && LOG[0].k === k && now - LOG[0].t < 3 * 3600e3) return;   // même disque, même session : une seule entrée
   LOG.unshift({k, t: now, a: al.a, al: al.t, cover: al.cover || null, y: info.y || null, c: info.c || null, sc: info.sc || null, g: info.g || null, ...(al.id ? {id: String(al.id), src: al.src || null} : {})});
-  LOG = LOG.slice(0, 1500); sv("log", LOG); emit("log");
+  if (LOG.length > LOG_MAX) { PAST = foldPast(PAST, LOG.slice(LOG_MAX)); LOG = LOG.slice(0, LOG_MAX); sv("past", PAST); }
+  sv("log", LOG); emit("log");
 }
 export const log = () => LOG;
 /** les derniers disques différents */

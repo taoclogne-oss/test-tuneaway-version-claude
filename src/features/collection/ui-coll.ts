@@ -22,7 +22,7 @@ import {setCrackle} from "../platine/player";
 import {finishPicker} from "../platine/finish-panel";
 import {openPressage} from "../platine/vinyl-panel";
 import {drawHearts} from "../hearts/ui-hearts";
-import {myProgress, XP_RULES, GRADES} from "./progress";
+import {myProgress, XP_RULES, GRADES, tierOf} from "./progress";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
@@ -89,13 +89,13 @@ function profileCard() {
   top.append(avatar(), who, btn("pill", T("Modifier"), () => editProfile()));
   c.appendChild(top);
   if (p.bio) c.appendChild(el("p", "pbio", p.bio));
-  const gr = el("div", "pgrade"); gr.append(el("span", "kick", T("Grade")), el("span", "gbadge g" + g.grade.i, T(g.grade.name)));
+  const gr = el("div", "pgrade"); gr.append(el("span", "kick", T("Grade")), el("span", "gbadge g" + g.grade.tier, T(g.grade.name)));
   const inf = btn("pinfo", null, () => xpSheet(true)); inf.innerHTML = ICON.info; inf.append(el("span", "", T("Infos"))); inf.setAttribute("aria-label", T("Voir tous les grades")); gr.appendChild(inf);
   c.appendChild(gr);
   /* tableau de bord : chiffres géants + micro-libellés (rien d'inventé : tout vient de l'activité réelle) */
   const stats = el("div", "pstats");
   ([[g.xp.toLocaleString(locale()), "XP"], [String(g.a.countries), T("Pays")], [String(g.variety), T("Variété /100")]] as const)
-    .forEach(([v, l]) => { const s = el("div", "pstat"); s.append(el("b", "", v), el("span", "", l)); stats.appendChild(s); });
+    .forEach(([v, l]) => { const s = el("div", "pstat" + (v.length > 4 ? " long" : "")); s.append(el("b", "", v), el("span", "", l)); stats.appendChild(s); });
   c.appendChild(stats);
   const bar = el("div", "xpbar"), i = el("i"); i.style.width = Math.round(g.grade.pct * 100) + "%"; bar.appendChild(i); c.appendChild(bar);
   /* sous la barre : ce qu'il reste à gagner (à gauche) et le lien d'aide (à droite), sur une seule ligne */
@@ -107,7 +107,7 @@ function profileCard() {
 }
 /** grades et XP ; gradesFirst = ouverte depuis « Infos » : la liste des grades en haut */
 function xpSheet(gradesFirst = false) {
-  const g = myProgress(), root = el("div", "sh-pad");
+  const g = myProgress(), root = el("div", "sh-pad xpsh");
   root.append(el("div", "kick", T("Grade de collectionneur")), el("h2", "sh-h", T(g.grade.name) + " · " + g.xp.toLocaleString(locale()) + " XP"));
   const how = el("div"), ranks = el("div"); root.append(...(gradesFirst ? [ranks, how] : [how, ranks]));
   if (gradesFirst) how.appendChild(sec("", T("Comment gagner de l'XP")));
@@ -115,11 +115,13 @@ function xpSheet(gradesFirst = false) {
   const t = el("div", "xprules");
   XP_RULES.forEach(([k, pts, label]) => { const r = el("div", "xprule"); r.append(el("span", "", T(label)), el("b", "", "+" + pts), el("i", "", String(g.a[k]))); t.appendChild(r); });
   how.appendChild(t);
+  if (g.grade.next) ranks.appendChild(el("p", "fine", T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)})));
   ranks.appendChild(sec("", T("Les grades"), GRADES.length));
-  const gl = el("div", "glist"); GRADES.forEach(([n, x], k) => { const r = el("div", "grow" + (k === g.grade.i ? " on" : k < g.grade.i ? " done" : "")); r.append(el("span", "gbadge g" + k, T(n)), el("i", "", k === g.grade.i ? T("Ton grade") : (k < g.grade.i ? "✓ " : "") + x.toLocaleString(locale()) + " XP")); gl.appendChild(r); });
+  const gl = el("div", "glist"); GRADES.forEach(([n, x], k) => { const r = el("div", "grow" + (k === g.grade.i ? " on" : k < g.grade.i ? " done" : "")); r.append(el("em", "", String(k + 1)), el("span", "gbadge g" + tierOf(k), T(n)), el("i", "", k === g.grade.i ? T("Ton grade") : (k < g.grade.i ? "✓ " : "") + x.toLocaleString(locale()) + " XP")); gl.appendChild(r); });
   ranks.appendChild(gl);
   root.appendChild(el("p", "fine", T("Variété musicale (0 à 100) : nombre de pays, de décennies, de genres et de familles de genres que tu as explorés.")));
   openSheet(root, {tall: true, closeButton: true});
+  if (gradesFirst && g.grade.i > 5) requestAnimationFrame(() => { const on = gl.querySelector<HTMLElement>(".grow.on"), s = document.getElementById("sheet"); if (on && s) s.scrollTop += on.getBoundingClientRect().top - s.getBoundingClientRect().top - s.clientHeight * .4; });   // 30 grades : la liste s'ouvre sur le tien
 }
 /** photo choisie → petite image carrée de 256 px (JPEG), gardée sur le téléphone */
 export function squarePhoto(file: Blob, size = 256): Promise<string> {
@@ -217,7 +219,7 @@ let jumpTo: Shelf | null = null;
 function drawPass(b: HTMLElement) {
   const g = myProgress(), ex = explore();
   const card = el("section", "passport");
-  const id = el("div", "pp-id"); const who = el("div"); who.append(el("span", "kick", T("Passeport Tuneaway")), el("b", "", SET.name || T("Collectionneur")), el("span", "gbadge g" + g.grade.i, T(g.grade.name)));
+  const id = el("div", "pp-id"); const who = el("div"); who.append(el("span", "kick", T("Passeport Tuneaway")), el("b", "", SET.name || T("Collectionneur")), el("span", "gbadge g" + g.grade.tier, T(g.grade.name)));
   id.append(avatar("avatar"), who); card.appendChild(id);
   const big = el("div", "pbig four");
   [[g.a.countries, T("pays")], [g.a.genres, T("genres")], [g.a.decades, T("décennies")], [g.a.flights, T("vols")]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", String(l))); big.appendChild(d); });

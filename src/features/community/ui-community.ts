@@ -27,7 +27,7 @@ const searchAny = searchAlbumsAny as unknown as (q: string) => Promise<Album[]>;
 export const noteText = (n: number) => fmtNum(n);
 const when = (t: number) => { const d = Math.round((Date.now() - t) / 864e5); return d < 1 ? T("aujourd'hui") : d === 1 ? T("hier") : d < 31 ? T("il y a {0} j", {0: d}) : new Date(t).toLocaleDateString(locale(), {day: "numeric", month: "short", year: "numeric"}); };
 /** mon identité d'auteur, telle qu'elle voyage dans un lien */
-export function myBy(): ReviewBy { const g = myProgress(); return {name: SET.name || T("Anonyme"), grade: g.grade.name, gi: g.grade.i, v: g.variety}; }
+export function myBy(): ReviewBy { const g = myProgress(); return {name: SET.name || T("Anonyme"), grade: g.grade.name, gi: g.grade.tier, v: g.variety}; }
 
 type Filter = "pub" | "all" | "mine" | "in";
 let V: HTMLElement | null = null, filter: Filter | null = null;

@@ -38,10 +38,29 @@ describe("progression : XP, grades, variété, tampons", () => {
     expect(a).toMatchObject({albums: 2, countries: 3, decades: 2, genres: 3, flights: 2, vinyls: 1});
     expect(pr.xpOf(a)).toBe(2 * 10 + 3 * 25 + 2 * 15 + 3 * 20 + 15 + 2 * 20 + 10 + 2 * 3 + 3);
     expect(pr.gradeOf(0).name).toBe("Débutant");
-    expect(pr.gradeOf(150).name).toBe("Initié");
-    expect(pr.gradeOf(6000)).toMatchObject({name: "Audiophile Légendaire", next: null, pct: 1});
-    const g = pr.gradeOf(275); expect(g.next).toBe("Amateur éclairé"); expect(g.need).toBe(125); expect(g.pct).toBeCloseTo(.5);
-    expect(pr.GRADES.map(x => x[0])).toEqual(["Débutant", "Initié", "Amateur éclairé", "Confirmé", "Digger", "Expert", "Audiophile Légendaire"]);
+    expect(pr.gradeOf(100).name).toBe("Curieux");
+    expect(pr.gradeOf(100000)).toMatchObject({name: "Immortel", next: null, pct: 1, tier: 6});
+    const g = pr.gradeOf(175); expect(g.next).toBe("Auditeur"); expect(g.need).toBe(75); expect(g.pct).toBeCloseTo(.5);
+  });
+
+  it("30 grades jusqu'à 100 000 XP : paliers toujours plus grands, noms uniques, couleurs acceptées par la base (0 à 6)", async () => {
+    const {pr} = await freshColl(), xp = pr.GRADES.map(x => x[1]), steps = xp.slice(1).map((x, i) => x - xp[i]);
+    expect([xp.length, xp[0], xp.at(-1), new Set(pr.GRADES.map(x => x[0])).size]).toEqual([30, 0, 100000, 30]);
+    steps.forEach((s, i) => { if (i) expect(s).toBeGreaterThan(steps[i - 1]); });
+    expect(pr.GRADES.every(x => x[0].length <= 30)).toBe(true);                                       // colonne « grade » de la base
+    const tiers = pr.GRADES.map((_x, i) => pr.tierOf(i)); expect([tiers[0], tiers.at(-1), new Set(tiers).size]).toEqual([0, 6, 7]);
+  });
+
+  it("au-delà de 1 500 écoutes, les anciennes comptent toujours : l'XP ne baisse jamais en écoutant", async () => {
+    const log = Array.from({length: 1500}, (_, i) => ({k: "a|" + i, t: 1000 - i, a: "A", al: "" + i, cover: null, y: 1990, c: "FR", sc: null, g: null}));
+    Object.assign(log[1499], {y: 1964, c: "BR", sc: "bossa"});                                        // la plus ancienne, seule de son pays
+    localStorage.setItem("ph17:log", JSON.stringify(log));
+    const {pr, st} = await freshColl(), before = pr.myProgress();
+    st.logPlay({t: "Neuf", a: "Z"} as never, {y: 1990, c: "FR"});
+    const now = pr.myProgress();
+    expect(st.log().length).toBe(1500); expect(now.a).toMatchObject({albums: 1501, countries: before.a.countries, decades: before.a.decades, genres: before.a.genres});
+    st.logPlay({t: "1499", a: "a"} as never, {y: 1964, c: "BR"});                                     // réécouté : ne compte pas deux fois
+    expect(pr.myProgress().a.albums).toBe(1501);
   });
 
   it("variété (0 à 100) et tampons gagnés par des actions réelles", async () => {
@@ -63,7 +82,7 @@ describe("écran Collection", () => {
     ui.showColl();
     expect(V.querySelector(".pcard .gbadge")!.textContent).toBe("Débutant");
     (V.querySelector(".pgrade .pinfo") as HTMLButtonElement).click();                                 // « Infos » : tous les grades, en haut de la fiche
-    expect([...sheet().querySelectorAll(".glist .gbadge")].map(b => b.textContent)).toEqual(["Débutant", "Initié", "Amateur éclairé", "Confirmé", "Digger", "Expert", "Audiophile Légendaire"]);
+    expect([...sheet().querySelectorAll(".glist .gbadge")].map(b => b.textContent)).toEqual(["Débutant", "Curieux", "Auditeur", "Amateur", "Habitué", "Passionné", "Explorateur", "Connaisseur", "Chineur", "Mélomane", "Collectionneur", "Spécialiste", "Grand collectionneur", "Expert", "Grand expert", "Virtuose", "Maître", "Grand maître", "Champion", "Disque d'argent", "Disque d'or", "Disque de platine", "Disque de diamant", "Star", "Superstar", "Icône", "Idole", "Légende", "Légende vivante", "Immortel"]);
     expect(sheet().querySelector(".grow.on i")!.textContent).toBe("Ton grade");
     expect(sheet().querySelector(".glist")!.compareDocumentPosition(sheet().querySelector(".xprules")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     (V.querySelector(".pcard .pill") as HTMLButtonElement).click();
