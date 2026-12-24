@@ -62,6 +62,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Autres platines** (24/12, demande de Tao) : 6 dessins proposés, `../prototype-platines/platines-6-modeles.png` (source `tools/platines/modeles.js`) : plateau d'or, argent et laque rouge, piano noir, cuivre massif, ligne pure, ardoise et émail. Même gabarit que l'appli (disque, bras E1, boutons). Rien dans l'appli : choix de Tao attendu.
 - **Platines style Audio-Technica** (24/12, « Fais style audiotecnika ») : 6 dessins, `../prototype-platines/platines-style-audio-technica.png` (`AUDIO` dans `tools/platines/modeles.js`) : noir total, cristal, DJ noire, DJ argent, palissandre, halo. Rien dans l'appli : choix de Tao attendu.
 - **Platines façon Rega Planar** (24/12) : 6 dessins, `../prototype-platines/platines-facon-rega.png` (`REGA` dans `tools/platines/modeles.js`) : Planar 3 noire, blanche, RS, Planar 6, Planar 8, Planar 10/Naia. Rien dans l'appli : choix de Tao attendu.
+- **Rega fidèles, sans boutons** (24/12, « enlève les boutons, fais exactement les mêmes platines ») : `tools/platines/rega.js` (`?s=vrai`, `&nu=1` = sans disque), proportions relevées sur des photos de dessus : disque plus grand (rayon 121,5 au lieu de 104), pivot 304,71, bras droit de 200. Images `../prototype-platines/rega-fideles.png` et `rega-fideles-sans-disque.png`. Rien dans l'appli : choix de Tao attendu.
 
 ## Prochain tour
 1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
