@@ -286,5 +286,6 @@ function updTime() {
   R.bar.style.width = (f * 100).toFixed(2) + "%"; R.t1.textContent = fmtTime(t); R.t2.textContent = fmtTime(d || 30);
   if (!P.sides[P.side] || !R.deck) return;
   const down = P.state === "playing" || P.state === "paused" || P.state === "starting";
-  R.deck.style.setProperty("--arm", armAngle(down, P.state === "starting" ? 0 : sideProgress(P, t, d)) + "deg");
+  /* posé sur le bras seul : sur la platine entière, ses 200 éléments étaient recalculés 4 fois par seconde (micro-saccades) */
+  R.deck.querySelector<SVGElement>(".rg-arm")?.style.setProperty("--arm", armAngle(down, P.state === "starting" ? 0 : sideProgress(P, t, d)) + "deg");
 }

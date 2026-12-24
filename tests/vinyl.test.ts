@@ -42,6 +42,11 @@ describe("pressage du vinyle", () => {
 });
 
 describe("disque liquide : la physique, disque posé à plat", () => {
+  it("le temps ralentit en douceur jusqu'à l'arrêt complet (jamais de coupure)", async () => {
+    const {ease} = await import("../src/features/platine/liquid-core"); let p = ease(0); expect(p).toBe(1);
+    for (let t = .05; t < 8; t += .05) { const e = ease(t); expect(e).toBeLessThanOrEqual(p); expect(p - e).toBeLessThan(.02); p = e; }
+    expect(p).toBe(0);
+  });
   const rnd = () => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
   it.each(["FINE", "LITE"] as const)("%s — liquide dispersé, volume gardé, entraîné par le disque, calme à l'arrêt", async q => {
     const m = await import("../src/features/platine/water"), w = new m.Water(m[q], rnd()); let a = 0;
@@ -49,12 +54,14 @@ describe("disque liquide : la physique, disque posé à plat", () => {
     /** quarts du disque où il y a de l'air : rien ne « tombe » d'un côté */
     const quarters = () => { const s = new Set<number>(); for (let k = 0; k < 720; k++) { const t = k * Math.PI / 360; for (let r = .4; r < .88; r += .04) if (w.at(Math.cos(t) * r, Math.sin(t) * r) < .3) s.add(Math.floor(k / 180)); } return s.size; };
     const air = w.stats().air; expect(air).toBeGreaterThan(.2); expect(air).toBeLessThan(.36);
-    run(.5, 0); expect(w.energy()).toBeLessThan(.12);
+    run(.5, 0); expect(w.energy()).toBeLessThan(.25);
     run(.1, 3.49); expect(w.energy()).toBeGreaterThan(.8);                    // départ : le liquide reste en arrière
     run(2.5, 3.49); expect(w.energy()).toBeLessThan(.4);                        // puis il est entraîné
     run(3, 4.71); expect(quarters()).toBeGreaterThanOrEqual(3);
     run(.1, 0); expect(w.energy()).toBeGreaterThan(.8);                       // arrêt : il continue sur sa lancée
-    run(3, 0); expect(w.energy()).toBeLessThan(.08);
+    const slow = [w.energy()]; for (let k = 0; k < 4; k++) { run(.8, 0); slow.push(w.energy()); }
+    slow.forEach((e, k) => { if (k) expect(e).toBeLessThan(slow[k - 1]); });       // de plus en plus lent…
+    expect(slow[1]).toBeGreaterThan(.3); expect(slow[4]).toBeLessThan(.25);   // … sans s'arrêter net
     w.push(0, .6, 5, 0, .5); run(.4, 0);
     expect(Math.abs(w.stats().air - air)).toBeLessThan(.02);
     for (const b of w.bubbles) { const d = Math.hypot(b.x, b.y); expect(d > m.IN && d < m.OUT).toBe(true); }

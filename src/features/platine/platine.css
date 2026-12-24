@@ -29,9 +29,22 @@
 .tt-speed{font:500 var(--fs-2xs) var(--mono);letter-spacing:1.5px;fill:var(--tt-ink)}
 .tt-armshadow{fill:none;stroke:var(--tt-armshadow);stroke-width:4;stroke-linecap:round;filter:blur(2px)}
 .tt-weight{fill:var(--tt-metal)}
-.tt-tube{fill:none;stroke:var(--tt-arm);stroke-width:3.2;stroke-linecap:round}
-.tt-pivot{fill:var(--tt-base);stroke:var(--tt-arm);stroke-width:1.5}
-.tt-shell{fill:var(--tt-arm)}
+.tt-tube,.tt-tubeo,.tt-tubelo,.tt-lifto{fill:none;stroke-linecap:round}
+.tt-tube{stroke:var(--tt-arm);stroke-width:4.2}
+.tt-tubeo,.tt-lifto{stroke:rgba(0,0,0,.6);stroke-width:5.3}
+.tt-tubelo{stroke:rgba(0,0,0,.3);stroke-width:1.5}
+.tt-yoke{fill:var(--tt-base);stroke:rgba(255,255,255,.18);stroke-width:.6}
+.tt-cap{fill:var(--tt-metal);stroke:rgba(0,0,0,.55);stroke-width:.7}
+.tt-capring{fill:none;stroke:rgba(0,0,0,.4);stroke-width:.6}
+.tt-groove{fill:none;stroke:rgba(0,0,0,.5);stroke-width:.7}
+.tt-dial{fill:#17181b}
+.tt-dialtick{stroke:rgba(255,255,255,.85);stroke-width:.55}
+.tt-tinyscrew circle{fill:var(--tt-metal);stroke:rgba(0,0,0,.6);stroke-width:.5}
+.tt-tinyscrew path{fill:none;stroke:rgba(0,0,0,.65);stroke-width:.55}
+.tt-slit{stroke:rgba(0,0,0,.7);stroke-width:1.5;stroke-linecap:round}
+.tt-stylus{stroke:#f4f4f5;stroke-width:.9;stroke-linecap:round}
+.tt-knurl{fill:none;stroke:var(--tt-metal);stroke-opacity:.5;stroke-width:3.4;stroke-dasharray:.7 1.1}
+.tt-shell{fill:var(--tt-arm);stroke:rgba(0,0,0,.55);stroke-width:.6}
 .tt-cart{fill:var(--tt-accent)}
 /* platine DJ : matières, commandes, graduations */
 .tt-screw circle{fill:var(--tt-base);stroke:var(--tt-screw);stroke-width:.8}
@@ -52,15 +65,16 @@
 .tt-fader{fill:var(--tt-metal);stroke:rgba(0,0,0,.45);stroke-width:.7}
 .tt-fadermark{stroke:#111;stroke-width:1}
 .tt-target{fill:var(--tt-metal)}
-.tt-ridge{stroke:rgba(0,0,0,.35);stroke-width:.7}
-.tt-tubehi{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.7;stroke-linecap:round}
+.tt-ridge{fill:none;stroke:rgba(0,0,0,.45);stroke-width:.55}
+.tt-tubehi{fill:none;stroke:rgba(255,255,255,.8);stroke-width:.8;stroke-linecap:round}
 /* zones tactiles des vraies commandes (START/STOP, 33, 45), posées sur le dessin */
 .tt-hit{position:absolute;z-index:3;border-radius:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tt-hit:active{background:rgba(255,255,255,.06)}
 .tt-hit.ss{left:1%;top:83%;width:13.5%;height:17%}
 .tt-hit.k33{left:14.5%;top:86%;width:6.7%;height:14%}
 .tt-hit.k45{left:21.2%;top:86%;width:6.7%;height:14%}
-.tt-lift{stroke:var(--tt-arm);stroke-width:2;stroke-linecap:round}
+.tt-lift{fill:none;stroke:var(--tt-arm);stroke-width:1.7;stroke-linecap:round}
+.tt-lifto{stroke-width:2.9}
 /* Disque : deux couches pour que rien n'écrase la rotation.
    · .rg-flip  = position sur le plateau + animation « retourner le disque » ;
    · .rg-disc  = UNIQUEMENT la rotation 33 tours (jamais d'autre transform).

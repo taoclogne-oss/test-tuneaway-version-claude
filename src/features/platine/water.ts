@@ -3,7 +3,8 @@
    Une chambre très fine, presque pleine de liquide, avec des poches d'air. Vue de dessus : la gravité appuie le liquide
    sur le disque, elle ne le tire donc vers aucun bord. Ce qui le fait bouger :
    · l'inertie : au départ le liquide reste sur place et le disque glisse dessous ; à l'arrêt il continue sur sa lancée ;
-   · le frottement des deux faces, qui finit par l'entraîner avec le disque ;
+   · le frottement des deux faces, qui finit par l'entraîner avec le disque (à l'arrêt, il est faible : le liquide met
+     plusieurs secondes à se calmer) ;
    · la force centrifuge (∝ vitesse²) : le liquide va vers le bord, l'air vers le centre — plus fort en 45 qu'en 33 ;
    · une platine jamais parfaitement de niveau : un léger va-et-vient à chaque tour ;
    · une chambre jamais parfaitement régulière : l'air préfère les endroits un peu plus épais, il reste donc dispersé en
@@ -14,7 +15,7 @@
    ===================================================================== */
 export const IN = .325, OUT = .9;
 export const FINE = 80, LITE = 60;
-export const FLAT = {drag: 2.4, airDrag: 7, spin: .025, tilt: .9, sigma: .008, iter: 18, over: 1.75, sharp: .2, wells: .9, slide: .05};
+export const FLAT = {drag: 2.4, airDrag: 7, coast: .85, airCoast: 2.4, spin: .025, tilt: .9, sigma: .008, iter: 18, over: 1.75, sharp: .2, wells: .9, slide: .05};
 const TAU = Math.PI * 2;
 export interface Bubble { x: number; y: number; r: number; to: number }
 
@@ -102,18 +103,18 @@ export class Water {
     for (const e of cells) { const q = (nx[e + 1] - nx[e - 1] + ny[e + N] - ny[e - N]) / (2 * this.dx), lim = .7 / this.dx; k[e] = vol[e] > .3 ? Math.max(-lim, Math.min(lim, q)) : 0; }
   }
   private forces(h: number, w: number, a: number) {
-    const {N, c, u, v, u2, v2, wu, wv, k, cells, dx, fx, fy} = this, cf = FLAT.spin * w * w, tx = FLAT.tilt * Math.cos(1 - a) * (w ? 1 : 0), ty = FLAT.tilt * Math.sin(1 - a) * (w ? 1 : 0), sg = Math.min(FLAT.sigma, .15 * dx * dx * dx / h / h) / dx;            // bornée : reste stable avec un pas long
+    const {N, c, u, v, u2, v2, wu, wv, k, cells, dx, fx, fy} = this, kl = w ? FLAT.drag : FLAT.coast, ka = w ? FLAT.airDrag : FLAT.airCoast, cf = FLAT.spin * w * w, tx = FLAT.tilt * Math.cos(1 - a) * (w ? 1 : 0), ty = FLAT.tilt * Math.sin(1 - a) * (w ? 1 : 0), sg = Math.min(FLAT.sigma, .15 * dx * dx * dx / h / h) / dx;            // bornée : reste stable avec un pas long
     for (const e of cells) {
       const x = this.px[e], y = this.py[e];
       if (wu[e]) {
         const X = x - dx / 2, vv = (v[e] + v[e - 1] + v[e + N] + v[e + N - 1]) * .25, f = (c[e] + c[e - 1]) * .5;
         const q = this.vel(u, wu, X - u[e] * h, y - vv * h, 0, .5) + h * (f * (cf * X + tx + fx[e]) - sg * (k[e] + k[e - 1]) * .5 * (c[e] - c[e - 1]));
-        u2[e] = q * (1 - h * (FLAT.airDrag + (FLAT.drag - FLAT.airDrag) * f));
+        u2[e] = q * (1 - h * (ka + (kl - ka) * f));
       } else u2[e] = 0;
       if (wv[e]) {
         const Y = y - dx / 2, uu = (u[e] + u[e + 1] + u[e - N] + u[e - N + 1]) * .25, f = (c[e] + c[e - N]) * .5;
         const q = this.vel(v, wv, x - uu * h, Y - v[e] * h, .5, 0) + h * (f * (cf * Y + ty + fy[e]) - sg * (k[e] + k[e - N]) * .5 * (c[e] - c[e - N]));
-        v2[e] = q * (1 - h * (FLAT.airDrag + (FLAT.drag - FLAT.airDrag) * f));
+        v2[e] = q * (1 - h * (ka + (kl - ka) * f));
       } else v2[e] = 0;
     }
     for (const [px, py, vx, vy, r] of this.todo) for (const e of cells) { const d = Math.hypot(this.px[e] - px, this.py[e] - py); if (d < r) { const f = 1 - d / r; if (wu[e]) u2[e] += vx * f; if (wv[e]) v2[e] += vy * f; } }

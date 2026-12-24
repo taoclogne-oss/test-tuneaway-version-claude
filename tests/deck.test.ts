@@ -123,7 +123,7 @@ describe("écran Platine", () => {
     (V.querySelector(".pp") as HTMLButtonElement).click();
     expect(deck.classList.contains("spin")).toBe(true);           // le plateau tourne tout de suite
     expect(deck.classList.contains("cue-up")).toBe(true);         // bras levé pendant le pivot
-    expect((deck as HTMLElement).style.getPropertyValue("--arm")).toBe("31deg");
+    expect((deck.querySelector(".rg-arm") as SVGElement).style.getPropertyValue("--arm")).toBe("31deg");
     vi.advanceTimersByTime(pl.ARM_SWING_MS);
     expect(deck.classList.contains("cue-up")).toBe(false);        // le diamant descend…
     expect(eng.loaded).toBeNull();                                // …toujours pas de son

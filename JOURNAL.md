@@ -40,6 +40,8 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - **Bouton « Pressage » bloqué pendant la lecture** : le coin invisible du bras le recouvrait aux deux tiers. Corrigé (site principal aussi).
 - **Disque liquide** (24/12, essai demandé par Tao) : Collection › Réglages › Style du disque › Liquide, ou Platine › bouton rond. 1re version refusée (« lampe à lave »). 2e version (à moitié rempli, gravité vers le bas de l'écran) refusée : le disque est posé À PLAT. 3e version d'après sa photo verte : chambre presque pleine, poches d'air arrondies et petites bulles dispersées ; reste en arrière au départ, est entraîné, continue sur sa lancée à l'arrêt, suit le doigt ; grille plus légère toute seule sur un téléphone lent. Validée par Tao et publiée sur le site principal le 24/12.
 - **Le disque en grand dans les Réglages**, sous la platine, avec Style et Couleur (demande de Tao, publié aussi sur le site principal).
+- **Disque liquide : micro-saccades et arrêt** (24/12, demande de Tao) : le liquide est calculé à part de la page ; à la pause il continue sur son élan et ralentit peu à peu (~11 s). Essayé avec et sans calcul à part. Mesure sur le PC de Tao : trop irrégulière pour chiffrer le gain (des images sautées aussi SANS liquide, 9 à 11 en 18 s) → son avis tranche.
+- **Bras de la platine redessiné** (24/12, demande de Tao) : contrepoids moleté et gradué, articulation vissée, tube en S, porte-cellule ajouré, repose-doigt, socle gradué, support de repos. Regardé en noir, argent, blanc et noyer.
 
 ## Essayé puis abandonné
 - Préparer les pistes du disque affiché dans le Bac : le délai réel n'est que de 0,8 s en plus du bras ; pas la peine d'ajouter des demandes à Apple.
@@ -51,6 +53,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Découverte : l'enchaînement des disques écran verrouillé ; minuteur écran verrouillé.
 - Ouverture rapide (nouveau service worker) : essayée avec Edge, pas sur Safari.
 - Bouton retour : un vrai Android ; sur iPhone, le glissement depuis le bord gauche.
+- Disque liquide : fluidité et chauffe ; arrêt progressif.
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; aussi Shop, Communauté, Passeport et une fiche de scène.
 
 ## À décider par Tao
