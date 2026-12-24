@@ -27,9 +27,9 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Texte « très grand » : regardé sur Atlas, Bac, Platine, Réglages ; pas encore sur Shop, Communauté et les fiches.
 
 ## À décider par Tao
-- Créer le dépôt vide « test-2 » (un seul bouton) : sans lui, rien ne peut être mis en ligne.
+- (rien pour l'instant)
 
 ## Prochain tour
-1. Dès que le dépôt existe : `bash tools/publier.sh`, puis vérifier https://tuneaway.github.io/test-2/ (isolation active).
+1. En ligne : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (publier : `bash tools/publier.sh`).
 2. Finir le tour des écrans en « très grand ».
 3. Vitesse (un seul gros fichier de 947 ko, 374 ko compressé), affichage sur ordinateur, « ? » du passeport à revoir à l'écran.

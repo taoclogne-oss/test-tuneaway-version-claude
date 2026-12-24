@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# TEST 2 : vérifie puis publie sur https://tuneaway.github.io/test-2/ (dépôt tuneaway/test-2 SEULEMENT).
+# TEST 2 : vérifie puis publie sur https://taoclogne-oss.github.io/test-tuneaway-version-claude/ (dépôt taoclogne-oss/test-tuneaway-version-claude SEULEMENT).
 #   main = le code · gh-pages = le site construit. Usage : bash tools/publier.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-case "$(git remote get-url origin)" in *tuneaway/test-2.git) ;; *) echo "Mauvais dépôt : on arrête."; exit 1;; esac
+case "$(git remote get-url origin)" in *taoclogne-oss/test-tuneaway-version-claude.git) ;; *) echo "Mauvais dépôt : on arrête."; exit 1;; esac
 [ -z "$(git status --porcelain)" ] || { echo "Changements non commités : on arrête."; exit 1; }
 SRC=$(git rev-parse --short HEAD)
 npx tsc --noEmit & A=$!
@@ -23,4 +23,4 @@ PARENT=$(git rev-parse -q --verify gh-pages || true)
 C=$(git commit-tree "$TREE" ${PARENT:+-p $PARENT} -m "Test 2 en ligne ($SRC)")
 git update-ref refs/heads/gh-pages "$C"
 git push -q origin main gh-pages
-echo "Publié : https://tuneaway.github.io/test-2/ ($SRC)"
+echo "Publié : https://taoclogne-oss.github.io/test-tuneaway-version-claude/ ($SRC)"

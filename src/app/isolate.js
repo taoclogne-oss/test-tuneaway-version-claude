@@ -1,5 +1,5 @@
 /* TEST 2 : DONNÉES À PART. Injecté tout en haut de index.html (vite.config.ts), avant tout le reste.
-   Les trois versions de Tuneaway sont sur tuneaway.github.io : le navigateur leur donne la même mémoire.
+   Cette version partage son adresse (taoclogne-oss.github.io) avec l'ancien site /vinyle/ : le navigateur leur donne la même mémoire.
    Ici, chaque clé est rangée sous « t2: » : la vraie app (ph17:…, ph17auth:…) n'est ni lue, ni changée, ni effacée.
    Place limitée à 1,2 million de caractères : cette version ne peut pas remplir la mémoire de la vraie app.
    Quand c'est plein, les copies de recherche partent d'abord ; jamais tes données (ph17:…). */

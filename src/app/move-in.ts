@@ -9,6 +9,7 @@
    Ce module est importé EN PREMIER par main.ts : MOVING = vrai → l'app ne démarre pas,
    on range les données puis on recharge la page (sans le morceau « ph17move »).
    ===================================================================== */
+import {TEST2} from "./edition";
 export const OLD_ORIGIN = "https://taoclogne-oss.github.io";
 const RE = /[#&]ph17move=([zj])([A-Za-z0-9_-]*)/;
 
@@ -49,7 +50,7 @@ export function withoutMove(hash: string): string {
 const m = typeof location !== "undefined" ? RE.exec(location.hash) : null;
 export const MOVING = !!m;
 if (m) {
-  const ok = document.referrer.startsWith(OLD_ORIGIN + "/") && !hasLocal();
+  const ok = !TEST2 && document.referrer.startsWith(OLD_ORIGIN + "/") && !hasLocal();
   const done = () => { history.replaceState(null, "", location.pathname + location.search + withoutMove(location.hash)); location.reload(); };
   (ok ? decodeMove(m[1], m[2]).then(j => { applyMove(j); }) : Promise.resolve()).catch(() => { /* données illisibles : on démarre à vide */ }).then(done);
 }
