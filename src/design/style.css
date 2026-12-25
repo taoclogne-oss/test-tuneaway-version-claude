@@ -192,6 +192,7 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 #toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .38s var(--ease)}
 
 .phono img{display:block}
+.lgimg{border-radius:22.4%;box-shadow:0 0 0 1px rgba(255,255,255,.14)}   /* logo : liseré fin, visible seulement autour des fonds noirs */
 
 .sc-decs{display:flex;gap:6px;overflow-x:auto;padding:12px 20px 14px;scrollbar-width:none}
 .sc-decs::-webkit-scrollbar{display:none}

@@ -1,0 +1,22 @@
+/* choix du logo (Réglages, tuto d'installation) : pastilles .ttth de la platine, image carrée arrondie comme une icône */
+.lgprev{display:flex;justify-content:center;margin:10px 0 6px}
+.lgprev img{width:132px;height:132px}
+.lgset img,.lgline img{display:block;flex:none}
+.lgrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 20px 6px}
+.lgrow.lgc{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lgrow .ttth{min-width:0;padding:8px 0;white-space:normal;text-align:center;line-height:1.2;color:var(--ink);line-break:strict}
+/* noms plus longs que la case : 4 par ligne (petits écrans, allemand), jamais un mot coupé */
+@media (max-width:374px){.lgrow.lgc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:699px){:lang(de) .lgrow.lgc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:374px){:lang(de) .lgrow .ttth{font-size:12px}}
+@media (min-width:700px){.lgrow.lgs{grid-template-columns:repeat(8,minmax(0,1fr))}.lgrow.lgc{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.lgline{display:flex;align-items:center;gap:14px;padding:14px 0}
+.lgline b{flex:1;min-width:0;font-weight:650}
+.lgpick{border-bottom:1px solid var(--line)}
+.lgpick .lgset{padding-bottom:14px}
+.lgpick .lgrow,.lgpick .ttlab{margin-left:0;margin-right:0}
+.lgswap .lgprev img{width:96px;height:96px}
+.lgswap .inst-steps li{grid-template-columns:22px minmax(0,1fr);align-items:start}
+.lgswap .inst-steps li>i{line-height:1.6}
+.lgswap .inst-steps .pill{margin-top:12px}
+.lgpick .ttlab:first-child{margin-top:0}

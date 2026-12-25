@@ -12,7 +12,7 @@ import "./coll.css";
 import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast, sec, infoNote, emptyState, link} from "../../core/dom";
 import {supportUrl} from "../money/money";
 import {side, crates, newCrate, saveCrates, crateLink, toggleInCrate, weekStats, log, SET, saveSet, seenCount, clearSeen, onChange, akey,
-  owned, hearts, explore, profile, saveProfile, editionOf, exportData, checkBackup, importData, type Crate, type SharedCrate} from "../../core/store";
+  owned, hearts, explore, profile, saveProfile, editionOf, exportData, hasUserData, checkBackup, importData, type Crate, type SharedCrate} from "../../core/store";
 import {resolveItem, probe} from "../../services/data";
 import {SC, decLabel} from "../discovery/curation";
 import {COUNTRIES} from "../../data/countries";
@@ -20,6 +20,7 @@ import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
 import {setCrackle} from "../platine/player";
 import {finishPicker} from "../platine/finish-panel";
+import {logoPicker, openIconSwap} from "./logo-picker";
 import {vinylPicker} from "../platine/vinyl-panel";
 import {drawHearts} from "../hearts/ui-hearts";
 import {myProgress, XP_RULES, GRADES, tierOf} from "./progress";
@@ -28,7 +29,7 @@ import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
 import {langPicker} from "../../i18n/lang-picker";
 import {textPicker} from "../../app/text-size";
-import {isStandalone, openInstall, onComputer} from "../onboarding/install";
+import {isStandalone, openInstall, onComputer, platform} from "../onboarding/install";
 import {startTour} from "../onboarding/tour";
 import {accountReady, accountUser, onAccount} from "../account/account";
 import {drawAccount} from "../account/ui-account";
@@ -349,6 +350,10 @@ function drawSet(b: HTMLElement) {
   drawDiscogs(b, () => { if (NAV.view() === "coll" && tab === "set") showColl(); });   // compte Discogs (seulement si le relais existe)
   b.appendChild(sec("", T("Langue")));
   b.appendChild(langPicker());
+  /* le logo de l'app change tout de suite ; l'icône posée sur l'écran d'accueil d'un iPhone, elle, ne peut qu'être remplacée (guide) */
+  b.appendChild(sec("", T("Logo")));
+  b.appendChild(logoPicker({preview: true}));
+  if (platform() === "ios" && isStandalone()) row(T("Icône de l'écran d'accueil"), T("Mets ta couleur sur ton iPhone, sans rien perdre."), btn("pill", T("Changer"), () => openIconSwap({account: !!accountUser(), save: hasUserData() ? doExport : undefined})));
   /* prise en main : installer l'app, relancer la visite guidée */
   b.appendChild(sec("", T("Prise en main")));
   const pcI = onComputer(), instT = pcI ? T("Installer l'app sur l'ordinateur") : T("Installer l'app sur l'écran d'accueil");

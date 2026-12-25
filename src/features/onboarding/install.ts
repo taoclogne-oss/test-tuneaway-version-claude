@@ -10,6 +10,7 @@ import "./onboarding.css";
 import {el, btn, openSheet, closeSheet, toast, infoNote, ICON} from "../../core/dom";
 import {hasUserData} from "../../core/store";
 import {t as T, tk, nb} from "../../i18n/i18n";
+import {logoChoice} from "../collection/logo-picker";
 import {openGuide, guideSpots} from "./guide";
 
 export type Platform = "ios" | "android" | "other";
@@ -161,7 +162,8 @@ export function installView(o: {onDone?: () => void; again?: boolean} = {}): HTM
     if (b === "apple" && hasUserData()) more.appendChild(infoNote(T("Sur iPhone, l'app installée a sa propre mémoire."), nb(T("Tes disques, playlists et coups de cœur de Safari n'y passent pas tout seuls. Pour les retrouver : Collection › Réglages › Exporter mes données ici, puis Importer une sauvegarde dans l'app installée."))));
     /* « Lancer le tuto » : les mêmes étapes, une à la fois, avec un cadre orange sur l'endroit à toucher */
     const guide = guideSpots(b) ? btn((hasInstallPrompt() && b !== "apple" && b !== "safari" ? "big ghost" : "big cop") + " inst-guide", T("Lancer le tuto"), () => openGuide(b!)) : null;
-    box.append(top, ...(guide ? [guide] : []), list, more);
+    /* l'icône est prise par le téléphone au moment de l'installation : la couleur se choisit donc ici, avant */
+    box.append(top, ...(b === "pcother" ? [] : [logoChoice()]), ...(guide ? [guide] : []), list, more);
   };
   draw();
   return box;

@@ -9,6 +9,7 @@
    ===================================================================== */
 import "./onboarding.css";
 import {el, btn, openSheet, closeSheet} from "../../core/dom";
+import {logoImg} from "../../core/logo";
 import {ONB, saveOnb} from "../../core/store";
 import {SCENES10} from "../discovery/curation";
 import {WORLD} from "../../data/mondial";
@@ -45,7 +46,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     head(T("Bienvenue"), "Tuneaway");
     w.appendChild(el("div", "w-lab", T("Langue")));
     w.appendChild(langPicker(() => draw()));            // la langue d'abord : tout l'écran se traduit aussitôt
-    const hero = el("div", "w-hero"), im = new Image(); im.src = "favicon.svg?v=10"; im.alt = ""; im.width = im.height = 84; im.decoding = "async";
+    const hero = el("div", "w-hero"), im = logoImg(84);
     hero.append(im, el("p", "w-tag", T("La musique du monde, lieu par lieu, époque par époque, disque par disque.")));
     w.appendChild(hero);
     const ol = el("ol", "w-list");

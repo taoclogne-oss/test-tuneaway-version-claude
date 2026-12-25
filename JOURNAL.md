@@ -86,3 +86,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Non vérifié sur un vrai iPhone : le son des extraits, le clavier, le partage de l'image.
 - 25/12 (avis de Tao : « j'aime beaucoup ») : « Mes goûts » quitte l'Atlas et le Passeport ; une seule entrée, dans Collection sous le pseudo et l'XP, encadré sombre et discret. « Pas aujourd'hui » enlevé (inutile là). Recherche et extrait : un second essai automatique si le réseau rate, une seule demande à Deezer au lieu de trois. Bibliothèque vide : les deux boutons recentrés.
 - 25/12 (« Je garde tout ») : 359 questions de plus, 387 en tout, soit plus d'un an sans répétition. Code : `src/features/tastes/questions.ts`, traductions `src/i18n/dict/questions.ts`, sources et script `../questions-mes-gouts/` (`generer.mjs`). Mélangées : jamais le même thème à moins de 3 jours, 3 morceaux d'affilée au plus. Mesuré à 360 px dans les 6 langues : 4 lignes au plus, aucun mot coupé.
+
+## 25/12/2026 (soir) — logo planète-vinyle et couleur au choix (demande de Tao)
+- Repris du site principal (dépôt phono, dossier public/logos/ compris) : officiel = orange nuancé, 60 versions dans Réglages › Logo et dans le tuto d'installation. Le détail est dans phono/CLAUDE.md (« Logo au choix »).
+- Icônes : fabriquées dans phono (tools/logos/generer.mjs), puis copiées ici ; seuls le nom « Tuneaway 2 » et l'« id » des fiches changent.

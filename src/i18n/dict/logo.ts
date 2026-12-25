@@ -1,0 +1,31 @@
+/* choix du logo (Réglages, tuto d'installation) */
+import type {Dict} from "../i18n";
+export const LOGO: Dict = {
+  "Logo": ["Logo", "Logo", "Logo", "Logo", "ロゴ"],
+  "Uni": ["Plain", "Liso", "Einfarbig", "Tinta unita", "単色"],
+  "Nuancé": ["Shaded", "Matizado", "Schattiert", "Sfumato", "濃淡"],
+  "Dégradé": ["Gradient", "Degradado", "Verlauf", "Gradiente", "グラデーション"],
+  "Lumière": ["Glow", "Luz", "Licht", "Luce", "光"],
+  "Orange": ["Orange", "Naranja", "Orange", "Arancione", "オレンジ"],
+  "Rose": ["Pink", "Rosa", "Rosa", "Rosa", "ピンク"],
+  "Jaune": ["Yellow", "Amarillo", "Gelb", "Giallo", "イエロー"],
+  "Vert": ["Green", "Verde", "Grün", "Verde", "グリーン"],
+  "Turquoise": ["Turquoise", "Turquesa", "Türkis", "Turchese", "ターコイズ"],
+  "Bleu ciel": ["Sky blue", "Azul cielo", "Himmelblau", "Azzurro", "スカイブルー"],
+  "Bleu": ["Blue", "Azul", "Blau", "Blu", "ブルー"],
+  "Violet": ["Purple", "Violeta", "Violett", "Viola", "パープル"],
+  "Marron": ["Brown", "Marrón", "Braun", "Marrone", "ブラウン"],
+  "Gris": ["Grey", "Gris", "Grau", "Grigio", "グレー"],
+  "Changer la couleur": ["Change colour", "Cambiar el color", "Farbe ändern", "Cambia colore", "色を変える"],
+  "Ton icône": ["Your icon", "Tu icono", "Dein Symbol", "La tua icona", "あなたのアイコン"],
+  "Icône de l'écran d'accueil": ["Home screen icon", "Icono de la pantalla de inicio", "Symbol auf dem Home-Bildschirm", "Icona nella schermata Home", "ホーム画面のアイコン"],
+  "Mets ta couleur sur ton iPhone, sans rien perdre.": ["Put your colour on your iPhone without losing anything.", "Pon tu color en tu iPhone sin perder nada.", "Bring deine Farbe auf dein iPhone, ohne etwas zu verlieren.", "Metti il tuo colore sull'iPhone senza perdere nulla.", "何も失わずに、iPhoneのアイコンを好きな色に。"],
+  "Changer l'icône": ["Change the icon", "Cambiar el icono", "Symbol ändern", "Cambia l'icona", "アイコンを変える"],
+  "Exporte tes données et garde le fichier dans « Fichiers ».": ["Export your data and keep the file in “Files”.", "Exporta tus datos y guarda el archivo en «Archivos».", "Exportiere deine Daten und sichere die Datei in „Dateien“.", "Esporta i tuoi dati e salva il file in «File».", "データを書き出し、「ファイル」に保存します。"],
+  "Copie ce lien, puis ouvre-le dans Safari.": ["Copy this link, then open it in Safari.", "Copia este enlace y ábrelo en Safari.", "Kopiere diesen Link und öffne ihn in Safari.", "Copia questo link e aprilo in Safari.", "このリンクをコピーして、Safariで開きます。"],
+  "Copier le lien": ["Copy link", "Copiar enlace", "Link kopieren", "Copia link", "リンクをコピー"],
+  "Dans Safari : ≡ › Partager › Sur l'écran d'accueil › Ajouter. La nouvelle icône arrive à côté de l'ancienne.": ["In Safari: ≡ › Share › Add to Home Screen › Add. The new icon appears next to the old one.", "En Safari: ≡ › Compartir › Añadir a pantalla de inicio › Añadir. El icono nuevo aparece junto al antiguo.", "In Safari: ≡ › Teilen › Zum Home-Bildschirm › Hinzufügen. Das neue Symbol erscheint neben dem alten.", "In Safari: ≡ › Condividi › Aggiungi alla schermata Home › Aggiungi. La nuova icona appare accanto alla vecchia.", "Safariで：≡ › 共有 › ホーム画面に追加 › 追加。新しいアイコンが古いアイコンの隣に並びます。"],
+  "Ouvre-la et connecte-toi à ton compte : tes données reviennent.": ["Open it and sign in to your account: your data comes back.", "Ábrela e inicia sesión en tu cuenta: tus datos vuelven.", "Öffne es und melde dich bei deinem Konto an: Deine Daten sind wieder da.", "Aprila e accedi al tuo account: i tuoi dati tornano.", "開いてアカウントにログインすると、データが戻ります。"],
+  "Ouvre-la, puis Collection › Réglages › Importer : choisis ton fichier.": ["Open it, then Collection › Settings › Import: choose your file.", "Ábrela y ve a Colección › Ajustes › Importar: elige tu archivo.", "Öffne es, dann Sammlung › Einstellungen › Importieren: Wähle deine Datei.", "Aprila, poi Collezione › Impostazioni › Importa: scegli il tuo file.", "開いて、コレクション › 設定 › 読み込む からファイルを選びます。"],
+  "Vérifie que tout est là, puis supprime l'ancienne icône.": ["Check that everything is there, then delete the old icon.", "Comprueba que está todo y elimina el icono antiguo.", "Prüfe, ob alles da ist, und lösche dann das alte Symbol.", "Controlla che ci sia tutto, poi elimina la vecchia icona.", "すべて揃っているか確認してから、古いアイコンを削除します。"]
+};
