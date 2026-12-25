@@ -20,6 +20,7 @@ import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
 import {setCrackle} from "../platine/player";
 import {finishPicker} from "../platine/finish-panel";
+import {accentPicker} from "../../app/accent";
 import {logoPicker, openIconSwap} from "./logo-picker";
 import {vinylPicker} from "../platine/vinyl-panel";
 import {drawHearts} from "../hearts/ui-hearts";
@@ -354,6 +355,8 @@ function drawSet(b: HTMLElement) {
   b.appendChild(sec("", T("Logo")));
   b.appendChild(logoPicker({preview: true}));
   if (platform() === "ios" && isStandalone()) row(T("Icône de l'écran d'accueil"), T("Mets ta couleur sur ton iPhone, sans rien perdre."), btn("pill", T("Changer"), () => openIconSwap({account: !!accountUser(), save: hasUserData() ? doExport : undefined})));
+  b.appendChild(sec("", T("Couleur de l'appli")));
+  b.appendChild(accentPicker());
   /* prise en main : installer l'app, relancer la visite guidée */
   b.appendChild(sec("", T("Prise en main")));
   const pcI = onComputer(), instT = pcI ? T("Installer l'app sur l'ordinateur") : T("Installer l'app sur l'écran d'accueil");

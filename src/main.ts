@@ -10,6 +10,8 @@ import {applyPalette} from "./app/palette";
 applyPalette();   // prototypes de couleurs (?palette=…), avant le premier affichage
 import {applyVinyl} from "./features/platine/vinyl-style";
 applyVinyl(undefined, undefined, true);     // pressage du disque (ph17:vinyl-style)
+import {applyAccent} from "./app/accent";
+applyAccent();     // couleur de l'appli (SET.accent), avant le premier affichage
 import {applyLogo, adoptLogo} from "./core/logo";
 import {isStandalone} from "./features/onboarding/install";
 adoptLogo(isStandalone());

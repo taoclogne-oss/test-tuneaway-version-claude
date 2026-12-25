@@ -146,7 +146,7 @@ button.ed-row:active{background:var(--card)}
 /* pastille sur l'onglet Shop de la barre du bas */
 #tabs button{position:relative}
 .tabdot{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:0;background:var(--cop);color:var(--on-cop);font:700 var(--fs-meta)/16px var(--mono);font-style:normal;text-align:center}
-.shtab.alert i{background:var(--cop2);color:var(--on-cop)}
+.shtab.alert i{background:var(--cop);color:var(--on-cop)}
 .whead{display:flex;align-items:flex-start;gap:10px;margin:0 20px 6px}
 .whead .fine{margin:0;flex:1}
 .whead .pill{flex:none}

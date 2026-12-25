@@ -212,10 +212,10 @@ describe("écran Collection", () => {
     expect(document.documentElement.dataset.vy).toBeUndefined();
   });
 
-  it("réglages : langue, logo, puis « Prise en main » (tuto d'installation, relancer la visite guidée)", async () => {
+  it("réglages : langue, logo, couleur, puis « Prise en main » (tuto d'installation, relancer la visite guidée)", async () => {
     const {ui, V, calls} = await freshColl();
     ui.showColl("set");
-    expect([...V.querySelectorAll(".sec h2")].slice(0, 3).map(h => h.textContent)).toEqual(["Langue", "Logo", "Prise en main"]);
+    expect([...V.querySelectorAll(".sec h2")].slice(0, 4).map(h => h.textContent)).toEqual(["Langue", "Logo", "Couleur de l'appli", "Prise en main"]);
     const rows = [...V.querySelectorAll(".srow")];
     const inst = rows.find(r => r.querySelector("b")!.textContent === "Installer l'app sur l'ordinateur")!;   // les tests tournent « sur ordinateur »
     inst.querySelector<HTMLButtonElement>("button")!.click();

@@ -90,3 +90,4 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 ## 25/12/2026 (soir) — logo planète-vinyle et couleur au choix (demande de Tao)
 - Repris du site principal (dépôt phono, dossier public/logos/ compris) : officiel = orange nuancé, 60 versions dans Réglages › Logo et dans le tuto d'installation. Le détail est dans phono/CLAUDE.md (« Logo au choix »).
 - Icônes : fabriquées dans phono (tools/logos/generer.mjs), puis copiées ici ; seuls le nom « Tuneaway 2 » et l'« id » des fiches changent.
+- 25/12 (soir) : « Couleur de l'appli » dans Réglages, reprise de phono (voir phono/CLAUDE.md) : l'orange devient une des couleurs du logo, sauf le noir.

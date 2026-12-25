@@ -89,7 +89,7 @@
 .pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
 .pstat{display:flex;flex-direction:column;gap:6px;padding:14px 12px 12px;background:var(--card);min-width:0}
 .pstat b{font:800 var(--fs-num)/.9 var(--disp);letter-spacing:-.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pstat:first-child b{color:var(--cop)}
+.pstat:first-child b{color:var(--copt)}
 .pstat span{font:500 var(--fs-meta)/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 @media (max-width:380px){.pstat b{font-size:40px}.pstat.long b{line-height:36px}}
 /* passeport : les grands chiffres deviennent aussi des blocs */

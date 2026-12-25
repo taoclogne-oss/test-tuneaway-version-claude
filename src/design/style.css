@@ -49,7 +49,7 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 .empty{color:var(--mut);text-align:center;white-space:pre-line;padding:26px 24px;font-size:var(--fs-md);line-height:1.5}
 .empty.sm{padding:14px 20px;text-align:left}
 .sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:36px 0 14px;padding:0 20px;border-top:0;counter-increment:sec}
-.sec i{font:500 var(--fs-meta) var(--mono);color:var(--cop);font-style:normal;letter-spacing:.08em}
+.sec i{font:500 var(--fs-meta) var(--mono);color:var(--copt);font-style:normal;letter-spacing:.08em}
 .sec h2{font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight);flex:1;min-width:0}
 .sec span{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 /* ---------- boutons : une seule famille ----------
@@ -117,7 +117,7 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 .cov.fb em b{font:700 var(--fs-sm)/1.15 var(--disp);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cov.fb em span{font-size:var(--fs-xs);color:rgba(255,255,255,.85)}
 .cov.typo{background:var(--card);display:flex;flex-direction:column;justify-content:flex-end;padding:10% 9%;gap:3px;box-shadow:inset 0 0 0 1px var(--line)}
-.cov.typo i{position:absolute;top:8%;left:9%;font:500 var(--fs-meta) var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--cop)}
+.cov.typo i{position:absolute;top:8%;left:9%;font:500 var(--fs-meta) var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--copt)}
 .cov.typo b{font:800 var(--fs-md)/1.05 var(--disp);letter-spacing:var(--track-tight);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cov.typo span{font-size:var(--fs-xs);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 

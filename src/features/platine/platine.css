@@ -193,7 +193,7 @@
 .trk b{font:600 var(--fs-md)/1.25 var(--disp);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trk span{font:500 var(--fs-meta) var(--mono);color:var(--mut2);letter-spacing:.08em;text-transform:uppercase}
 .trk.off{opacity:.38;cursor:default}
-.trk.cur b,.trk.cur i{color:var(--cop)}
+.trk.cur b,.trk.cur i{color:var(--copt)}
 .trk .eq{display:none;height:12px;width:14px;gap:2px;align-items:flex-end}
 .trk.cur .eq{display:flex}
 .trk .eq i{flex:1;height:100%;background:var(--cop2);transform-origin:50% 100%;transform:scaleY(.4)}

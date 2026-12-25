@@ -1,6 +1,7 @@
 /* choix du logo (Réglages, tuto d'installation) */
 import type {Dict} from "../i18n";
 export const LOGO: Dict = {
+  "Couleur de l'appli": ["App colour", "Color de la app", "Farbe der App", "Colore dell'app", "アプリの色"],
   "Logo": ["Logo", "Logo", "Logo", "Logo", "ロゴ"],
   "Uni": ["Plain", "Liso", "Einfarbig", "Tinta unita", "単色"],
   "Nuancé": ["Shaded", "Matizado", "Schattiert", "Sfumato", "濃淡"],

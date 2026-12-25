@@ -3,7 +3,7 @@
 .tq-bar:active{transform:scale(.98)}
 .tq-bar>div{flex:1;min-width:0}.tq-bar .kick{display:block;color:var(--cop2)}
 .tq-bar b{display:block;margin-top:4px;font:750 var(--fs-md)/1.25 var(--disp);letter-spacing:-.02em;text-wrap:balance}
-.tq-bar i{font-style:normal;font-size:var(--fs-xl);color:var(--cop)}
+.tq-bar i{font-style:normal;font-size:var(--fs-xl);color:var(--copt)}
 .tq{position:fixed;inset:0;z-index:47;display:flex;flex-direction:column;background:var(--bg);animation:qzin .28s var(--ease-out)}
 .tq-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(var(--st) + 10px) 20px 8px}
 .tq-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 20px}

@@ -10,6 +10,9 @@
 @media (max-width:699px){:lang(de) .lgrow.lgc{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:374px){:lang(de) .lgrow .ttth{font-size:12px}}
 @media (min-width:700px){.lgrow.lgs{grid-template-columns:repeat(8,minmax(0,1fr))}.lgrow.lgc{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* couleur de l'appli : carrés pleins */
+.acset{margin-top:14px}
+.acdot{display:block;width:46px;height:46px;flex:none}
 .lgline{display:flex;align-items:center;gap:14px;padding:14px 0}
 .lgline b{flex:1;min-width:0;font-weight:650}
 .lgpick{border-bottom:1px solid var(--line)}

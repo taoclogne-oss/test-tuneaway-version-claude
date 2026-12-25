@@ -27,8 +27,11 @@
 
   /* ---------- couleur d'accent unique : orange « coucher de soleil » (lecture, coups de cœur, actions clés, en-têtes)
      Palette validée par Tao le 02/12/2026 (prototype « Coucher de soleil », ciel vermillon de la pochette-icône) ---------- */
+  /* chacun peut changer cette couleur (Réglages) : design/accents.ts recalcule --cop, --cop2, --copt, --on-cop, --head-ink… */
   --cop:#FF6B1F;
   --cop2:#FF8A4C;             /* le même, un cran plus clair (appui, texte) */
+  --copt:#FF6B1F;             /* l'accent en texte sur le noir (éclairci pour les couleurs foncées) */
+  --cop-dim:#40281A;          /* l'accent très sombre (pays choisi sur la carte du Défi) */
   --on-cop:#09090B;           /* texte posé sur le vermillon : noir (le blanc ne fait que 3,6:1) */
   --gold:#FF6B1F;
   --a:#FF6B1F;                /* accent courant (les scènes ne recolorent plus l'interface) */
