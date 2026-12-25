@@ -22,7 +22,7 @@ import {photoUrl} from "../../data/photos";
 import {albumSheet, typoSleeve, keepBtn} from "../../shared/ui-common";
 import {NAV} from "../../app/nav";
 import {quizMenu} from "../quiz/ui-quiz";
-import {tastesBar} from "../tastes/ui-tastes";
+import {setGenreSearch} from "../tastes/ui-tastes";
 import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
 import type {Scene, CurItem, Artist} from "../discovery/types";
@@ -136,7 +136,7 @@ export function mountAtlas(view: HTMLElement) {
   const far = btn("dbtn", null, () => ailleurs()); far.innerHTML = ICON.far + "<span>" + T("Ailleurs") + "</span>";
   const vol = btn("dbtn", null, () => flightSheet()); vol.innerHTML = ICON.plane + "<span>" + T("Avion") + "</span>";
   const quiz = btn("dbtn", null, () => { stopPreview(); quizMenu(); }); quiz.innerHTML = ICON.target + "<span>" + T("Défi") + "</span>";
-  row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock); tastesBar(dock, wrap, searchGenres);
+  row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock); setGenreSearch(searchGenres);
   /* textes, redits quand la langue change (le globe n'est pas touché) */
   relabel = () => {
     bk.textContent = T("Atlas · {0} scènes · {1} genres", {0: SCENES10.length, 1: WORLD.length});

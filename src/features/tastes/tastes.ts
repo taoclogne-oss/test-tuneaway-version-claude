@@ -49,11 +49,11 @@ export const questionById = (id: string) => byId.get(id);
 
 /** une réponse : t = titre, artiste ou texte ; a = l'artiste (morceau) ; dz = numéro Deezer (extrait) ; g = genre de l'Atlas ; why = « pourquoi » */
 export interface Answer { q: string; at: number; k: Kind; t: string; a?: string; cover?: string | null; dz?: number; g?: string; why?: string }
-interface Mem { list: Answer[]; /** « pas aujourd'hui » */ skip: string }
+interface Mem { list: Answer[] }
 /** relit la mémoire sans jamais planter sur une donnée abîmée */
 export function clean(x: unknown): Mem {
   const m = (x && typeof x === "object" ? x : {}) as Partial<Mem>;
-  return {list: (Array.isArray(m.list) ? m.list : []).filter(a => a && byId.has(a.q) && typeof a.t === "string" && a.t && Number.isFinite(a.at)), skip: typeof m.skip === "string" ? m.skip : ""};
+  return {list: (Array.isArray(m.list) ? m.list : []).filter(a => a && byId.has(a.q) && typeof a.t === "string" && a.t && Number.isFinite(a.at))};
 }
 const M: Mem = clean(ld<unknown>("tastes", null));
 const subs = new Set<() => void>();
@@ -67,7 +67,6 @@ export function addAnswer(a: Answer) {
   if (!x.t || !byId.has(x.q)) return; M.list.unshift(x); save();
 }
 export function removeAnswer(a: Answer) { const i = M.list.indexOf(a); if (i >= 0) { M.list.splice(i, 1); save(); } }
-export function skipToday(now = new Date()) { M.skip = dayKey(now); save(); }
 
 /** numéro du jour local : change à minuit, le même partout pour une même date */
 export const dayNumber = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -78,8 +77,6 @@ export function nextQuestion(now = new Date(), list: Pick<Answer, "q">[] = M.lis
   return QUESTIONS[(start + pass.length) % n];        // tout est répondu : on repart, une réponse peut changer avec le temps
 }
 export const answeredToday = (now = new Date(), list: Pick<Answer, "at">[] = M.list) => list.some(a => dayKey(new Date(a.at)) === dayKey(now));
-/** la barre de l'Atlas : seulement si la question du jour attend encore */
-export const waiting = (now = new Date()) => !answeredToday(now) && M.skip !== dayKey(now);
 
 /** « So What (feat. John Coltrane…) » → « So What » : les invités n'ont pas leur place dans un titre affiché en grand */
 export const shortTitle = (t: string) => t.replace(/\s*[([](?:feat|ft|featuring|with|avec)\b[^)\]]*[)\]]/gi, "").trim() || t;

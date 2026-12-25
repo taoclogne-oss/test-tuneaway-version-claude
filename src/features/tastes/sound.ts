@@ -9,7 +9,7 @@ const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAA
 let aud: HTMLAudioElement | null = null, tok = 0, ended: () => void = () => {};
 /** prévenu quand l'extrait arrive au bout (le bouton redevient « Écouter ») */
 export const onEnded = (f: () => void) => { ended = f; };
-const player = () => { if (!aud) { aud = new Audio(); aud.preload = "auto"; aud.setAttribute("playsinline", ""); aud.addEventListener("ended", () => { if (aud!.src !== SILENT) ended(); }); } return aud; };
+const player = () => { if (!aud) { aud = new Audio(); aud.preload = "auto"; aud.setAttribute("playsinline", ""); aud.addEventListener("ended", () => { if (aud!.src !== SILENT && aud!.currentTime > 1) ended(); }); } return aud; };
 const fresh = (id: string) => refreshTrack({id} as Track) as Promise<string | null>;
 /** l'adresse de l'extrait expire vite : on la redemande à chaque écoute */
 async function urlOf(a: Pick<Answer, "k" | "dz">): Promise<string | null> {
@@ -24,8 +24,11 @@ export async function hear(a: Pick<Answer, "k" | "dz">): Promise<boolean> {
   const my = ++tok, p = player(); if (P.state === "playing" || P.state === "starting") deckToggle();
   p.pause(); if (!a.dz) return false;
   p.src = SILENT; p.play().catch(() => {});
-  const u = await urlOf(a).catch(() => null); if (my !== tok) return true; if (!u) return false;
-  p.src = u; try { await p.play(); } catch (e) { return my !== tok; } return true;
+  for (let i = 0; i < 2; i++) {        // réseau lent ou adresse expirée : un second essai, avec une adresse neuve
+    const u = await urlOf(a).catch(() => null); if (my !== tok) return true; if (!u) continue;
+    p.src = u; try { await p.play(); return true; } catch (e) { if (my !== tok) return true; }
+  }
+  return false;
 }
 export const hush = () => { tok++; aud?.pause(); };
 export const hearing = () => !!aud && !aud.paused && aud.src !== SILENT;

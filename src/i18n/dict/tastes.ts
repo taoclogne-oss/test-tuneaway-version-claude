@@ -65,7 +65,6 @@ export const TASTES: Dict = {
   "Question du jour": ["Question of the day", "Pregunta del día", "Frage des Tages", "Domanda del giorno", "今日の質問"],
   "Une autre question": ["Another question", "Otra pregunta", "Andere Frage", "Altra domanda", "別の質問"],
   "Mes réponses": ["My answers", "Mis respuestas", "Meine Antworten", "Le mie risposte", "私の答え"],
-  "Pas aujourd'hui": ["Not today", "Hoy no", "Heute nicht", "Non oggi", "今日はやめる"],
   "C'est ma réponse": ["That's my answer", "Es mi respuesta", "Das ist meine Antwort", "È la mia risposta", "これにする"],
   "Rien trouvé. Essaie avec le nom de l'artiste.": ["Nothing found. Try the artist's name.", "No se encontró nada. Prueba con el nombre del artista.", "Nichts gefunden. Versuch es mit dem Namen des Künstlers.", "Non ho trovato nulla. Prova con il nome dell'artista.", "見つかりません。アーティスト名で試してください。"],
   "Recherche impossible pour l'instant (réseau ?).": ["Can't search right now (network?).", "No se puede buscar ahora (¿red?).", "Suche gerade nicht möglich (Netz?).", "Ricerca impossibile per ora (rete?).", "今は検索できません（通信？）。"],

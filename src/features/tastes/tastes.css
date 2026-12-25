@@ -1,12 +1,9 @@
-/* « MES GOÛTS » : la question du jour (barre de l'Atlas), l'écran de réponse, la liste ; le bilan reprend recap.css. */
-.tq-bar{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-bottom:8px;padding:8px 16px;background:var(--cop);color:var(--on-cop);text-align:left;touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out)}
+/* « MES GOÛTS » : la question du jour (Collection, sous l'XP), l'écran de réponse, la liste ; le bilan reprend recap.css. */
+.tq-bar{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:14px;padding:12px 14px;background:var(--card);color:var(--ink);text-align:left;touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out)}
 .tq-bar:active{transform:scale(.98)}
-.tq-bar>div{flex:1;min-width:0}.tq-bar .kick{display:block;color:inherit}
-.tq-bar b{display:block;margin-top:2px;font:750 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em;text-wrap:balance}
-.tq-bar i{font-style:normal;font-size:var(--fs-xl)}
-/* les boutons de zoom montent d'autant (deux lignes de question au plus) */
-.atlas.asks .zctl{bottom:calc(var(--tab) + var(--sb) + 158px)}
-body.hasmini .atlas.asks .zctl{bottom:calc(var(--tab) + var(--sb) + 218px)}
+.tq-bar>div{flex:1;min-width:0}.tq-bar .kick{display:block;color:var(--cop2)}
+.tq-bar b{display:block;margin-top:4px;font:750 var(--fs-md)/1.25 var(--disp);letter-spacing:-.02em;text-wrap:balance}
+.tq-bar i{font-style:normal;font-size:var(--fs-xl);color:var(--cop)}
 .tq{position:fixed;inset:0;z-index:47;display:flex;flex-direction:column;background:var(--bg);animation:qzin .28s var(--ease-out)}
 .tq-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(var(--st) + 10px) 20px 8px}
 .tq-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 20px}
@@ -30,5 +27,4 @@ body.hasmini .atlas.asks .zctl{bottom:calc(var(--tab) + var(--sb) + 218px)}
 .tq-page h1{margin-bottom:18px}.tq-page h1.long{font-size:clamp(28px,8.4vw,44px);line-height:1.02}
 .tq-pic.xl{width:min(100%,42vh)}
 .tq-quote{font:650 var(--fs-lg)/1.35 var(--disp);margin:6px 0 0;overflow-wrap:anywhere}.tq-quote.xl{font-size:24px;line-height:1.25}.tq-gap{margin-top:26px}
-.tq-pass b{font-size:26px;line-height:1.05}
 @media (min-width:700px){.tq-top,.tq-body,.tq-foot{width:100%;max-width:680px;margin-left:auto;margin-right:auto}}

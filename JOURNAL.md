@@ -84,3 +84,4 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Pour la démo, « Une autre question » permet d'en faire plusieurs le même jour.
 - La recherche de genres marche aussi avec le nom d'origine dans les autres langues (« bossa » en japonais).
 - Non vérifié sur un vrai iPhone : le son des extraits, le clavier, le partage de l'image.
+- 25/12 (avis de Tao : « j'aime beaucoup ») : « Mes goûts » quitte l'Atlas et le Passeport ; une seule entrée, dans Collection sous le pseudo et l'XP, encadré sombre et discret. « Pas aujourd'hui » enlevé (inutile là). Recherche et extrait : un second essai automatique si le réseau rate, une seule demande à Deezer au lieu de trois. Bibliothèque vide : les deux boutons recentrés.

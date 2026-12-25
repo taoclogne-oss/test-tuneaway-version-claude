@@ -19,10 +19,9 @@ describe("Mes goûts : la question du jour", () => {
   it("« une autre question » n'en repropose pas une refusée", () => {
     const pass: string[] = []; for (let i = 0; i < 10; i++) { const q = M.nextQuestion(day(0), [], pass); expect(pass).not.toContain(q.id); pass.push(q.id); }
   });
-  it("la barre part après une réponse ou « pas aujourd'hui », et revient le lendemain", () => {
-    const now = new Date(), next = new Date(now.getTime() + 864e5); expect(M.waiting(now)).toBe(true);
-    M.addAnswer(ans("rain")); expect(M.waiting(now)).toBe(false); expect(M.waiting(next)).toBe(true);
-    M.answers().splice(0); M.skipToday(now); expect(M.waiting(now)).toBe(false); expect(M.waiting(next)).toBe(true);
+  it("répondue aujourd'hui, elle revient demain", () => {
+    const now = new Date(), next = new Date(now.getTime() + 864e5); expect(M.answeredToday(now)).toBe(false);
+    M.addAnswer(ans("rain")); expect(M.answeredToday(now)).toBe(true); expect(M.answeredToday(next)).toBe(false);
   });
 });
 describe("Mes goûts : mémoire et bilan", () => {

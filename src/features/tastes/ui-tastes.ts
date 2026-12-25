@@ -1,5 +1,5 @@
 /* =====================================================================
-   « MES GOÛTS » : l'écran. La question du jour (barre de l'Atlas), la réponse, puis la liste de tes réponses.
+   « MES GOÛTS » : l'écran. La question du jour (Collection, sous l'XP), la réponse, puis la liste de tes réponses.
    Questions et mémoire : tastes.ts · extraits : sound.ts · bilan : ui-portrait.ts.
    ===================================================================== */
 import "./tastes.css";
@@ -8,17 +8,19 @@ import {dzFind} from "../../services/data";
 import {sceneById} from "../discovery/discover";
 import {ukey} from "../../core/util";
 import {hearts, owned} from "../../core/store";
-import {t as T, tk, tn, nb, fmtDate, onLang} from "../../i18n/i18n";
-import {answers, addAnswer, removeAnswer, skipToday, nextQuestion, answeredToday, waiting, questionById, onTastes, portrait, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
+import {t as T, tk, tn, nb, fmtDate} from "../../i18n/i18n";
+import {answers, addAnswer, removeAnswer, nextQuestion, answeredToday, questionById, onTastes, portrait, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
 import {hear, hush, hearing, onEnded} from "./sound";
 import {openPortrait} from "./ui-portrait";
 
 type Pick = Omit<Answer, "q" | "at" | "why"> & {sub: string};
 interface Found { artists: {n: string; dz: number; pic: string | null; fans: number}[]; tracks: {t: string; a: string; id: number; al: {t: string; cover?: string | null}}[] }
-const find = (q: string, limit: number) => dzFind(q, limit) as unknown as Promise<Found>;
-/** la recherche de genres vient de l'Atlas (donnée par tastesBar) : la Collection n'a pas à charger l'Atlas */
+/** une demande ; ratée (réseau), une seconde un instant après */
+const find = (q: string, only: "artist" | "track") => { const go = () => dzFind(q, 12, only) as unknown as Promise<Found>; return go().catch(() => new Promise<void>(r => setTimeout(r, 900)).then(go)); };
+/** la recherche de genres vient de l'Atlas (donnée au démarrage) : la Collection n'a pas à charger l'Atlas */
 type GenreSearch = (q: string, fam: string | null, max: number) => {id: string; nom: string; sub: string}[];
 let genres: GenreSearch = () => [];
+export const setGenreSearch = (f: GenreSearch) => { genres = f; };
 const HINT: Record<Kind, string> = {song: tk("Un titre, un artiste…"), artist: tk("Le nom de l'artiste…"), genre: tk("Un genre, une ville, un pays…"), text: tk("Écris ta réponse…")};
 /** le genre dans la langue affichée ; les autres réponses telles quelles */
 export const answerText = (a: Pick2) => (a.k === "genre" && a.g && sceneById(a.g)?.nom) || a.t;
@@ -28,7 +30,7 @@ export const answerPic = (a: {k: Kind; t: string; a?: string; cover?: string | n
 
 async function search(k: Kind, q: string): Promise<Pick[]> {
   if (k === "genre") return genres(q, null, 12).map(h => ({k, t: h.nom, g: h.id, sub: h.sub}));
-  const d = await find(q, 12);
+  const d = await find(q, k === "artist" ? "artist" : "track");
   if (k === "artist") return d.artists.map(a => ({k, t: a.n, dz: a.dz, cover: a.pic, sub: a.fans ? tn(a.fans, "{n} fan", "{n} fans") : T("Artiste")}));
   const seen = new Set<string>();       // le même morceau sort souvent sur plusieurs disques : une seule ligne
   return d.tracks.filter(x => { const u = ukey(shortTitle(x.t)) + "|" + ukey(x.a); return !seen.has(u) && !!seen.add(u); }).map(x => ({k, t: shortTitle(x.t), a: x.a, dz: x.id, cover: x.al.cover, sub: x.a}));
@@ -37,7 +39,7 @@ async function search(k: Kind, q: string): Promise<Pick[]> {
 let layer: HTMLElement | null = null;
 export const tastesOpen = () => !!layer;
 /** ouvre la question du jour ; déjà répondue → la liste de tes réponses */
-export function openTastes(start: "auto" | "list" = "auto") {
+export function openTastes() {
   if (layer) return;
   const w = el("section", "tq"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T("Mes goûts"));
   (document.getElementById("app") || document.body).appendChild(w); layer = w;
@@ -54,8 +56,7 @@ export function openTastes(start: "auto" | "list" = "auto") {
     clear(answeredToday() ? T("Mes goûts") : T("Question du jour") + " · " + fmtDate(new Date(), {day: "numeric", month: "long"}));
     body.dataset.k = q.k; body.appendChild(el("h1", "", nb(T(q.q))));
     const other = btn("big ghost", T("Une autre question"), () => { pass.push(q.id); ask(nextQuestion(new Date(), answers(), pass)); });
-    const quit = answeredToday() ? btn("big ghost", T("Mes réponses"), () => list()) : btn("big ghost", T("Pas aujourd'hui"), () => { skipToday(); end(); });
-    const both = () => { const r = el("div", "tq-two"); r.append(other, quit); return r; };
+    const both = () => { const r = el("div", "tq-two"); r.append(other); if (answers().length) r.appendChild(btn("big ghost", T("Mes réponses"), () => list())); return r; };
     if (q.k === "text") {
       const ta = el("textarea", "tq-text"); ta.maxLength = TEXT_MAX; ta.rows = 4; ta.placeholder = T(HINT.text); ta.setAttribute("aria-label", T(q.q));
       const ok = btn("big cop", T("C'est ma réponse"), () => { addAnswer({q: q.id, at: Date.now(), k: "text", t: ta.value}); saved(); }); ok.disabled = true;
@@ -107,19 +108,15 @@ export function openTastes(start: "auto" | "list" = "auto") {
     const more = btn("big " + (left > 0 ? "cop" : "ghost"), T("Une autre question"), () => ask(nextQuestion(new Date(), answers(), pass)));
     if (left <= 0) foot.appendChild(btn("big cop", T("Voir mon bilan"), () => openPortrait())); foot.appendChild(more);
   };
-  if (start === "list" || answeredToday()) list(); else ask(nextQuestion());
+  if (answeredToday()) list(); else ask(nextQuestion());
 }
 
-/** la barre de l'Atlas, au-dessus des trois boutons ; elle s'en va quand la question du jour a sa réponse */
-export function tastesBar(dock: HTMLElement, wrap: HTMLElement, search: GenreSearch) {
-  genres = search;
-  const b = btn("tq-bar", null, () => openTastes()), k = el("span", "kick"), q = el("b"), d = el("div"); d.append(k, q); b.append(d, el("i", "", "→"));
-  const draw = () => { const on = waiting(); wrap.classList.toggle("asks", on); if (!on) { b.remove(); return; } k.textContent = T("Question du jour"); q.textContent = nb(T(nextQuestion().q)); if (!b.isConnected) dock.prepend(b); };
-  onTastes(draw); onLang(() => draw()); document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); }); draw();   // rouverte le lendemain : la nouvelle question
-}
-/** la carte de la Collection (Passeport) */
-export function tastesCard() {
-  const n = portrait().n, left = PORTRAIT_MIN - n, b = btn("rc-card tq-pass", null, () => openTastes("list")), d = el("div");
-  d.append(el("span", "kick", T("Mes goûts")), el("b", "", T("Ce que j'aime vraiment")), el("span", "", left > 0 ? tn(left, "Encore {n} réponse pour ouvrir ton bilan.", "Encore {n} réponses pour ouvrir ton bilan.") : tn(n, "{n} réponse", "{n} réponses")));
-  b.append(d, el("i", "", left > 0 ? n + "/" + PORTRAIT_MIN : "→")); return b;
-}
+/** « Mes goûts » dans la Collection, sous le pseudo et l'XP : la question du jour, puis (une fois répondu) l'accès à tes réponses */
+let bar: HTMLElement | null = null;
+const drawBar = () => {
+  if (!bar) return; const n = portrait().n, ask = !answeredToday(), d = el("div");
+  d.append(el("span", "kick", T("Mes goûts") + " · " + (ask ? T("Question du jour") : tn(n, "{n} réponse", "{n} réponses"))), el("b", "", ask ? nb(T(nextQuestion().q)) : n >= PORTRAIT_MIN ? T("Ce que j'aime vraiment") : tn(PORTRAIT_MIN - n, "Encore {n} réponse pour ouvrir ton bilan.", "Encore {n} réponses pour ouvrir ton bilan.")));
+  bar.replaceChildren(d, el("i", "", "→"));
+};
+export function tastesBar() { bar = btn("tq-bar", null, () => openTastes()); drawBar(); return bar; }
+onTastes(drawBar); document.addEventListener("visibilitychange", () => { if (!document.hidden) drawBar(); });   // rouverte le lendemain : la nouvelle question
