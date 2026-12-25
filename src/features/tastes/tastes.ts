@@ -1,13 +1,14 @@
 /* =====================================================================
    « MES GOÛTS » : une question par jour sur toi, tu réponds avec TES musiques ; tes réponses font ton bilan.
    Le contraire d'un bilan d'écoute : rien n'est compté, tout est choisi (idée de Tao, 25/12/2026).
-   Ce fichier : les questions, la question du jour et la mémoire (pur, testé). L'écran : ui-tastes.ts · le bilan : ui-portrait.ts.
+   Ce fichier : les 28 premières questions (les 359 suivantes : questions.ts), la question du jour et la mémoire (pur, testé). L'écran : ui-tastes.ts · le bilan : ui-portrait.ts.
    · La question du jour est la même pour tout le monde ; déjà répondue une fois, on passe à la suivante.
    · Mémoire sur ce téléphone : ph17:tastes.
    ===================================================================== */
 import {ld, sv} from "../../core/store";
 import {tk} from "../../i18n/i18n";
 import {dayKey} from "../quiz/quiz";
+import {MORE} from "./questions";
 
 /** ce qu'on répond : un morceau, un artiste, un genre de l'Atlas, ou quelques mots */
 export type Kind = "song" | "artist" | "genre" | "text";
@@ -42,7 +43,8 @@ export const QUESTIONS: Question[] = [
   Q("trip", "song", tk("Quelle musique pour partir en voyage ?"), tk("Pour partir en voyage")),
   Q("changed", "artist", tk("Quel artiste a changé ta façon d'écouter ?"), tk("L'artiste qui a tout changé")),
   Q("forever", "song", tk("Quelle chanson pourrais-tu écouter toute ta vie ?"), tk("Pour toute la vie")),
-  Q("once", "song", tk("Quel morceau tout le monde devrait écouter une fois ?"), tk("À écouter une fois dans sa vie"))
+  Q("once", "song", tk("Quel morceau tout le monde devrait écouter une fois ?"), tk("À écouter une fois dans sa vie")),
+  ...MORE
 ];
 const byId = new Map(QUESTIONS.map(q => [q.id, q]));
 export const questionById = (id: string) => byId.get(id);

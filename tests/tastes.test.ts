@@ -8,13 +8,17 @@ describe("Mes goûts : la question du jour", () => {
   it("identifiants uniques, les quatre sortes de réponses", () => {
     expect(new Set(M.QUESTIONS.map(q => q.id)).size).toBe(M.QUESTIONS.length); expect(new Set(M.QUESTIONS.map(q => q.k)).size).toBe(4);
   });
+  it("plus d'un an de questions, sans doublon, bien mélangées", () => {
+    const L = M.QUESTIONS; expect(L.length).toBeGreaterThan(365); expect(new Set(L.map(q => q.q)).size).toBe(L.length); expect(new Set(L.map(q => q.s)).size).toBe(L.length);
+    L.forEach((q, i) => { if (i && q.k !== "song") expect(L[i - 1].k + q.id).not.toBe(q.k + q.id); });
+  });
   it("la même toute la journée, une autre le lendemain", () => {
     expect(M.nextQuestion(new Date(2026, 11, 25, 0, 1), []).id).toBe(M.nextQuestion(new Date(2026, 11, 25, 23, 59), []).id);
     expect(M.nextQuestion(day(0), []).id).not.toBe(M.nextQuestion(day(1), []).id);
   });
   it("jamais deux fois la même tant qu'il en reste, puis on repart", () => {
     const list: {q: string}[] = []; for (let i = 0; i < M.QUESTIONS.length; i++) list.push({q: M.nextQuestion(day(i), list).id});
-    expect(new Set(list.map(a => a.q)).size).toBe(M.QUESTIONS.length); expect(M.nextQuestion(day(40), list)).toBeTruthy();
+    expect(new Set(list.map(a => a.q)).size).toBe(M.QUESTIONS.length); expect(M.nextQuestion(day(M.QUESTIONS.length + 12), list)).toBeTruthy();
   });
   it("« une autre question » n'en repropose pas une refusée", () => {
     const pass: string[] = []; for (let i = 0; i < 10; i++) { const q = M.nextQuestion(day(0), [], pass); expect(pass).not.toContain(q.id); pass.push(q.id); }
