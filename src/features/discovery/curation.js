@@ -15,6 +15,7 @@ export const SCENES10 = SCENE_ORDER.map(id => {
   /* nom, lieu et histoire dans la langue choisie (lus à l'affichage ; français d'origine sinon) */
   return Object.defineProperties(o, {
     nom: {get: () => tc(`sc:${id}:n`, sc.nom), enumerable: true},
+    nom0: {value: sc.nom, enumerable: false},   // le nom français, pour que la recherche marche dans toutes les langues
     lieu: {get: () => tc(`sc:${id}:l`, sc.lieu), enumerable: true},
     histoire: {get: () => sc.histoire.map((h, i) => tc(`sc:${id}:h${i}`, h)), enumerable: true}
   });

@@ -5,7 +5,7 @@
    Une seule entrée d'historique « garde », posée après un toucher quand il y a quelque chose à refermer :
    aucun écran n'a besoin de le savoir. Fermer passe par la touche Échap, que tous les écrans comprennent déjà.
    ===================================================================== */
-export const LAYERS = ".tour,.guide,#lpop,.quiz,.recap,#sheet.on";
+export const LAYERS = ".tour,.guide,#lpop,.quiz,.recap,.tq,#sheet.on";
 const isGuard = (s: unknown) => !!s && typeof s === "object" && (s as {t2back?: number}).t2back === 1;
 export interface Screens { canStep: () => boolean; step: () => void }
 

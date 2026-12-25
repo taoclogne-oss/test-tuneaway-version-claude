@@ -22,6 +22,7 @@ import {photoUrl} from "../../data/photos";
 import {albumSheet, typoSleeve, keepBtn} from "../../shared/ui-common";
 import {NAV} from "../../app/nav";
 import {quizMenu} from "../quiz/ui-quiz";
+import {tastesBar} from "../tastes/ui-tastes";
 import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
 import type {Scene, CurItem, Artist} from "../discovery/types";
@@ -44,11 +45,11 @@ export interface SearchHit { kind: "scene" | "world"; id: string; nom: string; s
 /** cherche un genre par son nom, sa ville, son pays, son ADN musical ou ses artistes fondateurs (sans accents ni majuscules) */
 export function searchGenres(q: string, fam: string | null = null, max = Infinity): SearchHit[] {
   const k = ukey(q), hits: (SearchHit & {score: number})[] = [];
-  const score = (name: string, extra: string[]) => { const n = ukey(name); if (!k) return 1; if (n.startsWith(k)) return 3; if (n.includes(k)) return 2; return extra.some(x => ukey(x).includes(k)) ? 1 : 0; };
-  if (!fam) for (const sc of SCENES10) { const s = score(sc.nom, [sc.lieu, COUNTRY_NAME[sc.pays] || "", cn(sc.pays)]); if (s) hits.push({kind: "scene", id: sc.id, nom: sc.nom, sub: T("Scène signée · {0} · {1}", {0: sc.lieu.split(" · ")[0], 1: sc.annees.replace(/\s/g, "")}), acc: sc.acc, fam: null, score: s + 1}); }
+  const score = (name: string, name0: string | undefined, extra: string[]) => { const N = [ukey(name), ukey(name0 || name)]; if (!k) return 1; if (N.some(n => n.startsWith(k))) return 3; if (N.some(n => n.includes(k))) return 2; return extra.some(x => ukey(x).includes(k)) ? 1 : 0; };
+  if (!fam) for (const sc of SCENES10) { const s = score(sc.nom, sc.nom0, [sc.lieu, COUNTRY_NAME[sc.pays] || "", cn(sc.pays)]); if (s) hits.push({kind: "scene", id: sc.id, nom: sc.nom, sub: T("Scène signée · {0} · {1}", {0: sc.lieu.split(" · ")[0], 1: sc.annees.replace(/\s/g, "")}), acc: sc.acc, fam: null, score: s + 1}); }
   for (const g of WORLD) {
     if (fam && g.fam !== fam) continue;
-    const s = score(g.nom, [g.ville, COUNTRY_NAME[g.pays] || "", cn(g.pays), ...g.adn, ...g.fondateurs]);
+    const s = score(g.nom, g.nom0, [g.ville, COUNTRY_NAME[g.pays] || "", cn(g.pays), ...g.adn, ...g.fondateurs]);
     if (s) hits.push({kind: "world", id: g.id, nom: g.nom, sub: where(g) + " · " + g.annees, acc: g.acc, fam: g.fam, score: s});
   }
   return hits.sort((a, b) => b.score - a.score || a.nom.localeCompare(b.nom, "fr")).slice(0, max).map(({score: _s, ...h}) => h);
@@ -135,7 +136,7 @@ export function mountAtlas(view: HTMLElement) {
   const far = btn("dbtn", null, () => ailleurs()); far.innerHTML = ICON.far + "<span>" + T("Ailleurs") + "</span>";
   const vol = btn("dbtn", null, () => flightSheet()); vol.innerHTML = ICON.plane + "<span>" + T("Avion") + "</span>";
   const quiz = btn("dbtn", null, () => { stopPreview(); quizMenu(); }); quiz.innerHTML = ICON.target + "<span>" + T("Défi") + "</span>";
-  row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock);
+  row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock); tastesBar(dock, wrap, searchGenres);
   /* textes, redits quand la langue change (le globe n'est pas touché) */
   relabel = () => {
     bk.textContent = T("Atlas · {0} scènes · {1} genres", {0: SCENES10.length, 1: WORLD.length});

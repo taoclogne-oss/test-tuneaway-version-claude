@@ -417,6 +417,7 @@ wellington|Dub de Wellington|NZ|Wellington|174.78,-41.29|roots|1999–|Dub · so
 `;
 
 export interface WorldGenre {
+  /** le nom français, quelle que soit la langue affichée (recherche) */ nom0?: string;
   id: string; nom: string; pays: string; ville: string; ll: [number, number]; fam: string;
   /** « 1970– » tel qu'écrit, et l'année de début (pour le filtre de décennie) */
   annees: string; debut: number | null;
@@ -437,6 +438,7 @@ export const WORLD: WorldGenre[] = (RAW.trim() + "\n" + RAW_PLUS.trim()).trim().
      changer de langue suffit, aucun écran n'a besoin de savoir qu'ils sont traduits. */
   Object.defineProperties(g, {
     nom: {get: () => tc(`g:${id}:n`, nom), enumerable: true},
+    nom0: {value: nom, enumerable: false},
     ville: {get: () => tc(`g:${id}:v`, ville), enumerable: true},
     adn: {get: () => tc(`g:${id}:a`, adn).split(" · ").filter(Boolean), enumerable: true},
     origine: {get: () => tc(`g:${id}:o`, origine), enumerable: true}

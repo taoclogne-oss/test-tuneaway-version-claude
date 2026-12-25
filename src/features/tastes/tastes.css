@@ -1,0 +1,34 @@
+/* « MES GOÛTS » : la question du jour (barre de l'Atlas), l'écran de réponse, la liste ; le bilan reprend recap.css. */
+.tq-bar{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-bottom:8px;padding:8px 16px;background:var(--cop);color:var(--on-cop);text-align:left;touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out)}
+.tq-bar:active{transform:scale(.98)}
+.tq-bar>div{flex:1;min-width:0}.tq-bar .kick{display:block;color:inherit}
+.tq-bar b{display:block;margin-top:2px;font:750 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em;text-wrap:balance}
+.tq-bar i{font-style:normal;font-size:var(--fs-xl)}
+/* les boutons de zoom montent d'autant (deux lignes de question au plus) */
+.atlas.asks .zctl{bottom:calc(var(--tab) + var(--sb) + 158px)}
+body.hasmini .atlas.asks .zctl{bottom:calc(var(--tab) + var(--sb) + 218px)}
+.tq{position:fixed;inset:0;z-index:47;display:flex;flex-direction:column;background:var(--bg);animation:qzin .28s var(--ease-out)}
+.tq-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(var(--st) + 10px) 20px 8px}
+.tq-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 20px}
+.tq-body h1{font:800 clamp(30px,8.6vw,46px)/1.03 var(--disp);letter-spacing:-.04em;margin:6px 0 14px;overflow-wrap:anywhere}
+.tq-foot{flex:none;padding:10px 20px calc(var(--sb) + 14px);display:grid;gap:8px;border-top:1px solid var(--line)}
+.tq-foot .big{width:100%;margin:0}.tq-two{display:flex;gap:8px}.tq-two .big{flex:1;min-width:0;padding-left:6px;padding-right:6px}
+.tq-text{display:block;width:100%;padding:14px;border:0;border-radius:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);font-size:var(--fs-input);line-height:1.4;resize:none}.tq-text:focus{outline:none;box-shadow:inset 0 -2px 0 var(--cop)}
+.tq-say,.tq-lead{color:var(--ink-soft);font-size:var(--fs-md);line-height:1.45;margin:14px 0}
+.tq-pic{width:100%;flex:none}.tq-pic.sm,.gs-row>.tq-pic.sm{flex:none;display:block;width:48px;height:48px}
+.tq-chips{display:flex;flex-wrap:wrap;gap:12px 8px;margin-top:10px}.tq-rich{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin:18px 0}.tq-pic.round,.tq-pic.round img{border-radius:50%}
+.tq-card{display:flex;flex-direction:column;gap:14px;margin:4px 0 14px}.tq-card>.tq-pic{width:min(220px,30vh)}
+.tq-meta b{display:block;font:800 var(--fs-2xl,28px)/1.08 var(--disp);letter-spacing:-.03em;overflow-wrap:anywhere}.tq-meta span{display:block;margin-top:4px;color:var(--ink-soft);font-size:var(--fs-md)}
+.tq-res{display:flex;flex-direction:column}.tq-res .gs-row{width:100%;min-width:0}
+.scbtn.tq-hear svg{width:20px;height:20px;flex:none;fill:currentColor}
+.scbtn.tq-hear{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:0;color:var(--ink)}
+.scbtn.tq-hear span{color:inherit}
+.tq-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tq-row>div:not(.cov){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tq-row b{font:700 var(--fs-lg)/1.18 var(--disp);letter-spacing:-.02em;overflow-wrap:anywhere}.tq-row span:not(.kick){color:var(--ink-soft);font-size:var(--fs-sm)}
+.tq-why{line-height:1.4}
+.tq-page h1{margin-bottom:18px}.tq-page h1.long{font-size:clamp(28px,8.4vw,44px);line-height:1.02}
+.tq-pic.xl{width:min(100%,42vh)}
+.tq-quote{font:650 var(--fs-lg)/1.35 var(--disp);margin:6px 0 0;overflow-wrap:anywhere}.tq-quote.xl{font-size:24px;line-height:1.25}.tq-gap{margin-top:26px}
+.tq-pass b{font-size:26px;line-height:1.05}
+@media (min-width:700px){.tq-top,.tq-body,.tq-foot{width:100%;max-width:680px;margin-left:auto;margin-right:auto}}

@@ -152,7 +152,7 @@ export function dzFind(q, limit = 6) {
   const p = Promise.all([jsonp(u("/artist")), jsonp(u("/album")), jsonp(u(""))]).then(([ar, al, tr]) => ({
     artists: list(ar).filter(x => x.id && x.name).map(x => ({n: String(x.name).slice(0, 80), dz: +x.id, pic: safeUrl(x.picture_medium), fans: +x.nb_fan || 0})),
     albums: list(al).map(x => alb(x, x.artist && x.artist.name)).filter(Boolean),
-    tracks: list(tr).filter(x => x.title && x.album).map(x => ({t: String(x.title).slice(0, 100), a: String(x.artist && x.artist.name || "").slice(0, 80), al: alb(x.album, x.artist && x.artist.name)})).filter(x => x.al)
+    tracks: list(tr).filter(x => x.title && x.album).map(x => ({id: +x.id || 0, t: String(x.title).slice(0, 100), a: String(x.artist && x.artist.name || "").slice(0, 80), al: alb(x.album, x.artist && x.artist.name)})).filter(x => x.al)
   }));
   FIND.set(k, {at: Date.now(), p}); p.catch(() => FIND.delete(k));
   return p;

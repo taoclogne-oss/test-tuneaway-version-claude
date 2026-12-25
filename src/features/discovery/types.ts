@@ -12,6 +12,8 @@ export interface CurItem {
   sc: string;
 }
 export interface Scene {
+  /** le nom d'origine, quelle que soit la langue affichée (recherche) */
+  nom0?: string;
   id: string; nom: string; lieu: string; pays: string;
   /** [longitude, latitude] */
   ll: [number, number];

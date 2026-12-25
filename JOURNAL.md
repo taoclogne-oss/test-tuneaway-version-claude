@@ -75,3 +75,12 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 4. À regarder : les mêmes parcours sur 320 px, sur ordinateur et dans les autres langues.
 - 24/12 soir : Tao garde DEUX platines, l'Audiophile (par défaut) et la Classique ; les 7 autres genres dessinés attendent (« on fera ça plus tard »). Les deux platines sont portées sur le site principal.
 - 24/12 soir : 3 platines d'après les photos de Tao : Automatique (noire et fine), Console (argentée, 6 boutons, 3 touches, écran), Rétro (cadre épais, points, bras argenté). Chaque bouton marche. Sur test 2 seulement, OK de Tao attendu pour le site principal.
+
+## 25/12/2026 — « Mes goûts » : la question du jour et le bilan de tes vrais goûts (démo demandée par Tao)
+- Idée de Tao : les bilans d'écoute montrent ce qu'on écoute le plus, pas ce qu'on préfère. Ici on répond soi-même, avec ses musiques.
+- 28 questions (morceau, artiste, genre de l'Atlas, quelques mots), la même pour tous chaque jour, jamais deux fois tant qu'il en reste. Code : `src/features/tastes/`. Mémoire sur le téléphone : `ph17:tastes`.
+- Où : barre orange de l'Atlas (part une fois répondu, revient le lendemain) et carte « Mes goûts » dans Collection › Passeport.
+- Bilan dès 5 réponses, à tout moment de l'année : richesse (artistes, genres, pays choisis), moments avec extrait, artistes, genres sur la carte, mots, image à partager. Aucun compteur d'écoute.
+- Pour la démo, « Une autre question » permet d'en faire plusieurs le même jour.
+- La recherche de genres marche aussi avec le nom d'origine dans les autres langues (« bossa » en japonais).
+- Non vérifié sur un vrai iPhone : le son des extraits, le clavier, le partage de l'image.

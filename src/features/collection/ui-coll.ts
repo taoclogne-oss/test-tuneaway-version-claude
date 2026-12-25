@@ -35,6 +35,7 @@ import {drawAccount} from "../account/ui-account";
 import {drawDiscogs, initDiscogs} from "./ui-discogs";
 import {recentRow, historySheet, logRow} from "./history";
 import {recapCard} from "./ui-recap";
+import {tastesCard} from "../tastes/ui-tastes";
 import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 
 type Tab = "bib" | "pass" | "crates" | "set";
@@ -225,7 +226,7 @@ function drawPass(b: HTMLElement) {
   [[g.a.countries, T("pays")], [g.a.genres, T("genres")], [g.a.decades, T("décennies")], [g.a.flights, T("vols")]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", String(l))); big.appendChild(d); });
   card.appendChild(big);
   card.appendChild(el("p", "pline", T("Variété musicale : {0}/100", {0: g.variety})));
-  b.append(recapCard(), card);
+  b.append(tastesCard(), recapCard(), card);
   /* tampons mérités (et ceux qui restent à gagner, avec la façon de les obtenir) */
   b.appendChild(sec("", T("Tampons"), g.stamps.filter(s => s.got).length + "/" + g.stamps.length));
   const ts = el("div", "tampons");
