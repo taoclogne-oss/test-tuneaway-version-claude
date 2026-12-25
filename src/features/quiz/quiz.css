@@ -48,13 +48,21 @@
 .qz-dec:active{transform:scale(.97)}.qz-dec.on{background:var(--ink);color:var(--bg)}
 .quiz .big{width:100%;flex:none;margin:6px 0 0}
 .quiz .fin>.big{width:calc(100% - 40px);margin:10px 20px 0}
+/* le genre, l'artiste : quatre réponses, couleurs pleines ; la carte ne bouge plus (l'épingle est validée) */
+.asking .qz-map{pointer-events:none}.asking .qz-ctl{display:none}
+.qz-opts{display:grid;gap:6px}
+.qz-opt{min-height:50px;padding:8px 16px;background:var(--card2);color:var(--ink);font:650 var(--fs-md)/1.2 var(--disp);text-align:left;touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out),background-color .15s,color .15s}
+.qz-opt:active{transform:scale(.98);background:var(--cop);color:var(--on-cop)}
 /* la réponse */
 .qz-card{display:flex;align-items:center;gap:14px}.qz-card .cov{width:72px;flex:none}
 .qz-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .qz-meta b{font:750 var(--fs-lg)/1.15 var(--disp);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .qz-meta span{color:var(--ink-soft);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qz-res{display:flex;flex-direction:column}
-.qz-line2{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.qz-res{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.qz-line2{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+.qz-line2>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qz-line2>div>span:last-child{line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qz-line2:first-child:nth-last-child(3){grid-column:1/-1}                /* monde entier : trois réponses, le lieu sur toute la largeur */
 .qz-line2 b{font:800 var(--fs-lg)/1 var(--disp);font-variant-numeric:tabular-nums}.qz-line2.full b{color:var(--cop2)}
 /* la fin et le menu */
 .qz-end{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 20px 18px;text-align:center}
@@ -80,6 +88,7 @@
 .qz-streak{margin-top:10px;font-weight:650;color:var(--cop2)}
 @media (min-width:700px){.quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}.qz-map{max-height:none}
   .quiz .fin>.big{max-width:640px;margin:10px auto 0}                 /* fin de partie : boutons au centre, comme le reste */
+  .qz-opts{grid-template-columns:1fr 1fr}
   .qz-decs{grid-template-columns:repeat(8,1fr)}                         /* les époques sur une ligne : plus de place pour la carte */
 }
-@media (max-height:700px){.qz-ask{padding:10px 20px}.qz-disc{width:64px;height:64px}.qz-dec{height:40px}.qz-map{min-height:150px}}
+@media (max-height:700px){.qz-opt{min-height:44px;padding:6px 14px}.qz-ask{padding:10px 20px}.qz-disc{width:64px;height:64px}.qz-dec{height:40px}.qz-map{min-height:150px}}

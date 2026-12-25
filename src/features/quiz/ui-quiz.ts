@@ -1,6 +1,6 @@
 /* =====================================================================
    DÉFI « à l'aveugle » : l'écran (plein écran, au-dessus des onglets). Règles et points : quiz.ts · carte : map.ts.
-   Écouter → poser l'épingle → choisir la décennie → la réponse, avec la pochette (à garder ou à écouter) → au suivant.
+   Écouter → poser l'épingle et choisir la décennie → le genre → l'artiste → la réponse, avec la pochette (à garder ou à écouter) → au suivant.
    ===================================================================== */
 import "./quiz.css";
 import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, sheetIsOpen, toast} from "../../core/dom";
@@ -16,7 +16,7 @@ import type {Artist, CurItem} from "../discovery/types";
 import {t as T, tk, tn, lbl, nb, fmtNum, fmtDate, countryName} from "../../i18n/i18n";
 import {COUNTRIES} from "../../data/countries";
 import {quizMap, type QuizMap} from "./map";
-import {planDay, planSelection, planWorld, dayKey, km, placeScore, yearScore, placeMax, placeName, placeCity, saveGame, quizMem, streak, squares, ROUNDS, TOTAL, YEAR_MAX, type Mode, type Plan} from "./quiz";
+import {planDay, planSelection, planWorld, dayKey, km, placeScore, yearScore, placeMax, pickMax, genreChoices, artistChoices, placeName, placeCity, saveGame, quizMem, streak, squares, ROUNDS, TOTAL, YEAR_MAX, type Mode, type Plan, type Choice} from "./quiz";
 
 const resolve = resolveItem as unknown as (it: CurItem, prio?: number) => Promise<Album | null>;
 const tracksOf = albumTracks as unknown as (al: Album) => Promise<Track[]>;
@@ -29,8 +29,8 @@ const DECS = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
 const decName = (d: number) => (d >= 2000 ? String(d) : String(d).slice(2)) + "s";
 const TITLE: Record<Mode, string> = {day: tk("Défi du jour"), sel: tk("Partie libre"), world: tk("Monde entier")};
 
-interface Round { place: Plan["place"]; al: Album; tr: Track; y: number | null }
-interface Done extends Round { pts: number; place_: number; year_: number; km: number }
+interface Round { place: Plan["place"]; al: Album; tr: Track; y: number | null; /** le nom à trouver */ who: string; /** même disque = mêmes réponses proposées à tout le monde */ pick: number }
+interface Done extends Round { pts: number }
 
 /* un seul lecteur, à part de la platine, réveillé par le geste « Commencer » (règle de l'iPhone) */
 const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -45,7 +45,7 @@ async function firstTrack(al: Album | null | undefined, pick: number): Promise<T
 async function prepSelection(p: Plan): Promise<Round | null> {
   for (const it of p.items) {
     const al = await deezerFirst(() => resolve(it, -9)).catch(() => null) as Album | null, tr = await firstTrack(al, p.pick);
-    if (al && tr) return {place: p.place, al: {...al, y0: it.y, year: it.y, sc: it.sc, cc2: p.place.pays}, tr, y: it.y};
+    if (al && tr) return {place: p.place, al: {...al, y0: it.y, year: it.y, sc: it.sc, cc2: p.place.pays}, tr, y: it.y, who: it.a, pick: p.pick};
   }
   return null;
 }
@@ -53,7 +53,7 @@ async function prepWorld(p: {place: Plan["place"]; pick: number}): Promise<Round
   const sc = worldScene(p.place.id), arts = sc?.arts || [], r = rng(p.pick);
   for (const a of arts.slice(0, 8).sort(() => r() - .5).slice(0, 3)) {
     const list = (await artistAlbums(a, -9).catch(() => [])).filter(al => inArtistEra(al, a) && !COMP.test(al.t)), al = list[p.pick % Math.max(1, list.length)], tr = await firstTrack(al, p.pick);
-    if (al && tr) return {place: p.place, al: {...al, sc: p.place.id, cc2: p.place.pays}, tr, y: null};
+    if (al && tr) return {place: p.place, al: {...al, sc: p.place.id, cc2: p.place.pays}, tr, y: null, who: a.n, pick: p.pick};
   }
   return null;
 }
@@ -65,13 +65,13 @@ const marks = (r: number[]) => { const d = el("div", "qz-sq"); d.setAttribute("a
 export function quizMenu() {
   const M = quizMem(), today = M.days[dayKey()], s = streak(), root = el("div", "sh-pad qz-menu");
   root.append(el("div", "kick", T("Défi")), el("h2", "sh-h", T("Reconnais-tu d'où ça vient ?")),
-    el("p", "qz-how", nb(T("Écoute 30 secondes sans rien voir. Pose l'épingle là où cette musique est née, puis devine l'époque. {0} disques, {1} points.", {0: ROUNDS, 1: fmtNum(TOTAL)}))));
+    el("p", "qz-how", nb(T("Écoute 30 secondes sans rien voir. Pose l'épingle là où cette musique est née, puis devine l'époque, le genre et l'artiste. {0} disques, {1} points.", {0: ROUNDS, 1: fmtNum(TOTAL)}))));
   const day = btn("qz-day" + (today ? " done" : ""), null, () => { if (today) { shareSheet("day", today.r, today.s); return; } closeSheet(); openQuiz("day"); });
   const d = el("div"); d.append(el("span", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})), el("b", "", T("Défi du jour")), el("span", "qz-sub", today ? T("Fait : {0} points. Reviens demain.", {0: fmtNum(today.s)}) : T("Les mêmes 5 disques pour tout le monde")));
   day.append(d, today ? marks(today.r) : el("i", "", "→")); root.appendChild(day);
   if (s) root.appendChild(el("p", "qz-streak", tn(s, "{n} jour de suite", "{n} jours de suite")));
   const free = (mode: "sel" | "world", sub: string) => { const b = btn("scbtn wide", null, () => { closeSheet(); openQuiz(mode); }); b.append(el("b", "", mode === "sel" ? T("Les 10 scènes") : T("Monde entier")), el("span", "", M.best[mode] ? T("Record : {0}", {0: fmtNum(M.best[mode])}) : sub)); return b; };
-  root.append(el("div", "kick qz-lab", T("Parties libres")), free("sel", T("Lieu et époque")), free("world", T("Difficile · le lieu seulement")));
+  root.append(el("div", "kick qz-lab", T("Parties libres")), free("sel", T("Lieu, époque, genre et artiste")), free("world", T("Difficile · lieu, genre et artiste")));
   openSheet(root, {closeButton: true});
 }
 
@@ -121,10 +121,10 @@ export function openQuiz(mode: Mode) {
     const my = ++tok; cur = null; a.pause(); a.ontimeupdate = null; drawBar(); body.textContent = ""; body.className = "qz-body";
     /* le jeu s'ouvre tout de suite, carte comprise : pas d'écran d'attente. Le son suit dès qu'il est trouvé. */
     (ring.firstChild as HTMLElement).style.transform = "scaleX(0)"; paint();
-    const num = T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS}), kick = el("span", "kick", num);
+    const num = T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS}) + " · 1/3", kick = el("span", "kick", num);
     const ask = el("div", "qz-ask"), q = el("div", "qz-q"); q.append(kick, el("b", "", T("Où est née cette musique ?")), ring); ask.append(disc, q);
     const where = el("p", "qz-where", T("Touche la carte pour poser l'épingle")), low = el("div", "qz-low"); let dec: number | null = null;
-    const ok = btn("big cop qz-ok", T("Valider"), () => answer(dec)); ok.disabled = true;
+    const ok = btn("big cop qz-ok", T("Valider"), () => pickBoth(dec)); ok.disabled = true;
     const ready = () => { ok.disabled = !cur || !map!.point() || (mode !== "world" && dec == null); };
     map?.destroy(); map = quizMap({plus: T("Zoomer"), minus: T("Dézoomer")}, p => { where.textContent = p.name || T("En pleine mer"); where.classList.add("on"); ready(); });
     low.appendChild(where);
@@ -145,18 +145,30 @@ export function openQuiz(mode: Mode) {
     cur = r; void prep(next); ready(); listen(r.tr);                                // la manche suivante se prépare pendant l'écoute
   };
 
+  /* ---------- le genre, puis l'artiste : un appui répond. Le lieu et l'époque sont déjà validés (les genres diraient le pays). ---------- */
+  const pickBoth = (dec: number | null) => {
+    const r = cur!, low = body.querySelector<HTMLElement>(".qz-low")!, q = body.querySelector(".qz-q")!; body.classList.add("asking");
+    const ask = (n: number, title: string, list: Choice[], then: (c: Choice) => void) => {
+      q.replaceChildren(el("span", "kick", T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS}) + " · " + n + "/3"), el("b", "", title), ring);
+      const box = el("div", "qz-opts"); box.setAttribute("role", "group"); box.setAttribute("aria-label", title);
+      list.forEach(c => box.appendChild(btn("qz-opt", c.label, () => then(c)))); low.replaceChildren(box); body.scrollTop = 0;
+    };
+    ask(2, T("Quel genre ?"), genreChoices(r.place, r.pick), g => ask(3, T("Qui joue ?"), artistChoices(r.place, r.who, r.pick), who => answer(dec, g, who)));
+  };
+
   /* ---------- la réponse ---------- */
-  const answer = (dec: number | null) => {
-    const r = cur!, p = map!.point()!, d = km(p.ll, r.place.ll), same = p.c === r.place.pays, max = placeMax(mode);
-    const a1 = placeScore(max, d, same), a2 = mode === "world" ? 0 : yearScore(r.y, dec);
-    done.push({...r, pts: a1 + a2, place_: a1, year_: a2, km: d}); map!.reveal(r.place.ll, r.place.pays); drawBar();
-    try { if (navigator.vibrate) navigator.vibrate(a1 === max ? [12, 40, 12] : 10); } catch (e) { /* iPhone */ }
+  const answer = (dec: number | null, g: Choice, who: Choice) => {
+    const r = cur!, p = map!.point()!, d = km(p.ll, r.place.ll), same = p.c === r.place.pays, max = placeMax(mode), pm = pickMax(mode);
+    const a1 = placeScore(max, d, same), a2 = mode === "world" ? 0 : yearScore(r.y, dec), a3 = g.id === r.place.id ? pm : 0, a4 = who.id === r.who ? pm : 0;
+    body.classList.remove("asking"); done.push({...r, pts: a1 + a2 + a3 + a4}); map!.reveal(r.place.ll, r.place.pays); drawBar();
+    try { if (navigator.vibrate) navigator.vibrate(a1 === max && a3 && a4 ? [12, 40, 12] : 10); } catch (e) { /* iPhone */ }
     const ask = body.querySelector(".qz-ask")!, low = body.querySelector(".qz-low")!; body.classList.add("told");
     ask.querySelector(".qz-q")!.replaceChildren(el("span", "kick", placeName(r.place)), el("b", "", [placeCity(r.place), land(r.place.pays)].filter((x, i, l) => x && l.indexOf(x) === i).join(", ")), ring);
     const card = el("div", "qz-card"), m = el("div", "qz-meta"); m.append(el("b", "", r.tr.t), el("span", "", r.al.a), el("span", "", r.al.t + (r.y ? " · " + r.y : ""))); card.append(cover(r.al), m, keepBtn(() => r.al, "rb"));
-    const line = (label: string, n: number, of: number) => { const x = el("div", "qz-line2" + (n === of ? " full" : "")); x.append(el("span", "", label), el("b", "", "+" + n)); return x; };
-    const res = el("div", "qz-res"); res.appendChild(line(same || d <= 300 ? T("Bon endroit !") : T("À {0} km", {0: fmtNum(d)}), a1, max));
-    if (mode !== "world") res.appendChild(line(a2 === YEAR_MAX ? T("Bonne époque !") : T("Sorti en {0}", {0: r.y || "?"}), a2, YEAR_MAX));
+    const line = (kind: string, label: string, n: number, of: number) => { const x = el("div", "qz-line2" + (n === of ? " full" : "")), t = el("div"); t.append(el("span", "kick", kind), el("span", "", label)); x.append(t, el("b", "", "+" + n)); return x; };
+    const res = el("div", "qz-res"); res.appendChild(line(T("Lieu"), same || d <= 300 ? T("Bon endroit !") : T("À {0} km", {0: fmtNum(d)}), a1, max));
+    if (mode !== "world") res.appendChild(line(T("Époque"), a2 === YEAR_MAX ? T("Bonne époque !") : T("Sorti en {0}", {0: r.y || "?"}), a2, YEAR_MAX));
+    res.append(line(T("Genre"), a3 ? T("Bon genre !") : T("Tu as dit {0}", {0: g.label}), a3, pm), line(T("Artiste"), a4 ? T("Bon artiste !") : T("Tu as dit {0}", {0: who.label}), a4, pm));
     low.replaceChildren(card, res, btn("big cop", done.length < ROUNDS ? T("Disque suivant") : T("Voir mon score"), () => { if (done.length < ROUNDS) { a.play().catch(() => {}); void round(); } else finish(); }));
   };
 

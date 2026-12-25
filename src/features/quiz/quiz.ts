@@ -1,10 +1,11 @@
 /* =====================================================================
-   DÉFI « à l'aveugle » : on écoute un extrait sans rien voir, on pose une épingle sur la carte, puis on choisit la décennie.
+   DÉFI « à l'aveugle » : on écoute un extrait sans rien voir, on pose une épingle sur la carte, on choisit la décennie, puis le genre et l'artiste (4 réponses au choix).
    Ce fichier : les règles seulement (pures, testées). L'écran : ui-quiz.ts.
-   · Défi du jour : 5 disques de la Sélection Tuneaway, les mêmes pour tout le monde ce jour-là. Lieu (150) + époque (50).
+   · Défi du jour : 5 disques de la Sélection Tuneaway, les mêmes pour tout le monde ce jour-là. Lieu (80) + époque, genre, artiste (40 chacun).
      Le lieu = la ville où la scène est née ; l'année = la première sortie du disque (dates vérifiées de la Sélection).
-   · Partie libre : la Sélection au hasard, ou le « monde entier » (1 038 genres) où seul le lieu compte (200) :
+   · Partie libre : la Sélection au hasard, ou le « monde entier » (1 038 genres) sans l'époque : lieu (100), genre et artiste (50 chacun) :
      hors Sélection, la date d'un album peut être celle d'une réédition, on ne la demande donc pas.
+   · L'ordre compte : le lieu est validé AVANT de montrer les genres (« City Pop » dirait Tokyo), et le genre avant les artistes (tous du même genre).
    ===================================================================== */
 import * as CUR from "../discovery/curation";
 import {WORLD, worldById} from "../../data/mondial";
@@ -58,15 +59,43 @@ export function placeScore(max: number, d: number, sameCountry: boolean) {
   if (sameCountry || d <= 300) return max;
   return Math.round(max * .9 * Math.exp(-(d - 300) / 2600));
 }
-export const YEAR_MAX = 50;
-/** bonne décennie : 50 ; juste à côté : 20 ; plus loin : 0 */
+export const YEAR_MAX = 40;
+/** bonne décennie : 40 ; juste à côté : 15 ; plus loin : 0 */
 export function yearScore(year: number | null, dec: number | null) {
   if (!year || dec == null) return 0;
   const gap = Math.abs(Math.floor(year / 10) * 10 - dec) / 10;
-  return gap === 0 ? YEAR_MAX : gap === 1 ? 20 : 0;
+  return gap === 0 ? YEAR_MAX : gap === 1 ? 15 : 0;
 }
-export const placeMax = (m: Mode) => (m === "world" ? 200 : 150);
+export const placeMax = (m: Mode) => (m === "world" ? 100 : 80);
+/** le genre, et l'artiste : autant l'un que l'autre */
+export const pickMax = (m: Mode) => (m === "world" ? 50 : 40);
 export const TOTAL = 1000;
+
+/* ---------- quatre réponses au choix : la bonne et trois autres, vraies elles aussi ---------- */
+export interface Choice { id: string; label: string }
+/* garde toutes les écritures (japonais…) : la fonction norm() commune n'a que l'alphabet latin */
+const flat = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+const words = (s: string) => flat(s).split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 && !/^(the|and|les|des|del|von|his|her)$/.test(w));
+/** deux noms trop proches pour être proposés ensemble (« Samba » et « Samba rock », « Fela Kuti » et « Femi Kuti ») */
+export const tooClose = (a: string, b: string) => { const x = words(a), y = new Set(words(b)); return flat(a) === flat(b) || x.some(w => y.has(w)); };
+function choices(right: Choice, pools: Choice[][], r: () => number, close = tooClose): Choice[] {
+  const out = [right];
+  for (const p of pools) for (const c of mix(p, r)) { if (out.length === 4) break; if (!out.some(o => o.id === c.id || close(o.label, c.label))) out.push(c); }
+  return mix(out, r);
+}
+const named = (id: string, world: boolean): Choice => ({id, label: placeName({id, ll: [0, 0], pays: "", world})});
+/** le genre : les scènes de la Sélection ; ou des genres très connus, d'un autre pays ET d'une autre famille (sinon deux réponses pourraient être justes) */
+export function genreChoices(p: Plan["place"], seed: number): Choice[] {
+  const fam = worldById.get(p.id)?.fam, pool = p.world ? WORLD.filter(g => g.pays !== p.pays && g.fam !== fam && popularite(g.id) >= 60 && (WORLD_ARTISTS.get(g.id) || []).length >= 2).map(g => named(g.id, true)) : SCENES.filter(s => s.id !== p.id).map(s => named(s.id, false));
+  return choices(named(p.id, p.world), [pool], rng(seed + 11), p.world ? tooClose : () => false);   // Sélection : 10 genres déjà distincts ; sans comparer les noms traduits, tout le monde a les mêmes réponses
+}
+/** l'artiste : du même genre ; s'il en manque, du même pays et de la même famille, puis du même pays, puis de la même famille */
+export function artistChoices(p: Plan["place"], who: string, seed: number): Choice[] {
+  const c = (n: string): Choice => ({id: n, label: n}), of = (id: string) => (WORLD_ARTISTS.get(id) || []).slice(0, 12).map(a => c(a.n)), g = worldById.get(p.id);
+  const pools = p.world ? [of(p.id), WORLD.filter(x => x.pays === p.pays && x.fam === g?.fam && x.id !== p.id).flatMap(x => of(x.id)), WORLD.filter(x => x.pays === p.pays && x.id !== p.id).flatMap(x => of(x.id)), WORLD.filter(x => x.fam === g?.fam && x.pays !== p.pays).flatMap(x => of(x.id).slice(0, 2))]
+    : [[...new Set(SCENES.find(s => s.id === p.id)!.items.map(i => i.a))].map(c), SCENES.filter(s => s.id !== p.id).flatMap(s => s.items.map(i => c(i.a)))];
+  return choices(c(who), pools, rng(seed + 23));
+}
 
 /* ---------- mémoire (sur ce téléphone) : ph17:quiz ---------- */
 export interface QuizMem { days: Record<string, {s: number; r: number[]}>; best: {sel: number; world: number}; n: number }

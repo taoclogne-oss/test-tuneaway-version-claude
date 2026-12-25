@@ -4,6 +4,7 @@ Copie de travail séparée. Rien ici ne touche au site principal, à /next/, ni 
 Une ligne par changement (le commit porte le même nom), pour pouvoir les reprendre un par un.
 
 ## Ajouté ou changé
+- **Défi : le genre et l'artiste** (demande de Tao, 25/12) : après le lieu et l'époque, deux questions à 4 réponses (Atlas › Défi). Lieu 80 + époque, genre, artiste 40 chacun ; monde entier : lieu 100, genre et artiste 50 chacun. Toujours 1 000 points.
 - **Défi « à l'aveugle »** (Atlas › Défi) : écouter 30 s sans rien voir, poser l'épingle, deviner la décennie. Défi du jour identique pour tout le monde, série de jours, +15 XP, parties libres (10 scènes ou monde entier), score à partager.
 - **Journal d'écoute** (Collection › Bibliothèque › Écoutés récemment › Journal) : tout ce qui est passé sur la platine, jour par jour, avec recherche ; un appui relance le disque.
 - **« Ton année »** (Collection › Passeport) : bilan en 7 pages (disques, kilomètres « parcourus » sur la carte, pays, genres, époque, artiste) puis une image à partager. S'ouvre à partir de 5 disques. Calculé sur le téléphone, rien n'est envoyé.
