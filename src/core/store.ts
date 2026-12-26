@@ -80,7 +80,7 @@ export const isSide = (al?: Album | null) => !!al && SIDE.some(x => akey(x) === 
 export function toggleSide(al: Album) {
   const k = akey(al), i = SIDE.findIndex(x => akey(x) === k);
   if (i >= 0) SIDE.splice(i, 1); else { SIDE.unshift({...slim(al), at: Date.now()}); warmCover(al.cover); }
-  sv("side", SIDE.slice(0, 400)); emit("side"); return i < 0;
+  SIDE.splice(400); sv("side", SIDE); emit("side"); return i < 0;
 }
 /** pochette mise en cache par le service worker pour la consultation hors ligne */
 export function warmCover(u?: string | null) { if (u && /^https:/.test(u)) { try { fetch(u, {mode: "no-cors"}).catch(() => {}); } catch (e) { /* hors ligne */ } } }
@@ -97,7 +97,7 @@ export const isHeart = (al?: Album | null, tr?: HeartTrack | null) => !!al && HE
 export function toggleHeart(al: Album, tr: HeartTrack | null) {
   const k = hkey(al, tr), i = HEARTS.findIndex(x => hkey(x, x.tr) === k);
   if (i >= 0) HEARTS.splice(i, 1); else { HEARTS.unshift({...slim(al), tr: tr ? {i: tr.i, t: tr.t} : null, at: Date.now()}); warmCover(al.cover); }
-  sv("heart", HEARTS.slice(0, 1000)); emit("heart"); return i < 0;
+  HEARTS.splice(1000); sv("heart", HEARTS); emit("heart"); return i < 0;
 }
 
 
@@ -244,6 +244,8 @@ export function mergeVinyl(own: Owned[], want: Wanted[]): {own: number; want: nu
   sv("own", OW); sv("want", WA); emit("vinyl");
   return {own: o, want: w};
 }
+/** pochette retrouvée pour un disque qui n'en avait pas d'affichable (scan, Discogs) : gardée, sans rien changer d'autre */
+export function setCover(al: Pick<Album, "a" | "t">, cover: string) { const k = akey(al as Album); [...OW, ...WA].forEach(x => { if (akey(x) === k) x.cover = cover; }); sv("own", OW); sv("want", WA); }
 /** met à jour les infos d'alerte d'un disque de la wishlist (prévenir si remis en vente, dernier prix vu, alerte) */
 export function patchWanted(al: Pick<Album, "a" | "t">, patch: Partial<Pick<Wanted, "restock" | "last" | "hit">>, quiet = false) {
   const it = WA.find(x => akey(x) === akey(al)); if (!it) return;
@@ -292,7 +294,8 @@ export function recent(n: number, L: readonly LogEntry[] = log()) { const seen =
 export const notifyLog = () => emit("log");
 export function weekBounds(d = new Date()): [Date, Date] {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), dow = (x.getDay() + 6) % 7;
-  const a = new Date(+x - dow * 864e5), b = new Date(+a + 7 * 864e5); return [a, b];
+  const at = (n: number) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + n);   // par dates : une semaine de changement d'heure n'a pas 7 × 24 h
+  return [at(-dow), at(7 - dow)];
 }
 export function weekStats(d = new Date()) {
   const [a, b] = weekBounds(d), inW = LOG.filter(e => e.t >= +a && e.t < +b), before = LOG.filter(e => e.t < +a);

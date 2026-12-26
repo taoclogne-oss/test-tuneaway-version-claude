@@ -232,7 +232,7 @@ function drawPass(b: HTMLElement) {
   /* tampons mérités (et ceux qui restent à gagner, avec la façon de les obtenir) */
   b.appendChild(sec("", T("Tampons"), g.stamps.filter(s => s.got).length + "/" + g.stamps.length));
   const ts = el("div", "tampons");
-  g.stamps.forEach(s => { const t = el("div", "tampon" + (s.got ? " got" : "")); t.append(el("b", "", s.name), el("span", "", s.got ? T("Obtenu") : s.how)); ts.appendChild(t); });
+  g.stamps.forEach(s => { const t = el("div", "tampon" + (s.got ? " got" : "")); t.append(el("b", "", T(s.name)), el("span", "", s.got ? T("Obtenu") : T(s.how))); ts.appendChild(t); });
   b.appendChild(ts);
   /* pays et genres explorés */
   const cs = Object.entries(ex.c).sort((x, y) => x[1] - y[1]).map(x => x[0]);

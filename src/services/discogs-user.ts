@@ -11,8 +11,8 @@
      ré-ajouté par la synchro (ni retiré dans Tuneaway puis ré-importé, ni retiré sur Discogs puis renvoyé).
    · Envoyer : ajouter une édition à sa collection ou à sa wantlist Discogs.
    ===================================================================== */
-import {fetchT} from "./net";
 import {TEST2} from "../app/edition";
+import {fetchT} from "./net";
 import {dGet, RELAY_FN, setDiscogsPass} from "./discogs";
 import {mergeVinyl, owned, wanted, editionOf, type Owned, type Wanted, type VinylEdition} from "../core/store";
 
@@ -174,11 +174,12 @@ export async function dgsSync(onProgress?: (n: number) => void): Promise<{own: n
 /** ajoute une édition à la collection (« Uncategorized ») ou à la wantlist Discogs de la personne */
 export async function dgsAdd(kind: "coll" | "want", releaseId: number): Promise<"added" | "already"> {
   const l = dgsLink(); if (!l) throw new Error("discogs link");
-  const k = readKnown(); if (k) { (kind === "want" ? k.w : k.c).push(releaseId); saveKnown(k); }   // la synchro ne le renverra pas
+  /* noté seulement une fois chez Discogs : sinon, après un échec, la synchro ne l'enverrait jamais */
+  const done = <R extends string>(r: R): R => { const k = readKnown(); if (k) { (kind === "want" ? k.w : k.c).push(releaseId); saveKnown(k); } return r; };
   const u = encodeURIComponent(l.user);
-  if (kind === "want") { await dGet(`users/${u}/wants/${releaseId}`, {method: "PUT", pass: l.pass}); return "added"; }
+  if (kind === "want") { await dGet(`users/${u}/wants/${releaseId}`, {method: "PUT", pass: l.pass}); return done("added"); }
   const have = await dGet(`users/${u}/collection/releases/${releaseId}`, {pass: l.pass}).catch(() => null);
-  if (have && Array.isArray(have.releases) && have.releases.length) return "already";
+  if (have && Array.isArray(have.releases) && have.releases.length) return done("already");
   await dGet(`users/${u}/collection/folders/1/releases/${releaseId}`, {method: "POST", pass: l.pass});
-  return "added";
+  return done("added");
 }

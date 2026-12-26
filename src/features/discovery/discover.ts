@@ -114,7 +114,7 @@ export function makeStream(o: StreamOpts): Stream {
     for (let guard = 0; guard < 40 && rr.length; guard++) {
       const k = rk % rr.length, slot = rr[k];
       if (!slot.list) { let albums: Album[] = []; try { albums = await artistAlbums(slot.a, -2); } catch (e) { albums = []; } slot.list = shuffle(albums).filter(al => inArtistEra(al, slot.a)); }
-      while (slot.i < slot.list.length && !okAl(slot.list[slot.i])) slot.i++;
+      while (slot.i < slot.list.length && !(okAl(slot.list[slot.i]) && (!dec || decOf(slot.list[slot.i].year) === dec))) slot.i++;   // époque choisie : date connue et bonne décennie
       if (slot.i < slot.list.length) { rk = k + 1; return withSc(slot.list[slot.i++], sc, sc.nom + " · " + slot.a.n); }
       rr.splice(k, 1);
     }
@@ -192,25 +192,32 @@ export function makeStream(o: StreamOpts): Stream {
   return st;
 }
 
-/* ---------- « Tous les genres » : un bac qui mélange TOUTES les scènes (choix explicite) ----------
-   Chaque scène garde son flux strict ; on les fait tourner dans un ordre mélangé. */
+/* ---------- « Tous les genres » : un bac qui mélange TOUS les genres, chacun avec la même chance ----------
+   Avant le 26/12, seulement 10 genres étaient mélangés. Chaque genre garde son flux strict, créé quand son tour arrive ;
+   ordre tiré au hasard, un disque par genre, et on ne revient à un genre qu'après tous les autres. */
 export function makeMixStream(o: Omit<StreamOpts, "sc" | "strict">): Stream {
-  const scenes = shuffle(SCENES10.filter(s => !o.dec || itemsFor(s, o.dec).length));
-  const subs = scenes.map(s => makeStream({...o, sc: s.id, strict: true}));
-  let k = 0;
-  const st = {sc: scenes[0] || SCENES10[0], dec: o.dec || null, adv: o.adv != null ? o.adv : ADV, seenOk: !!o.seenOk, done: false} as Stream;
+  const dec = o.dec || null, ids = shuffle([...SCENES10.filter(s => !dec || itemsFor(s, dec).length).map(s => s.id),
+    ...[...WORLD_ARTISTS].filter(([id, arts]) => worldById.has(id) && arts.length && (!dec || arts.some(a => !a.dec.length || a.dec.includes(dec)))).map(([id]) => id)]);
+  const subs = new Map<string, Stream>(), given = new Set(o.exclude || []), ahead: Album[] = []; let live = ids, k = 0;
+  const st = {sc: sceneById(ids[0]) || SCENES10[0], dec, adv: o.adv != null ? o.adv : ADV, seenOk: !!o.seenOk, done: !ids.length} as Stream;
+  const one = async (id: string) => {
+    let s = subs.get(id); if (!s) { if (!sceneById(id)) return []; s = makeStream({...o, exclude: [...given], sc: id, strict: true}); subs.set(id, s); }
+    const got = await s.next(1); if (s.done && !got.length) live = live.filter(x => x !== id); return got;
+  };
   st.next = async (n = 6) => {
     const out: Album[] = [];
-    for (let guard = 0; out.length < n && guard < n * 6; guard++) {
-      const live = subs.filter(s => !s.done); if (!live.length) { st.done = true; break; }
-      const s = live[k++ % live.length];
-      const got = await s.next(1);
-      got.forEach(al => { subs.forEach(x => x.give(al)); out.push(al); });
+    /* plusieurs genres cherchés en même temps (au moins 3) : ce qui arrive en trop sert au tour suivant */
+    for (let guard = 0; guard < 6; guard++) {
+      while (ahead.length && out.length < n) out.push(ahead.shift()!);
+      if (out.length >= n) break;
+      if (!live.length) { st.done = true; break; }
+      const ids = [...new Set(Array.from({length: Math.max(3, n - out.length)}, () => live[k++ % live.length]))];
+      (await Promise.all(ids.map(one))).flat().forEach(al => { if (given.has(akey(al))) return; st.give(al); ahead.push(al); });
     }
-    if (subs.every(s => s.done) && !out.length) st.done = true;
+    while (ahead.length && out.length < n) out.push(ahead.shift()!);
     return out;
   };
-  st.give = al => subs.forEach(s => s.give(al));
+  st.give = al => { given.add(akey(al)); subs.forEach(s => s.give(al)); };
   return st;
 }
 

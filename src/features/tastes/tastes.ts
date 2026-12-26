@@ -3,6 +3,8 @@
    Le contraire d'un bilan d'écoute : rien n'est compté, tout est choisi (idée de Tao, 25/12/2026).
    Ce fichier : les 28 premières questions (les 359 suivantes : questions.ts), la question du jour et la mémoire (pur, testé). L'écran : ui-tastes.ts · le bilan : ui-portrait.ts.
    · La question du jour est la même pour tout le monde ; déjà répondue une fois, on passe à la suivante.
+   · UNE seule question par jour (demande de Tao, 25/12) : une fois répondu, la suivante arrive demain. Pas de « une autre question ».
+   · Le bilan de l'année s'ouvre le 31 décembre (openYear), à partir de 5 réponses dans l'année ; il reste lisible ensuite.
    · Mémoire sur ce téléphone : ph17:tastes.
    ===================================================================== */
 import {ld, sv} from "../../core/store";
@@ -66,25 +68,33 @@ export const answers = () => M.list;
 export const WHY_MAX = 120, TEXT_MAX = 160;
 export function addAnswer(a: Answer) {
   const why = (a.why || "").trim().slice(0, WHY_MAX), x: Answer = {...a, t: a.t.trim().slice(0, TEXT_MAX)}; if (why) x.why = why; else delete x.why;
-  if (!x.t || !byId.has(x.q)) return; M.list.unshift(x); save();
+  if (!x.t || !byId.has(x.q) || answeredToday(new Date(x.at))) return; M.list.unshift(x); save();
 }
 export function removeAnswer(a: Answer) { const i = M.list.indexOf(a); if (i >= 0) { M.list.splice(i, 1); save(); } }
 
 /** numéro du jour local : change à minuit, le même partout pour une même date */
 export const dayNumber = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-/** la question à poser : celle du jour, ou la première sans réponse après elle (« pass » : déjà refusées à l'instant) */
-export function nextQuestion(now = new Date(), list: Pick<Answer, "q">[] = M.list, pass: string[] = []): Question {
-  const n = QUESTIONS.length, start = dayNumber(now) % n, had = new Set([...list.map(a => a.q), ...pass]);
+/** la question à poser : celle du jour, ou la première sans réponse après elle */
+export function nextQuestion(now = new Date(), list: Pick<Answer, "q">[] = M.list): Question {
+  const n = QUESTIONS.length, start = dayNumber(now) % n, had = new Set(list.map(a => a.q));
   for (let i = 0; i < n; i++) { const q = QUESTIONS[(start + i) % n]; if (!had.has(q.id)) return q; }
-  return QUESTIONS[(start + pass.length) % n];        // tout est répondu : on repart, une réponse peut changer avec le temps
+  return QUESTIONS[start];        // tout est répondu : on repart, une réponse peut changer avec le temps
 }
 export const answeredToday = (now = new Date(), list: Pick<Answer, "at">[] = M.list) => list.some(a => dayKey(new Date(a.at)) === dayKey(now));
 
 /** « So What (feat. John Coltrane…) » → « So What » : les invités n'ont pas leur place dans un titre affiché en grand */
 export const shortTitle = (t: string) => t.replace(/\s*[([](?:feat|ft|featuring|with|avec)\b[^)\]]*[)\]]/gi, "").trim() || t;
 
-/** le bilan s'ouvre à 5 réponses */
+/** un bilan compte au moins 5 réponses */
 export const PORTRAIT_MIN = 5;
+/** le jour où le bilan de l'année s'ouvre */
+export const openDay = (year: number) => new Date(year, 11, 31);
+export const ofYear = (year: number, list: Answer[] = M.list) => list.filter(a => new Date(a.at).getFullYear() === year);
+/** l'année du dernier bilan ouvert (assez de réponses, 31 décembre atteint) ; null s'il n'y en a pas encore */
+export function openYear(now = new Date(), list: Answer[] = M.list): number | null {
+  const Y = [...new Set(list.map(a => new Date(a.at).getFullYear()))].filter(y => now >= openDay(y) && portrait(ofYear(y, list)).n >= PORTRAIT_MIN);
+  return Y.length ? Math.max(...Y) : null;
+}
 /** une seule réponse par question (la plus récente), rangée par sorte */
 export function portrait(list: Answer[] = M.list) {
   const seen = new Set<string>(), one = list.filter(a => !seen.has(a.q) && !!seen.add(a.q)), of = (k: Kind) => one.filter(a => a.k === k);

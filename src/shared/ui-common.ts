@@ -23,7 +23,7 @@ export function keepBtn(getAl: () => Album | null | undefined, cls = "ib") {
     e.stopPropagation(); const al = getAl(); if (!al) return;
     const on = toggleSide(al); b.classList.remove("pop"); void b.offsetWidth; if (on) b.classList.add("pop");
     try { if (on && navigator.vibrate) navigator.vibrate(10); } catch (x) { /* non géré (iPhone) */ }
-    toast(on ? T("Mis de côté · consultable hors ligne") : T("Retiré de ta sélection"));
+    toast(on ? T("Ajouté à « Mis de côté »") : T("Retiré de ta sélection"));
   });
   return b;
 }
@@ -73,7 +73,7 @@ export function albumSheet(al: Album, ctx?: PlayOpts) {
   top.appendChild(m); root.appendChild(top);
   const acts = el("div", "as-acts");
   const play = btn("big cop", null, () => { closeSheet(); NAV.play(al, ctx || {}); }); play.innerHTML = ICON.vinyl + "<span>" + T("Sortir le disque") + "</span>";
-  acts.append(play, keepBtn(() => al, "rb"), svgBtn("rb", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), svgBtn("rb", ICON.crate, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }));
+  acts.append(play, keepBtn(() => al, "rb"), svgBtn("rb", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), svgBtn("rb", ICON.shop, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }));
   root.appendChild(acts);
   const notes = el("div", "as-notes"); notes.appendChild(el("div", "kick", T("Histoire"))); const p = el("p", "", T("Recherche dans Wikipédia…")); notes.appendChild(p); root.appendChild(notes);
   historyText(al, 300).then(h => {

@@ -91,3 +91,7 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 - Repris du site principal (dépôt phono, dossier public/logos/ compris) : officiel = orange nuancé, 60 versions dans Réglages › Logo et dans le tuto d'installation. Le détail est dans phono/CLAUDE.md (« Logo au choix »).
 - Icônes : fabriquées dans phono (tools/logos/generer.mjs), puis copiées ici ; seuls le nom « Tuneaway 2 » et l'« id » des fiches changent.
 - 25/12 (soir) : « Couleur de l'appli » dans Réglages, reprise de phono (voir phono/CLAUDE.md) : l'orange devient une des couleurs du logo, sauf le noir.
+
+## 26/12/2026 — demandes de Tao (12 points + genres à égalité)
+- Repris du site d’essai (/next/) : page artiste, recherche et import dans le Shop, « seulement en CD », affiche avec tous les disques, tous les genres à égalité, genres les plus connus visibles de loin. Détail dans phono/CLAUDE.md (« 26/12 »).
+- Test 2 remise au même niveau que le site principal (affiche de la wishlist, une seule question par jour, pannes réseau) ; restent propres à test 2 : sans compte, données et mémoire séparées.

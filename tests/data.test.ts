@@ -81,3 +81,56 @@ describe("discographie complète d'un artiste", () => {
     expect(localStorage.getItem("ph17ad2:Tatsuro Yamashita")).not.toBeNull();   // mis en cache 7 jours
   });
 });
+
+/* un faux Deezer : chaque <script> ajouté répond ce que dit « reply » (undefined = réseau coupé) */
+describe("réseau en panne : jamais retenu comme « introuvable »", () => {
+  type D = {resolveItem(it: object, prio?: number): Promise<{t: string} | null>; dzRelated(n: string): Promise<string[]>; itunesDown(): boolean; quickProbe(): Promise<boolean>};
+  const IT = {a: "Anri", t: "Timely!!", y: 1983, sc: "citypop"}, HIT = {data: [{id: 7, title: "Timely!!", artist: {name: "Anri"}, cover_xl: "https://e-cdns-images.dzcdn.net/x.jpg", link: "https://www.deezer.com/album/7"}]};
+  let reply: (u: string) => unknown, spy: {mockRestore(): void};
+  const go = async <T,>(p: Promise<T>) => { await vi.runAllTimersAsync(); return p; };
+  beforeEach(() => {
+    localStorage.setItem("vb8:itdown", JSON.stringify({at: Date.now(), n: 9}));   // Apple bloqué : tout passe par Deezer
+    const add = document.head.appendChild.bind(document.head);
+    spy = vi.spyOn(document.head, "appendChild").mockImplementation(((n: HTMLScriptElement) => {
+      if (n.tagName !== "SCRIPT") return add(n); const d = reply(n.src), cb = new URL(n.src).searchParams.get("callback")!;
+      queueMicrotask(() => { if (d === undefined) n.onerror!(new Event("error")); else (window as unknown as Record<string, (x: unknown) => void>)[cb](d); }); return n;
+    }) as never);
+  });
+  afterEach(() => spy.mockRestore());
+
+  it("réseau coupé ou Deezer débordé : rien n'est gardé, le disque revient dès que ça remarche", async () => {
+    const {resolveItem} = await data() as unknown as D;
+    for (const bad of [undefined, {error: {type: "Exception", message: "Quota limit exceeded", code: 4}}]) {
+      reply = () => bad; expect(await go(resolveItem(IT))).toBeNull(); expect(Object.keys(localStorage).filter(k => k.startsWith("ph17f:"))).toEqual([]);
+    }
+    reply = () => HIT; expect((await go(resolveItem(IT)))!.t).toBe("Timely!!");
+  });
+  it("Deezer débordé un instant : redemandé une fois, sans rien dire", async () => {
+    const {resolveItem} = await data() as unknown as D; let n = 0; reply = () => ++n === 1 ? {error: {code: 4}} : HIT;
+    expect((await go(resolveItem(IT)))!.t).toBe("Timely!!"); expect(n).toBe(2);
+  });
+  it("vraiment introuvable : gardé (on ne redemande pas sans cesse)", async () => {
+    const {resolveItem} = await data() as unknown as D; reply = () => ({data: []});
+    expect(await go(resolveItem(IT))).toBeNull(); expect(Object.keys(localStorage).some(k => k.startsWith("ph17f:"))).toBe(true);
+  });
+  it("artistes proches : une panne n'est pas gardée 7 jours", async () => {
+    const {dzRelated} = await data() as unknown as D; reply = () => undefined; expect(await go(dzRelated("Anri"))).toEqual([]);
+    reply = u => u.includes("/related") ? {data: [{name: "Mariya Takeuchi"}]} : {data: [{id: 1, name: "Anri"}]}; expect(await go(dzRelated("Anri"))).toEqual(["Mariya Takeuchi"]);
+  });
+  it("ouverte hors ligne : Apple n'est pas noté en panne pour 12 h", async () => {
+    localStorage.removeItem("vb8:itdown"); const {itunesDown, quickProbe} = await data() as unknown as D, net = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    expect(await go(quickProbe())).toBe(false); expect(itunesDown()).toBe(true);
+    net.mockRestore(); expect(itunesDown()).toBe(false); expect(localStorage.getItem("vb8:itdown")).toBeNull();
+  });
+});
+describe("pochette absente de Deezer : albums de l'artiste chez Apple", () => {
+  const net = (names: Record<string, string>) => vi.stubGlobal("fetch", async (u: string) => {
+    const ids = Object.keys(names), body = u.includes("list=search") ? {query: {search: ids.map(title => ({title}))}}
+      : u.includes("wbgetentities") ? {entities: Object.fromEntries(ids.map((q, i) => [q, {labels: {en: {value: names[q]}}, claims: {P2850: [{mainsnak: {datavalue: {value: String(100 + i)}}}]}}]))}
+      : {results: [{wrapperType: "artist"}, {collectionName: "Esperanto (Live)", artworkUrl100: "https://is1-ssl.mzstatic.com/live/100x100bb.jpg"}, {collectionName: "Autre", artworkUrl100: "https://is1-ssl.mzstatic.com/autre/100x100bb.jpg"}]};
+    return new Response(JSON.stringify(body), {status: 200});
+  });
+  const find = async (a: string, t: string) => (await data() as unknown as {appleArtistCover(a: string, t: string): Promise<string | null>}).appleArtistCover(a, t);
+  it("trouvée par l'artiste, même quand la recherche d'Apple refuse", async () => { net({Q1: "Ryuichi Sakamoto"}); expect(await find("Ryuichi Sakamoto", "Esperanto")).toBe("https://is1-ssl.mzstatic.com/live/600x600bb.jpg"); });
+  it("jamais celle d'un autre artiste, ni d'un autre disque", async () => { net({Q2: "Billie Piper"}); expect(await find("Piper", "Esperanto")).toBe(null); net({Q1: "Ryuichi Sakamoto"}); expect(await find("Ryuichi Sakamoto", "Neo Geo")).toBe(null); });
+});

@@ -54,6 +54,17 @@ describe("cœurs sur les avis", () => {
   });
 });
 
+describe("grade affiché sur les avis déjà publiés", () => {
+  it("monte avec moi, ne redescend jamais, et rien n'est écrit sans compte", async () => {
+    let S = await svc(); expect(await S.syncGrade({grade: "Expert", gi: 4, v: 60})).toBe(false); expect(calls.filter(c => c.method !== "GET")).toHaveLength(0);
+    const {GRADES} = await import("../src/features/collection/progress"), low = GRADES[1][0] as string, high = GRADES[6][0] as string, writes = () => calls.filter(c => c.method !== "GET");
+    acc.user = {id: ME, email: ""}; route = c => c.method === "GET" ? [200, [prof(ME, "Tao", {grade: low, variety: 12})]] : [200, [prof(ME, "Tao", {grade: high, variety: 40})]];
+    vi.resetModules(); S = await svc(); expect(await S.syncGrade({grade: high, gi: 3, v: 40})).toBe(true); expect(JSON.stringify(writes().at(-1)!.body)).toContain(high);
+    calls = []; route = c => c.method === "GET" ? [200, [prof(ME, "Tao", {grade: high, variety: 40})]] : [500, null];
+    vi.resetModules(); S = await svc(); expect(await S.syncGrade({grade: low, gi: 1, v: 3})).toBe(false); expect(writes()).toHaveLength(0);
+  });
+});
+
 describe("Communauté publique : le service", () => {
   it("lire le fil sans compte : clé publique seulement, avis masqués exclus, aucune bibliothèque chargée", async () => {
     const S = await svc();

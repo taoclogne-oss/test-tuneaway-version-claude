@@ -132,7 +132,7 @@ export function drawAccount(b: HTMLElement) {
   })).classList.add("acc-me");
   const st = accountState();
   row(T("Copie de tes données"), statusLine(st.status, st.at), btn("pill", st.status === "conflict" || st.status === "behind" ? T("Choisir") : T("Synchroniser"), e => {
-    (e.currentTarget as HTMLButtonElement).disabled = true; void refresh("auto");
+    const b = e.currentTarget as HTMLButtonElement; b.disabled = true; void refresh("auto").finally(() => { b.disabled = false; });   // rien de changé (hors ligne, « Plus tard ») : on peut réessayer
   }));
   row(T("Supprimer mon compte"), T("Efface ton compte et sa copie en ligne. Ce téléphone garde tes données."), btn("pill ghost", T("Supprimer"), () => confirmDelete()));
 }

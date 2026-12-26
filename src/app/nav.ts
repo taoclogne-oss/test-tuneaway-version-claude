@@ -15,8 +15,8 @@ export const NAV = {
   shop: (_al?: Album | null) => {},
   /** ouvre une scène dans l'Atlas */
   scene: (_id: string, _o?: {dec?: number | null}) => {},
-  /** les albums d'un artiste, d'après son nom */
-  artist: (_n: string) => {},
+  /** la page d'un artiste ; shop = ses albums ouvrent leur fiche vinyle */
+  artist: (_n: string, _o?: {dz?: number; shop?: boolean}) => {},
   /** remplit le bac avec une scène */
   bac: (_id: string, _dec?: number | null) => {},
   /** redessine les écrans qui dépendent de la collection */

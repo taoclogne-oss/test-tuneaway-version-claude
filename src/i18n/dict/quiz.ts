@@ -12,11 +12,7 @@ export const QUIZ: Dict = {
   "Les mêmes 5 disques pour tout le monde": ["The same 5 records for everyone", "Los mismos 5 discos para todos", "Dieselben 5 Platten für alle", "Gli stessi 5 dischi per tutti", "全員同じ5枚"],
   "{n} jour de suite": ["{n} day in a row", "{n} día seguido", "{n} Tag in Folge", "{n} giorno di fila", "{n}日連続"],
   "{n} jours de suite": ["{n} days in a row", "{n} días seguidos", "{n} Tage in Folge", "{n} giorni di fila", "{n}日連続"],
-  "Les 10 scènes": ["The 10 scenes", "Las 10 escenas", "Die 10 Szenen", "Le 10 scene", "10のシーン"],
   "Record : {0}": ["Best: {0}", "Récord: {0}", "Rekord: {0}", "Record: {0}", "最高：{0}"],
-  "Parties libres": ["Free games", "Partidas libres", "Freie Spiele", "Partite libere", "フリープレイ"],
-  "Lieu, époque, genre et artiste": ["Place, era, genre and artist", "Lugar, época, género y artista", "Ort, Zeit, Genre und Künstler", "Luogo, epoca, genere e artista", "場所・年代・ジャンル・アーティスト"],
-  "Difficile · lieu, genre et artiste": ["Hard · place, genre and artist", "Difícil · lugar, género y artista", "Schwer · Ort, Genre und Künstler", "Difficile · luogo, genere e artista", "難しい · 場所・ジャンル・アーティスト"],
   "Quel genre ?": ["Which genre?", "¿Qué género?", "Welches Genre?", "Quale genere?", "ジャンルは？"],
   "Qui joue ?": ["Who's playing?", "¿Quién toca?", "Wer spielt?", "Chi suona?", "誰の演奏？"],
   "Lieu": ["Place", "Lugar", "Ort", "Luogo", "場所"],
@@ -59,5 +55,6 @@ export const QUIZ: Dict = {
   "Rejouer": ["Play again", "Jugar otra vez", "Nochmal spielen", "Gioca ancora", "もう一度"],
   "Les disques de la partie": ["The records you heard", "Los discos de la partida", "Die Platten dieser Runde", "I dischi della partita", "今回のレコード"],
   "Score copié : colle-le où tu veux": ["Score copied: paste it anywhere", "Puntuación copiada: pégala donde quieras", "Ergebnis kopiert: füg es ein, wo du willst", "Punteggio copiato: incollalo dove vuoi", "スコアをコピーしました。好きな場所に貼り付けてください"],
-  "Partage impossible ici": ["Can't share here", "No se puede compartir aquí", "Teilen hier nicht möglich", "Qui non si può condividere", "ここでは共有できません"]
+  "Partage impossible ici": ["Can't share here", "No se puede compartir aquí", "Teilen hier nicht möglich", "Qui non si può condividere", "ここでは共有できません"],
+  "Lieu, genre et artiste": ["Place, genre and artist", "Lugar, género y artista", "Ort, Genre und Künstler", "Luogo, genere e artista", "場所・ジャンル・アーティスト"],
 };

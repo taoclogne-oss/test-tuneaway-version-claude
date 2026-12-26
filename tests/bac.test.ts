@@ -15,8 +15,9 @@ const SHELL = `<div id="app"><main id="views"><section class="view" id="v-bac"><
 
 /* le bac du test précédent est arrêté : ses chargements encore en route ne touchent plus la page du test suivant */
 let lastBac: {bacState: {tok: number}} | null = null;
-async function freshBac() {
+async function freshBac(last: string | null = "citypop") {
   vi.resetModules();
+  if (last && !JSON.parse(localStorage.getItem("ph17:set") || "{}").lastSc) localStorage.setItem("ph17:set", JSON.stringify({...JSON.parse(localStorage.getItem("ph17:set") || "{}"), lastSc: last}));
   document.body.innerHTML = SHELL;
   const bac = await import("../src/features/bac/ui-bac");
   lastBac = bac;
@@ -202,7 +203,7 @@ describe("feuilleter", () => {
   });
 
   it("« Tous les genres » est un choix explicite : il mélange alors les scènes", async () => {
-    const {bac, V} = await freshBac();
+    const {V} = await freshBac();
     V.querySelector<HTMLButtonElement>(".bac-title")!.click();
     const sheet = document.getElementById("sheet")!;
     const all = [...sheet.querySelectorAll<HTMLButtonElement>(".scbtn")].find(b => b.querySelector("b")!.textContent === "Tous les genres")!;
@@ -210,9 +211,7 @@ describe("feuilleter", () => {
     all.click();
     [...sheet.querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Remplir le bac")!.click();
     await vi.advanceTimersByTimeAsync(100);
-    for (let k = 0; k < 3; k++) { bac.goTo(bac.bacState.pool.length - 1); await step(bac, 1200); }
-    expect(text(V, ".bac-title h1")).toBe("Tous les genres");
-    expect(new Set(bac.bacState.pool.map(al => al.sc)).size).toBeGreaterThan(3);
+    expect(text(V, ".bac-title h1")).toBe("Tous les genres");                       // le mélange lui-même : mix.test.ts
     expect(JSON.parse(localStorage.getItem("ph17:set")!).lastSc).toBe("all");
   });
 });
@@ -330,7 +329,8 @@ describe("gestes et commandes", () => {
     V.querySelector<HTMLButtonElement>(".bac-title")!.click();
     const sheet = document.getElementById("sheet")!;
     expect(sheet.querySelector(".sheet-x")).not.toBeNull();
-    [...sheet.querySelectorAll<HTMLButtonElement>(".scbtn")].find(b => b.querySelector("b")!.textContent!.startsWith("Afrobeat"))!.click();
+    expect(sheet.querySelectorAll(".scgrid")).toHaveLength(0);                 // aucun genre mis en avant
+    [...sheet.querySelectorAll<HTMLButtonElement>(".gs-row")].find(b => b.dataset.id === "afrobeat")!.click();
     [...sheet.querySelectorAll<HTMLButtonElement>(".dchip")].find(b => b.textContent === "70s")!.click();
     [...sheet.querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Remplir le bac")!.click();
     await vi.advanceTimersByTimeAsync(50);
@@ -383,7 +383,9 @@ describe("Remplir le bac : tous les genres du monde (06/12)", () => {
     const {WORLD_ARTISTS} = await import("../src/data/mondial-artistes");
     const all = bacGenres("", null);
     expect(all.length).toBeGreaterThan(800);
-    expect(all.every(g => (WORLD_ARTISTS.get(g.id) || []).length > 0)).toBe(true);
+    const {SCENES10} = await import("../src/features/discovery/curation") as unknown as {SCENES10: {id: string}[]}, ten = new Set(SCENES10.map(s => s.id));
+    expect(all.every(g => ten.has(g.id) || (WORLD_ARTISTS.get(g.id) || []).length > 0)).toBe(true);
+    expect(SCENES10.every(s => all.some(g => g.id === s.id && g.fam))).toBe(true);     // présents, dans leur famille, comme les autres
     expect(bacGenres("chicago blues", null)[0].id).toBe("chicagoblues");
     expect(bacGenres("", "jazz").every(g => g.fam === "jazz")).toBe(true);
     expect(bacGenres("zzzqqq", null)).toEqual([]);

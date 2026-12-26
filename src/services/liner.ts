@@ -148,7 +148,7 @@ export function genreHistory(id: string, fr: string | null, en: string | null, q
     return null;
   })();
   wkMem.set(k, p);
-  p.then(v => wr(k, v), () => wkMem.delete(k));
+  p.then(v => { if (v || navigator.onLine) wr(k, v); else wkMem.delete(k); }, () => wkMem.delete(k));
   return p;
 }
 const wkMem = new Map<string, Promise<History | null>>();

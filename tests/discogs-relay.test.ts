@@ -281,6 +281,10 @@ describe("l'appli passe par le relais", () => {
     expect(calls).toContain("POST users/Tao/collection/folders/1/releases/10 +pass");
     const a3 = u.dgsAdd("want", 11); await settle(); expect(await a3).toBe("added");
     expect(calls).toContain("PUT users/Tao/wants/11 +pass");
+    const known = () => JSON.parse(localStorage.getItem("ph17auth:dgsk")!); expect(known().w).toContain(11);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", {status: 500, headers: {"x-phono-relay": "1"}})));
+    const a4 = u.dgsAdd("want", 12).then(() => "ok", () => "raté"); await settle(); expect(await a4).toBe("raté");
+    expect(known().w).not.toContain(12);                                                  // échec : la synchro pourra encore l'envoyer
     u.dgsUnlink();
     expect(u.dgsLink()).toBeNull();
     expect(st.owned()).toHaveLength(3);                                                   // délier ne retire rien

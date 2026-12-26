@@ -104,3 +104,4 @@ button.cm-disc:active,button.cm-disc.wait{opacity:.6}
 /* modération */
 .cm-mitem{display:flex;flex-direction:column;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)}
 .cm-mitem .togs{margin-top:4px}
+#sheet.find .stick>.search{margin-left:0;margin-right:0;margin-top:10px}

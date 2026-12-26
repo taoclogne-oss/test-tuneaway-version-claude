@@ -53,7 +53,7 @@ function row(it: Heart) {
   const acts = el("div", "hacts");
   acts.append(
     svgBtn("hb play", ICON.play, T("Relancer sur la platine"), play),
-    svgBtn("hb", ICON.bag, T("Fiche vinyle (Shop)"), () => NAV.shop(al)),
+    svgBtn("hb", ICON.shop, T("Fiche vinyle (Shop)"), () => NAV.shop(al)),
     svgBtn("hb", ICON.x, T("Retirer des coups de cœur"), () => { toggleHeart(al, it.tr); toast(T("Retiré de tes coups de cœur")); }));
   r.append(main, acts);
   return r;

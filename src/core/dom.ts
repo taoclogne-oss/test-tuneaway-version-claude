@@ -29,7 +29,7 @@ export const ICON = {
   addcOn: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m8.4 12.3 2.5 2.5 4.8-5"/></svg>',
   keep: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11v17L12 16.6l-5.5 3.9z"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 20.3s-7.8-4.7-7.8-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.8 2.7c0 5.7-7.8 10.4-7.8 10.4z"/></svg>',
-  bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  shop: '<svg viewBox="0 0 24 24"><path d="M3.5 3.5h7.5l9.5 9.5-7.5 7.5-9.5-9.5z"/><circle cx="8" cy="7" r="1.6"/></svg>',
   share: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/></svg>',
   ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
   deck: '<svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r=".9" fill="currentColor" stroke="none"/><path d="M18 6.5v7.5l-3 2.5"/></svg>',
@@ -107,7 +107,7 @@ let sheetClose: (() => void) | null = null;
 /** prévenu quand la dernière fiche se referme (même si elle en a remplacé une autre : fiche d'un disque ouverte depuis une scène) */
 const sheetClosed = new Set<() => void>();
 export const onSheetClosed = (fn: () => void) => { sheetClosed.add(fn); };
-export function openSheet(node: Node, opts: {tall?: boolean; half?: boolean; onClose?: () => void; closeButton?: boolean; clear?: boolean} = {}) {
+export function openSheet(node: Node, opts: {tall?: boolean; half?: boolean; find?: boolean; onClose?: () => void; closeButton?: boolean; clear?: boolean} = {}) {
   const s = $("sheet"), inner = $("sheetin"); inner.textContent = "";
   const grab = el("div", "grab"); inner.append(grab, node);
   /* bouton « refermer » (chevron bas) en haut à droite : reste visible pendant le défilement ;
@@ -117,7 +117,7 @@ export function openSheet(node: Node, opts: {tall?: boolean; half?: boolean; onC
     x.addEventListener("pointerdown", e => e.stopPropagation());   // ne pas déclencher le glissement de la poignée
     grab.appendChild(x);
   }
-  s.classList.toggle("tall", !!opts.tall && !opts.half); s.classList.toggle("half", !!opts.half); s.scrollTop = 0; s.classList.add("on"); s.setAttribute("aria-hidden", "false");
+  s.classList.toggle("tall", !!opts.tall && !opts.half); s.classList.toggle("half", !!opts.half); s.classList.toggle("find", !!opts.find); if (opts.find) followKeyboard(); s.scrollTop = 0; s.classList.add("on"); s.setAttribute("aria-hidden", "false");
   s.onscroll = opts.half ? () => { if (s.scrollTop > 30 && s.classList.contains("half")) { s.classList.remove("half"); s.classList.add("tall"); } } : null;
   /* clear : pas de voile sombre (réglage à voir en direct derrière la fiche, ex. le pressage du disque) */
   const scrim = $("scrim"); scrim.classList.toggle("clear", !!opts.clear); scrim.classList.add("on"); sheetClose = opts.onClose || null; document.body.classList.add("sheeted");
@@ -143,6 +143,21 @@ export function openSheet(node: Node, opts: {tall?: boolean; half?: boolean; onC
     if (e.type === "pointerup" && sheetDismiss(dy, e.timeStamp - t0, h)) closeSheet();
   };
 }
+/* ---------- fiche de recherche (find) : elle occupe tout l'écran, son champ reste TOUJOURS en haut ----------
+   Avant : posée en bas et haute comme ses résultats, elle passait derrière le clavier dès qu'il y en avait peu, puis remontait. */
+let kbOn = false;
+function followKeyboard() {
+  const v = window.visualViewport; if (kbOn || !v) return; kbOn = true;
+  const f = () => {
+    const s = $("sheet"); if (!s.classList.contains("on") || !s.classList.contains("find")) return;
+    s.style.setProperty("--kb", (v.scale > 1.01 ? 0 : Math.max(0, Math.round(innerHeight - v.height))) + "px");   // place sous les résultats : le dernier reste atteignable
+    if (v.scale <= 1.01 && (v.offsetTop > 0 || scrollY > 0)) scrollTo(0, 0);                                          // l'iPhone pousse la page pour montrer le champ : inutile, il est déjà en haut
+  };
+  v.addEventListener("resize", f); v.addEventListener("scroll", f);
+}
+/** pose le curseur quand la fiche est arrivée (pendant le mouvement, l'iPhone vise le mauvais endroit) */
+export const SHEET_IN_MS = 480;
+export const focusField = (i: HTMLInputElement) => { setTimeout(() => { if (!i.isConnected) return; i.focus({preventScroll: true}); if (i.value) i.select(); }, SHEET_IN_MS); };
 /** déplacement de la fiche pour un glissement brut : 1:1 vers le bas, élastique vers le haut (de plus en plus dur) */
 export function sheetDrag(raw: number, h: number) {
   if (raw >= 0) return raw;

@@ -6,6 +6,17 @@ beforeEach(() => localStorage.clear());
 /* Lien de bac créé par la v18 (même algorithme) : il doit s'ouvrir à l'identique dans toutes les versions. */
 const V18_LINK = "https://taoclogne-oss.github.io/vinyle/#bac=eyJuIjoiTnVpdHMgZGUgVG9reW8gw6kiLCJiIjoiVGFvIiwiaSI6W1si5bGx5LiL6YGU6YOOIiwiRm9yIFlvdSIsMTk4Ml0sWyJGZWxhIEt1dGkiLCJab21iaWUiLDE5NzZdXX0";
 
+describe("semaine du bilan", () => {
+  it("va toujours du lundi minuit au lundi minuit, même la semaine d'un changement d'heure", async () => {
+    const {weekBounds} = await freshStore();
+    for (let i = 0; i < 366; i++) {
+      const [a, b] = weekBounds(new Date(2026, 0, 1 + i, 15));
+      expect([a.getDay(), a.getHours(), b.getDay(), b.getHours()]).toEqual([1, 0, 1, 0]);
+      expect(Math.round((+b - +a) / 864e5)).toBe(7);
+    }
+  });
+});
+
 describe("liens de bacs (#bac=…)", () => {
   it("ouvre un lien créé par la v18", async () => {
     const st = await freshStore();

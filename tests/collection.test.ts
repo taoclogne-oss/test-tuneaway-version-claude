@@ -162,6 +162,8 @@ describe("écran Collection", () => {
     expect(V.querySelector(".tampon.got b")!.textContent).toBe("Pilote");
     expect(V.querySelectorAll(".tampon:not(.got)").length).toBeGreaterThan(5);
     expect(JSON.parse(localStorage.getItem("ph17:explore")!)).toMatchObject({fl: 1, stops: 3});
+    const i18n = await import("../src/i18n/i18n"); await i18n.setLang("en", {save: false, quiet: true}); ui.showColl("pass");   // les tampons aussi changent de langue
+    expect(V.querySelector(".tampon.got b")!.textContent).toBe("Pilot"); await i18n.setLang("fr", {save: false, quiet: true});
   });
 
   it("réglages : finition de la platine = matériau + couleur, avec aperçu ; « Noyer » seulement en bois ; appliquée tout de suite", async () => {

@@ -76,9 +76,34 @@ export type Cat = "orig" | "reis" | "coll" | "live";
 export async function versions(master: number): Promise<Edition[]> {
   const k = "ph17dv:" + master, c = rd<Edition[]>(k, VERSIONS_TTL_H); if (c) return c;
   const d = await dGet(`masters/${master}/versions?per_page=100&sort=released&sort_order=asc`);
-  const v: Edition[] = ((d && d.versions) || []).filter((x: Json) => /vinyl|lp/i.test((x.major_formats || []).join(" ") + " " + (x.format || "")))
+  /* plus de 100 versions : les vinyles récents étaient oubliés → les vinyles seuls, demandés à part */
+  const full = d && d.pagination && +d.pagination.pages > 1 ? await dGet(`masters/${master}/versions?per_page=100&format=Vinyl&sort=released&sort_order=asc`) : d;
+  wr("ph17df:" + master, countFormats(((d && d.versions) || []).map((x: Json) => x.major_formats || [])));
+  const v: Edition[] = ((full && full.versions) || []).filter((x: Json) => /vinyl|lp/i.test((x.major_formats || []).join(" ") + " " + (x.format || "")))
     .map((x: Json) => ({id: x.id, y: +String(x.released || "").slice(0, 4) || null, c: x.country || "", label: x.label || "", catno: x.catno || "", fmt: x.format || "", t: x.title || ""}));
   wr(k, v); return v;
+}
+/** formats connus de Discogs pour un disque, du plus courant au plus rare */
+export type Formats = [string, number][];
+/** « CD », « Cassette »… regroupés (CDr = CD) */
+export function countFormats(rows: string[][]): Formats {
+  const n = new Map<string, number>();
+  rows.forEach(r => new Set(r.map(f => /vinyl|^lp$|lathe|flexi|shellac/i.test(f) ? "Vinyl" : /^(cd|cdr|sacd|hdcd)/i.test(f) ? "CD" : /cassette|8-track|dcc/i.test(f) ? "Cassette" : /file/i.test(f) ? "File" : /dvd|blu-?ray/i.test(f) ? "DVD" : "")).forEach(f => { if (f) n.set(f, (n.get(f) || 0) + 1); }));
+  return [...n].sort((a, b) => b[1] - a[1]);
+}
+export interface Pressed { vinyl: boolean; formats: Formats }
+const prKey = (a: string, t: string) => "ph17dn:" + nArtist(a) + "|" + nTitle(t);
+/** ce qu'on sait déjà (moins de 5 h 30), sans requête */
+export const pressedCached = (a: string, t: string) => rd<Pressed>(prKey(a, t), VERSIONS_TTL_H);
+/** aucun vinyle trouvé : sous quels formats Discogs connaît-il ce disque ? (vide = Discogs ne le connaît pas) */
+export async function otherFormats(a: string, t: string, master: number | null): Promise<Pressed> {
+  const c = pressedCached(a, t); if (c) return c;
+  let f = (master && rd<Formats>("ph17df:" + master, VERSIONS_TTL_H)) || [];
+  if (!f.length) {
+    const e = encodeURIComponent, d = await dGet(`database/search?type=release&artist=${e(a)}&release_title=${e(t)}&per_page=50`);
+    f = countFormats(((d && d.results) || []).filter((x: Json) => sameAlbum(a, t, x.title || "")).map((x: Json) => (x.format || []) as string[]));
+  }
+  const v = {vinyl: f.some(x => x[0] === "Vinyl"), formats: f}; wr(prKey(a, t), v); return v;
 }
 /** prix déjà en mémoire (moins de 5 h 30), sans requête ; undefined sinon */
 export const priceCached = (id: number) => rd<Price>("ph17dp:" + id, PRICE_TTL_H);

@@ -18,7 +18,7 @@ import {SC} from "../discovery/curation";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {turntable, armAngle} from "./turntable";
-import {DECK, pickSpeed, settle, setPower, syncDeck} from "./controls";
+import {DECK, settle, setPower, syncDeck} from "./controls";
 import {lookFor, ttModel} from "./models";
 import {linerSheet} from "./liner-sheet";
 import {pickForReview} from "../community/ui-community";
@@ -83,6 +83,8 @@ interface Refs { crk?: HTMLButtonElement; own?: HTMLButtonElement; want?: HTMLBu
   sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
 }
 let V: HTMLElement | null = null, R: Refs = {};
+/** un vol (mode Avion) : on parle d'escales ; sinon (playlist, bac) de disques */
+const flying = () => (P.ctx as PlayCtx | null)?.kind === "vol";
 export function mountDeck(view: HTMLElement) {
   V = view;
   on("load", () => render()); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
@@ -90,7 +92,7 @@ export function mountDeck(view: HTMLElement) {
   on("flip", () => { const w = R.deck, d = w?.querySelector(".rg-flip"); if (!w || !d) return; [w, d].forEach(x => x.classList.remove("flipping")); void w.offsetWidth; [w, d].forEach(x => x.classList.add("flipping")); });
   stage.seen = () => view.classList.contains("on");
   on("error", (m: string) => toast(m));
-  on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
+  on("advance", (al: Album) => { if (!isRadio()) toast(flying() ? T("Escale suivante : {0}", {0: al.t}) : T("Disque suivant · {0}", {0: al.t})); });
   on("queue", () => { drawNext(); updTrack(); }); initRadio();
   onChange(w => { if (w === "heart") updHeart(); if (w === "vinyl") updMine(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
   onModel(m => { settle(m); setSkate(DECK.skate); render(); });   // autre platine : même disque, même lecture
@@ -189,8 +191,6 @@ function render() {
   const foot = el("div", "dk-foot");
   const cr = btn("tog" + (SET.crackle ? " on" : ""), T("Craquement"), () => { SET.crackle = !SET.crackle; saveSet(); setCrackle(SET.crackle); cr.classList.toggle("on", SET.crackle); if (R.deck) syncDeck(R.deck); });
   R.crk = cr; foot.append(cr, btn("tog", T("Notes de pochette"), () => linerSheet(al)), btn("tog", T("Playlist"), () => crateSheet(al)), btn("tog", T("Shop"), () => NAV.shop(al)), btn("tog", T("Mon avis"), () => pickForReview()));
-  /* platine sans boutons : 33/45 se choisit ici */
-  if (ttModel(SET) === "ref") { const sp = btn("tog", T("{0} tours", {0: 45}), () => { pickSpeed(DECK.speed === 45 ? 33 : 45); show(); }), show = () => { sp.classList.toggle("on", DECK.speed === 45); sp.setAttribute("aria-pressed", String(DECK.speed === 45)); }; show(); foot.prepend(sp); }
   V.appendChild(foot);
   /* ce disque chez moi : sans passer par le Shop (qui reste l'endroit pour préciser l'édition) */
   const mine = el("div", "dk-foot dk-mine");
@@ -216,7 +216,7 @@ function names() {
 function drawNext() {
   if (!R.nextUp) return; names(); R.nextUp.textContent = "";
   if (P.queue.length) {
-    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
+    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = flying();
     const sk = btn("pill ghost dk-skip", null, () => skipDisc());
     sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : isRadio() ? T("Artiste suivant · {0}", {0: nx.a}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
     R.nextUp.appendChild(sk);
@@ -259,7 +259,7 @@ function updTrack() {
   if (!R.list) return;
   R.list.querySelectorAll<HTMLElement>(".trk").forEach(li => li.classList.toggle("cur", +(li.dataset.i || -1) === P.i));
   const t = current(), s = P.sides[P.side]; if (R.tt) R.tt.textContent = t ? (s ? s.l + (s.idx.indexOf(t.i) + 1) + " · " : "") + t.t : "";
-  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (isRadio() ? " · " + T("Découverte") : P.queue.length ? " · " + tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : "");
+  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (isRadio() ? " · " + T("Découverte") : P.queue.length ? " · " + (flying() ? tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : tn(P.queue.length, "{n} disque ensuite", "{n} disques ensuite")) : "");
   if (R.sides && s && !R.sides.querySelector(".on")?.textContent?.endsWith(s.l)) renderTracks();
 }
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */

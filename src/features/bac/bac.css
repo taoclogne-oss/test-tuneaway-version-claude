@@ -95,3 +95,5 @@ body.hasmini #v-bac{padding-bottom:68px}
 html[data-text] .rec-top b{font-size:14px}
 html[data-text] .rec-top span{font-size:11px}
 .daycard .pill{max-width:100%;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:left}   /* textes longs (italien, petit écran) : deux lignes au lieu de dépasser */
+.bac-pick .scbtn.wide{margin-top:12px}
+@media (max-width:340px){.bac-title h1{font-size:var(--fs-lg)}}   /* « Tous les genres » en entier sur les petits téléphones */

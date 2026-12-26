@@ -5,6 +5,8 @@ import path from "node:path";
 /* --- Discogs et MusicBrainz simulés : on compte les appels et on contrôle les réponses --- */
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
 vi.mock("../src/services/data", () => ({
+  bareTitle: (s: string) => s.replace(/\s*\(.*?\)/g, ""), appleArtistCover: async () => { throw new Error("wikidata 429"); }, appleCover: async (_a: string, t: string) => t === "Esperanto" ? "https://is1-ssl.mzstatic.com/esp/600x600bb.jpg" : null,
+  dzFind: async (q: string) => ({artists: [], tracks: [], albums: /kind of blue/i.test(q) ? [{id: "dz9", t: "Autre chose", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/non.jpg"}, {id: "dz1", t: "Kind of Blue", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/oui.jpg"}] : []}), deezerFirst: (f: () => unknown) => f(),
   resolveItem: async () => null,
   jsonp: async (url: string) => {
     net.calls.push({url, at: Date.now()});
@@ -67,6 +69,26 @@ describe("recherche du Shop gardée", () => {
     wipe().click(); await vi.advanceTimersByTimeAsync(1500);
     expect([inp().value, V.querySelectorAll(".shopres .lrow").length, V.querySelector<HTMLElement>(".shop-quick")!.hidden]).toEqual(["", 0, false]);
     shop.showShop(null); expect(inp().value).toBe("");
+  });
+});
+
+describe("recherche dans la wishlist et la collection", () => {
+  it("chaque onglet a sa recherche, même vide ; taper filtre les siens et propose d'en ajouter d'un geste", async () => {
+    const {shop, st, V} = await freshShop(); shop.showShop(null);
+    for (const tab of ["Wishlist", "Collection"]) { [...V.querySelectorAll<HTMLButtonElement>("button")].find(b => b.textContent!.startsWith(tab))!.click(); expect(V.querySelector(".search input")).not.toBeNull(); expect(V.textContent).toContain("Importer une liste"); }
+    st.toggleOwned({id: "k", t: "Kind of Blue", a: "Miles Davis", cover: null} as never); st.toggleOwned({id: "d", t: "Discovery", a: "Daft Punk", cover: null} as never);
+    const inp = V.querySelector<HTMLInputElement>(".search input")!; inp.value = "for you"; inp.dispatchEvent(new Event("input")); await vi.advanceTimersByTimeAsync(1500);
+    expect(V.textContent).not.toContain("Discovery");
+    V.querySelector<HTMLButtonElement>(".addb")!.click(); expect(st.owned().map(x => x.t)).toContain("For You"); expect(st.wanted()).toHaveLength(0);
+  });
+});
+
+describe("jamais sorti en vinyle", () => {
+  it("formats comptés sans confondre ; « seulement en CD »", async () => {
+    const D = await import("../src/services/discogs"), {noVinylText} = await import("../src/features/shop/ui-shop");
+    expect(D.countFormats([["CD"], ["CD"], ["Cassette"]])).toEqual([["CD", 2], ["Cassette", 1]]);
+    expect(D.countFormats([["CD", "Vinyl"]]).some(x => x[0] === "Vinyl")).toBe(true);
+    expect(noVinylText([["CD", 3]])).toBe("Sorti seulement en CD"); expect(noVinylText([["CD", 3], ["File", 1]])).toBe("Sorti seulement en CD · numérique");
   });
 });
 
@@ -466,5 +488,20 @@ describe("Ma collection : coût de rachat et top 3", () => {
     (V.querySelector(".wshare") as HTMLButtonElement).click();
     expect([...document.querySelectorAll<HTMLButtonElement>("#sheet .big")].map(b => b.textContent)).toEqual(["Partager l'image", "Partager le lien"]);
     expect(document.querySelector("#sheet .fine")!.textContent).toMatch(/Ni ton historique ni tes prix visés/);
+  });
+});
+describe("disque sans pochette (Discogs, scan)", () => {
+  it("la pochette du même disque est retrouvée, jamais celle d'un autre", async () => {
+    const {findCover} = await import("../src/features/shop/ui-shop");
+    expect(await findCover({t: "Kind Of Blue", a: "Miles Davis"})).toBe("https://cdn-images.dzcdn.net/oui.jpg");
+    expect(await findCover({t: "Kind Of Blue (2009 Remaster)", a: "Miles Davis"})).toBe("https://cdn-images.dzcdn.net/oui.jpg");
+  });
+  it("absente de Deezer : prise dans les autres catalogues Apple", async () => {
+    const {findCover} = await import("../src/features/shop/ui-shop");
+    expect(await findCover({t: "Esperanto", a: "Ryuichi Sakamoto"})).toBe("https://is1-ssl.mzstatic.com/esp/600x600bb.jpg");
+  });
+  it("plusieurs sources à la fois : la première qui a la pochette gagne, une panne n'arrête pas les autres", async () => {
+    const {firstOf} = await import("../src/features/shop/ui-shop"), late = Promise.resolve().then(() => null).then(() => "b");
+    expect(await firstOf([Promise.reject(new Error("403")), Promise.resolve(null), late])).toBe("b"); expect(await firstOf([Promise.reject(new Error("403")), Promise.resolve(null)])).toBe(null);
   });
 });

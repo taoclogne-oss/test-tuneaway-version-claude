@@ -10,7 +10,7 @@ import {initBack} from "./back";
 import {initKeys} from "./keys";
 import {applyText} from "./text-size";
 import {P, on, load, toggle, next, prev, restore, time, current} from "../features/platine/player";
-import {mountAtlas, startGlobe, stopGlobe, openScene, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
+import {mountAtlas, startGlobe, stopGlobe, openGenre, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
 import {mountShop, showShop, shopDeep} from "../features/shop/ui-shop";
@@ -46,8 +46,8 @@ function go(v) {
 NAV.go = go; NAV.view = () => view;
 NAV.play = (al, o = {}) => { load(al, {queue: o.queue || [], ctx: o.ctx || null, autoplay: !!o.autoplay, ...(o.at ? {at: o.at} : {})}); go("deck"); };
 NAV.shop = al => { go("shop"); showShop(al || null); };
-NAV.scene = (id, o) => { go("atlas"); openScene(id, o || {}); };
-NAV.artist = n => openArtist(n);
+NAV.scene = (id, o) => { go("atlas"); openGenre(id, o || {}); };
+NAV.artist = (n, o) => openArtist(n, o);
 NAV.bac = (id, dec) => { bacSet(id, dec); go("bac"); };
 NAV.refresh = () => { if (view === "coll") showColl(); };
 

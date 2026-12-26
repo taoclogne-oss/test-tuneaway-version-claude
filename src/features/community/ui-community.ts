@@ -8,7 +8,7 @@
 import "./community.css";
 import {appealLink} from "../legal/legal";
 import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast, infoNote, emptyState} from "../../core/dom";
-import {myReviews, receivedReviews, saveReview, deleteReview, addReceived, removeReceived, reviewLink, myReviewOf, reviewsFor, hearts, side,
+import {myReviews, receivedReviews, saveReview, deleteReview, owned, addReceived, removeReceived, reviewLink, myReviewOf, reviewsFor, hearts, side,
   toggleHeart, isHeart, onChange, profile, SET, REVIEW_MAX, setReviewPub, type Review, type ReviewBy} from "../../core/store";
 import {resolveItem, searchAlbumsAny, albumTracks} from "../../services/data";
 import {myProgress} from "../collection/progress";
@@ -16,7 +16,7 @@ import {P, current} from "../platine/player";
 import {NAV} from "../../app/nav";
 import type {Album, Track} from "../../core/types";
 import {ukey} from "../../core/util";
-import {pubReady, myId, unpublishId, likesOf, setLike, type PubReview, type Likes} from "./public";
+import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, type PubReview, type Likes} from "./public";
 import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed} from "./ui-public";
 import {accountUser} from "../account/account";
 import {t as T, tk, lbl, locale, fmtNum} from "../../i18n/i18n";
@@ -45,7 +45,7 @@ export function showCommunity() {
     : infoNote(T("Sans compte : tes avis restent ici et voyagent par lien."),
       T("Pas de serveur ni de compte : tes avis restent sur ton téléphone et voyagent par lien. Ceux que tes proches t'envoient s'ajoutent ici, avec leur grade.")));
   const w = btn("big cop write", null, () => pickForReview()); w.innerHTML = ICON.plus + "<span>" + T("Écrire un avis") + "</span>"; view.appendChild(w);
-  if (pub) view.appendChild(meRow());
+  if (pub) { view.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); }
   const chips = el("div", "sc-decs cm-chips");
   const C: [Filter, string, number][] = pub ? [["pub", tk("Tout le monde"), 0], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]]
     : [["all", tk("Tout"), mine.length + got.length], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]];
@@ -72,7 +72,7 @@ function avatarOf(r: Review, pub?: PubReview) {
 }
 export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = {}) {
   const pb = o.pub || null, me = pb ? pb.user_id === myId() : !r.by;
-  const by = r.by || myBy(), c = el("article", "cm-card" + (me ? " mine" : "") + (o.compact ? " compact" : ""));
+  const by = me ? {...myBy(), ...(pb && r.by ? {name: r.by.name} : {})} : r.by || myBy(), c = el("article", "cm-card" + (me ? " mine" : "") + (o.compact ? " compact" : ""));
   const head = el("div", "cm-head"), who = el("div", "cm-who");
   const name = pb ? btn("cm-name", by.name + (me ? T(" (toi)") : ""), () => openProfile(pb.user_id)) : el("b", "", by.name + (r.by ? "" : T(" (toi)")));
   who.append(name, (() => { const l = el("div", "cm-line"); l.append(el("span", "gbadge g" + by.gi, T(by.grade)), el("span", "cm-var", T("variété {0}/100", {0: by.v})), el("span", "cm-when", when(r.at)));
@@ -107,7 +107,7 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   acts.appendChild(hb);
   /* ♥ : « j'ai aimé ton avis » — seulement sur les avis publics ; la personne voit le nombre de cœurs reçus */
   if (pb && !pb.hidden) acts.appendChild(likeBtn(pb, me));
-  acts.append(svgBtn("hb", ICON.bag, T("Fiche vinyle (Shop)"), () => { closeSheet(); NAV.shop(al()); }));
+  acts.append(svgBtn("hb", ICON.shop, T("Fiche vinyle (Shop)"), () => { closeSheet(); NAV.shop(al()); }));
   if (pb) {
     if (me) acts.append(svgBtn("hb", ICON.notes, T("Modifier mon avis"), () => { const loc = localOf(pb); reviewEditor(loc && loc.al ? loc.al as Album : al(), r.tr); }),
       svgBtn("hb", ICON.x, T("Retirer de la Communauté"), async () => {
@@ -175,27 +175,30 @@ export function pickForReview() {
   const root = el("div", "sh-pad");
   root.append(el("div", "kick", T("Écrire un avis")), el("h2", "sh-h", T("Quel disque ?")));
   const row = (cv: Album, title: string, sub: string, fn: () => void) => { const r = btn("lrow", null, fn); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(cover(cv), d); return r; };
+  const sb = el("label", "search"); sb.innerHTML = ICON.search; const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.setAttribute("aria-label", T("Chercher un disque à noter")); sb.appendChild(inp);
+  const stick = el("div", "stick"); stick.appendChild(sb); root.appendChild(stick);
+  /* rien de tapé : ses vinyles d'abord (un appui = on le note), puis le reste */
+  const res = el("div"), mine = el("div"); root.append(res, mine);
+  const O = owned();
+  if (O.length) { mine.appendChild(el("p", "cm-sec", T("Mes vinyles"))); O.slice(0, 30).forEach(o => { const al = o as unknown as Album; mine.appendChild(row(al, al.t, al.a, () => reviewEditor(al, null))); }); }
   if (P.al) {
     const al = P.al as Album, tr = current();
-    root.appendChild(el("p", "cm-sec", T("Sur la platine")));
-    root.appendChild(row(al, al.t, al.a + " · " + T("l'album"), () => reviewEditor(al, null)));
-    if (tr) root.appendChild(row(al, tr.t, T("Morceau de {0}", {0: al.t}), () => reviewEditor(al, tr.t)));
+    mine.appendChild(el("p", "cm-sec", T("Sur la platine")));
+    mine.appendChild(row(al, al.t, al.a + " · " + T("l'album"), () => reviewEditor(al, null)));
+    if (tr) mine.appendChild(row(al, tr.t, T("Morceau de {0}", {0: al.t}), () => reviewEditor(al, tr.t)));
   }
   const H = hearts().slice(0, 8);
-  if (H.length) { root.appendChild(el("p", "cm-sec", T("Coups de cœur"))); H.forEach(hh => { const al = hh as unknown as Album; root.appendChild(row(al, hh.tr ? hh.tr.t : hh.t, (hh.tr ? hh.t + " · " : "") + hh.a, () => reviewEditor(al, hh.tr ? hh.tr.t : null))); }); }
+  if (H.length) { mine.appendChild(el("p", "cm-sec", T("Coups de cœur"))); H.forEach(hh => { const al = hh as unknown as Album; mine.appendChild(row(al, hh.tr ? hh.tr.t : hh.t, (hh.tr ? hh.t + " · " : "") + hh.a, () => reviewEditor(al, hh.tr ? hh.tr.t : null))); }); }
   const S = side().slice(0, 6);
-  if (S.length) { root.appendChild(el("p", "cm-sec", T("Mis de côté"))); S.forEach(s => { const al = s as unknown as Album; root.appendChild(row(al, al.t, al.a, () => reviewEditor(al, null))); }); }
-  root.appendChild(el("p", "cm-sec", T("Chercher un disque")));
-  const sb = el("label", "search"); sb.innerHTML = ICON.search; const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.setAttribute("aria-label", T("Chercher un disque à noter")); sb.appendChild(inp); root.appendChild(sb);
-  const res = el("div"); root.appendChild(res);
+  if (S.length) { mine.appendChild(el("p", "cm-sec", T("Mis de côté"))); S.forEach(s => { const al = s as unknown as Album; mine.appendChild(row(al, al.t, al.a, () => reviewEditor(al, null))); }); }
   let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
-  inp.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(async () => {
+  inp.addEventListener("input", () => { mine.hidden = inp.value.trim().length >= 2; clearTimeout(tm); tm = setTimeout(async () => {
     const q = inp.value.trim(), my = ++tok; res.textContent = ""; if (q.length < 2) return;
-    let L: Album[] = []; try { L = await searchAny(q); } catch (e) { L = []; } if (my !== tok) return;
+    let L: Album[] = []; try { L = await searchAny(q); } catch (e) { if (my === tok) res.appendChild(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; } if (my !== tok) return;
     if (!L.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
     L.slice(0, 8).forEach(al => res.appendChild(row(al, al.t, al.a + (al.year ? " · " + al.year : ""), () => reviewEditor(al, null))));
   }, 380); });
-  openSheet(root, {tall: true, closeButton: true});
+  openSheet(root, {tall: true, find: true, closeButton: true});
 }
 /** éditeur : note sur 10 (au demi-point) + chronique ; publie (ou met à jour) mon avis */
 export function reviewEditor(al: Album, tr: string | null) {

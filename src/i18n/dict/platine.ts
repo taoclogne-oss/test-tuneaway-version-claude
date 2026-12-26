@@ -30,6 +30,7 @@ export const PLATINE: Dict = {
   "Aucun extrait disponible pour ce disque.": ["No preview available for this record.", "No hay fragmentos disponibles para este disco.", "Keine Hörprobe für diese Platte verfügbar.", "Nessuna anteprima disponibile per questo disco.", "このレコードの試聴はありません。"],
   "La musique part dès que le disque est prêt.": ["The music starts as soon as the record is ready.", "La música empieza en cuanto el disco esté listo.", "Die Musik startet, sobald die Platte bereit ist.", "La musica parte appena il disco è pronto.", "レコードの準備ができしだい、音楽が始まります。"],
   "Touche lecture pour lancer le son.": ["Tap play to start the sound.", "Toca reproducir para iniciar el sonido.", "Tippe auf Wiedergabe, um den Ton zu starten.", "Tocca play per avviare l'audio.", "再生をタップして音を出してください。"],
+  "Plus de réseau. Touche lecture quand il revient.": ["No connection. Tap play when it's back.", "Sin conexión. Toca reproducir cuando vuelva.", "Kein Netz. Tippe auf Wiedergabe, wenn es zurück ist.", "Nessuna rete. Tocca play quando torna.", "オフラインです。つながったら再生をタップしてください。"],
   "Le son ne démarre pas (réseau ?). Touche lecture pour réessayer.": ["The sound won't start (network?). Tap play to try again.", "El sonido no arranca (¿red?). Toca reproducir para intentarlo de nuevo.", "Der Ton startet nicht (Netzwerk?). Tippe auf Wiedergabe, um es erneut zu versuchen.", "L'audio non parte (rete?). Tocca play per riprovare.", "音が出ません（ネットワーク？）。再生をタップしてもう一度お試しください。"],
   "Je retourne le disque · face {0}": ["Flipping the record · side {0}", "Le doy la vuelta al disco · cara {0}", "Ich drehe die Platte um · Seite {0}", "Giro il disco · lato {0}", "レコードを裏返しています · {0}面"],
   "Fin du disque": ["End of the record", "Fin del disco", "Ende der Platte", "Fine del disco", "レコードの終わり"],
@@ -108,6 +109,8 @@ export const PLATINE: Dict = {
   "Craquement": ["Crackle", "Crepitar", "Knistern", "Fruscio", "ノイズ"],
   "Playlist": ["Playlist", "Playlist", "Playlist", "Playlist", "プレイリスト"],
   "Je sors la liste des pistes…": ["Getting the track list…", "Sacando la lista de canciones…", "Ich hole die Titelliste…", "Recupero la tracklist…", "曲目を取得中…"],
+  "{n} disque ensuite": ["{n} more record", "{n} disco más", "noch {n} Platte", "ancora {n} disco", "残りのレコード {n}枚"],
+  "{n} disques ensuite": ["{n} more records", "{n} discos más", "noch {n} Platten", "ancora {n} dischi", "残りのレコード {n}枚"],
   "{n} escale ensuite": ["{n} more stop", "{n} escala más", "noch {n} Zwischenstopp", "ancora {n} scalo", "残りの経由地 {n}"],
   "{n} escales ensuite": ["{n} more stops", "{n} escalas más", "noch {n} Zwischenstopps", "ancora {n} scali", "残りの経由地 {n}"],
 

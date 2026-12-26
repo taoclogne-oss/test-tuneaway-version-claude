@@ -9,7 +9,7 @@ import {sceneById} from "../discovery/discover";
 import {ukey} from "../../core/util";
 import {hearts, owned} from "../../core/store";
 import {t as T, tk, tn, nb, fmtDate} from "../../i18n/i18n";
-import {answers, addAnswer, removeAnswer, nextQuestion, answeredToday, questionById, onTastes, portrait, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
+import {answers, addAnswer, removeAnswer, nextQuestion, answeredToday, questionById, onTastes, openYear, openDay, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
 import {hear, hush, hearing, onEnded} from "./sound";
 import {openPortrait} from "./ui-portrait";
 
@@ -44,7 +44,7 @@ export function openTastes() {
   const w = el("section", "tq"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T("Mes goûts"));
   (document.getElementById("app") || document.body).appendChild(w); layer = w;
   const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n); under.forEach(n => { n.inert = true; });
-  const top = el("header", "tq-top"), kick = el("span", "kick"), body = el("div", "tq-body"), foot = el("div", "tq-foot"), pass: string[] = []; let timer: ReturnType<typeof setTimeout> | undefined, tok = 0;
+  const top = el("header", "tq-top"), kick = el("span", "kick"), body = el("div", "tq-body"), foot = el("div", "tq-foot"); let timer: ReturnType<typeof setTimeout> | undefined, tok = 0;
   const end = () => { clearTimeout(timer); tok++; hush(); w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", key); };
   const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !sheetIsOpen() && !document.querySelector(".recap")) { e.preventDefault(); end(); } };
   document.addEventListener("keydown", key);
@@ -53,17 +53,16 @@ export function openTastes() {
 
   /* ---------- la question ---------- */
   const ask = (q: Question) => {
-    clear(answeredToday() ? T("Mes goûts") : T("Question du jour") + " · " + fmtDate(new Date(), {day: "numeric", month: "long"}));
-    body.dataset.k = q.k; body.appendChild(el("h1", "", nb(T(q.q))));
-    const other = btn("big ghost", T("Une autre question"), () => { pass.push(q.id); ask(nextQuestion(new Date(), answers(), pass)); });
-    const both = () => { const r = el("div", "tq-two"); r.append(other); if (answers().length) r.appendChild(btn("big ghost", T("Mes réponses"), () => list())); return r; };
+    clear(T("Question du jour") + " · " + fmtDate(new Date(), {day: "numeric", month: "long"}));
+    body.dataset.k = q.k; body.append(el("h1", "", nb(T(q.q))), el("p", "tq-lead", T("Chaque jour, une nouvelle question.")));
+    const mineBtn = () => answers().length ? [btn("big ghost", T("Mes réponses"), () => list())] : [];
     if (q.k === "text") {
       const ta = el("textarea", "tq-text"); ta.maxLength = TEXT_MAX; ta.rows = 4; ta.placeholder = T(HINT.text); ta.setAttribute("aria-label", T(q.q));
       const ok = btn("big cop", T("C'est ma réponse"), () => { addAnswer({q: q.id, at: Date.now(), k: "text", t: ta.value}); saved(); }); ok.disabled = true;
-      ta.addEventListener("input", () => { ok.disabled = !ta.value.trim(); }); body.appendChild(ta); foot.append(ok, both()); return;
+      ta.addEventListener("input", () => { ok.disabled = !ta.value.trim(); }); body.appendChild(ta); foot.append(ok, ...mineBtn()); return;
     }
     const inp = el("input", "gs-in"); inp.type = "search"; inp.placeholder = T(HINT[q.k]); inp.enterKeyHint = "search"; inp.autocapitalize = "none"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", T(HINT[q.k]));
-    const res = el("div", "tq-res"); body.append(inp, res); foot.append(both());
+    const res = el("div", "tq-res"); body.append(inp, res); foot.append(...mineBtn());
     const say = (s: string) => { res.replaceChildren(el("p", "tq-say", s)); };
     const run = () => {
       const my = ++tok, v = inp.value.trim(); if (v.length < 2 && q.k !== "genre") { mine(); return; }
@@ -98,15 +97,16 @@ export function openTastes() {
 
   /* ---------- tes réponses ---------- */
   const list = () => {
-    clear(T("Mes goûts")); const L = answers(), n = portrait().n, left = PORTRAIT_MIN - n;
+    clear(T("Mes goûts")); const L = answers(), done = answeredToday(), ready = openYear(), year = new Date().getFullYear();
     body.appendChild(el("h1", "", L.length ? tn(L.length, "{n} réponse", "{n} réponses") : T("Mes goûts")));
-    body.appendChild(el("p", "tq-lead", nb(left > 0 ? tn(left, "Encore {n} réponse pour ouvrir ton bilan.", "Encore {n} réponses pour ouvrir ton bilan.") : T("Ton bilan est prêt. Il change à chaque réponse."))));
+    body.appendChild(el("p", "tq-lead", done ? T("Une question par jour : la prochaine arrive demain.") : T("Ta question du jour t'attend.")));
+    if (ready !== year) { const c = el("div", "tq-soon"); c.append(el("span", "kick", T("Bilan {0}", {0: year})), el("b", "", T("Bilan accessible à la fin de l'année")), el("span", "", T("Il s'ouvre le {0}, à partir de {1} réponses.", {0: fmtDate(openDay(year), {day: "numeric", month: "long"}), 1: PORTRAIT_MIN}))); body.appendChild(c); }
     L.forEach(a => {
       const r = el("div", "tq-row"), d = el("div"); d.append(el("span", "kick", T(questionById(a.q)!.s)), el("b", "", answerText(a))); if (a.a) d.appendChild(el("span", "", a.a)); if (a.why) d.appendChild(el("span", "tq-why", "« " + a.why + " »"));
       if (a.k === "song" || a.k === "artist") r.appendChild(answerPic(a, "sm")); r.append(d, svgBtn("ib", ICON.x, T("Supprimer cette réponse"), () => { removeAnswer(a); toast(T("Réponse supprimée")); list(); })); body.appendChild(r);
     });
-    const more = btn("big " + (left > 0 ? "cop" : "ghost"), T("Une autre question"), () => ask(nextQuestion(new Date(), answers(), pass)));
-    if (left <= 0) foot.appendChild(btn("big cop", T("Voir mon bilan"), () => openPortrait())); foot.appendChild(more);
+    if (!done) foot.appendChild(btn("big cop", T("Répondre à la question du jour"), () => ask(nextQuestion())));
+    if (ready) foot.appendChild(btn("big " + (done ? "cop" : "ghost"), T("Voir mon bilan {0}", {0: ready}), () => openPortrait(ready)));
   };
   if (answeredToday()) list(); else ask(nextQuestion());
 }
@@ -114,8 +114,8 @@ export function openTastes() {
 /** « Mes goûts » dans la Collection, sous le pseudo et l'XP : la question du jour, puis (une fois répondu) l'accès à tes réponses */
 let bar: HTMLElement | null = null;
 const drawBar = () => {
-  if (!bar) return; const n = portrait().n, ask = !answeredToday(), d = el("div");
-  d.append(el("span", "kick", T("Mes goûts") + " · " + (ask ? T("Question du jour") : tn(n, "{n} réponse", "{n} réponses"))), el("b", "", ask ? nb(T(nextQuestion().q)) : n >= PORTRAIT_MIN ? T("Ce que j'aime vraiment") : tn(PORTRAIT_MIN - n, "Encore {n} réponse pour ouvrir ton bilan.", "Encore {n} réponses pour ouvrir ton bilan.")));
+  if (!bar) return; const n = answers().length, ask = !answeredToday(), d = el("div"), now = new Date(), y = openYear(now), fresh = y && now.getTime() - openDay(y).getTime() < 32 * 864e5;   // bilan tout neuf : annoncé jusqu'à fin janvier
+  d.append(el("span", "kick", T("Mes goûts") + " · " + (ask ? T("Question du jour") : tn(n, "{n} réponse", "{n} réponses"))), el("b", "", ask ? nb(T(nextQuestion().q)) : fresh ? T("Ton bilan {0} est prêt", {0: y}) : T("Prochaine question demain")));
   bar.replaceChildren(d, el("i", "", "→"));
 };
 export function tastesBar() { bar = btn("tq-bar", null, () => openTastes()); drawBar(); return bar; }

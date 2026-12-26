@@ -28,3 +28,6 @@
 .tq-pic.xl{width:min(100%,42vh)}
 .tq-quote{font:650 var(--fs-lg)/1.35 var(--disp);margin:6px 0 0;overflow-wrap:anywhere}.tq-quote.xl{font-size:24px;line-height:1.25}.tq-gap{margin-top:26px}
 @media (min-width:700px){.tq-top,.tq-body,.tq-foot{width:100%;max-width:680px;margin-left:auto;margin-right:auto}}
+/* le bilan, fermé jusqu'au 31 décembre : un encadré, pas un bouton */
+.tq-soon{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;padding:16px;background:var(--card)}.tq-soon b{font:750 var(--fs-lg)/1.2 var(--disp);letter-spacing:-.02em;text-wrap:balance}.tq-soon span:not(.kick){color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.4}
+.tq-foot:empty{display:none}

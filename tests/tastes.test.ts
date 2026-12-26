@@ -20,8 +20,15 @@ describe("Mes goûts : la question du jour", () => {
     const list: {q: string}[] = []; for (let i = 0; i < M.QUESTIONS.length; i++) list.push({q: M.nextQuestion(day(i), list).id});
     expect(new Set(list.map(a => a.q)).size).toBe(M.QUESTIONS.length); expect(M.nextQuestion(day(M.QUESTIONS.length + 12), list)).toBeTruthy();
   });
-  it("« une autre question » n'en repropose pas une refusée", () => {
-    const pass: string[] = []; for (let i = 0; i < 10; i++) { const q = M.nextQuestion(day(0), [], pass); expect(pass).not.toContain(q.id); pass.push(q.id); }
+  it("une seule réponse par jour, même demandée deux fois ; supprimée, on peut refaire la même question", () => {
+    const q = M.nextQuestion(); M.addAnswer(ans(q.id)); M.addAnswer(ans(M.nextQuestion().id)); expect(M.answers()).toHaveLength(1);
+    M.removeAnswer(M.answers()[0]); expect(M.nextQuestion().id).toBe(q.id); M.addAnswer(ans(q.id)); expect(M.answers()).toHaveLength(1);
+  });
+  it("le bilan s'ouvre le 31 décembre, avec 5 réponses de l'année, et reste ouvert ensuite", () => {
+    const L = (y: number, n: number) => M.QUESTIONS.slice(0, n).map((q, i) => ans(q.id, {at: new Date(y, 5, 1 + i, 12).getTime()})), at = (y: number, m: number, d: number) => new Date(y, m, d, 0, 1);
+    expect(M.openYear(at(2026, 11, 30), L(2026, 9))).toBe(null); expect(M.openYear(at(2026, 11, 31), L(2026, 9))).toBe(2026); expect(M.openYear(at(2026, 11, 31), L(2026, 4))).toBe(null);
+    expect(M.openYear(at(2027, 6, 1), [...L(2027, 9), ...L(2026, 5)])).toBe(2026); expect(M.openYear(at(2027, 11, 31), [...L(2027, 9), ...L(2026, 5)])).toBe(2027);
+    expect(M.ofYear(2026, [...L(2027, 9), ...L(2026, 5)])).toHaveLength(5);
   });
   it("répondue aujourd'hui, elle revient demain", () => {
     const now = new Date(), next = new Date(now.getTime() + 864e5); expect(M.answeredToday(now)).toBe(false);

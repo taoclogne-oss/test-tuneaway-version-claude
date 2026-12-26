@@ -1,0 +1,17 @@
+/* page d'un artiste */
+.art-hero{position:relative;height:250px;margin:-26px 0 0;overflow:hidden;background:var(--card2)}
+.art-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;opacity:0;transition:opacity .4s}
+.art-hero.ok img{opacity:1}
+.art-hero>i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,11,.1) 35%,rgba(9,9,11,.88))}
+.art-id{position:absolute;left:20px;right:20px;bottom:16px}
+.art-id .kick{color:#F3EEE3}
+.art-id h2{margin-top:6px;font:800 var(--fs-2xl)/1 var(--disp);letter-spacing:var(--track-tight);color:#F4F4F5;overflow-wrap:anywhere}
+.art-bio{margin:16px 20px 0}
+.art-bio p{font-size:var(--fs-md);line-height:1.55;color:var(--ink)}
+.art-bio .lnk{padding:8px 0;margin-right:16px}
+.art-bio .src{display:inline-block;padding:8px 0;font:500 var(--fs-xs) var(--mono);color:var(--cop2)}
+.art-page .art-g{display:flex;flex-wrap:wrap;gap:6px;margin:14px 20px 0}
+.art-page .art-g .dchip{color:var(--ink)}
+.art-page .wg-albums{margin-top:0}
+.art-page .art-more{margin:12px 20px 0}
+.art-page>.srcbtn{margin-top:18px}

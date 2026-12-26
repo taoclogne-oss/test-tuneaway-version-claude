@@ -70,8 +70,8 @@ export function quizMenu() {
   const d = el("div"); d.append(el("span", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})), el("b", "", T("Défi du jour")), el("span", "qz-sub", today ? T("Fait : {0} points. Reviens demain.", {0: fmtNum(today.s)}) : T("Les mêmes 5 disques pour tout le monde")));
   day.append(d, today ? marks(today.r) : el("i", "", "→")); root.appendChild(day);
   if (s) root.appendChild(el("p", "qz-streak", tn(s, "{n} jour de suite", "{n} jours de suite")));
-  const free = (mode: "sel" | "world", sub: string) => { const b = btn("scbtn wide", null, () => { closeSheet(); openQuiz(mode); }); b.append(el("b", "", mode === "sel" ? T("Les 10 scènes") : T("Monde entier")), el("span", "", M.best[mode] ? T("Record : {0}", {0: fmtNum(M.best[mode])}) : sub)); return b; };
-  root.append(el("div", "kick qz-lab", T("Parties libres")), free("sel", T("Lieu, époque, genre et artiste")), free("world", T("Difficile · lieu, genre et artiste")));
+  const free = btn("scbtn wide", null, () => { closeSheet(); openQuiz("world"); }); free.append(el("b", "", T("Monde entier")), el("span", "", M.best.world ? T("Record : {0}", {0: fmtNum(M.best.world)}) : T("Lieu, genre et artiste")));
+  root.append(el("div", "kick qz-lab", T("Partie libre")), free);
   openSheet(root, {closeButton: true});
 }
 

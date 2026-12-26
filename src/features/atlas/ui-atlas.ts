@@ -4,7 +4,7 @@
    · Viseur central : une scène dans l'anneau → encart + extrait discret
    ===================================================================== */
 import "./atlas.css";
-import {el, btn, svgBtn, link, ICON, phono, cover, openSheet, closeSheet, sheetIsOpen, onSheetClosed, toast} from "../../core/dom";
+import {el, btn, svgBtn, link, ICON, phono, cover, openSheet, closeSheet, sheetIsOpen, onSheetClosed, toast, focusField} from "../../core/dom";
 import * as CUR from "../discovery/curation";
 import {createGlobe, type Globe, type FocusOpts} from "./globe";
 import {pinchGlobeOnly} from "./pinch";
@@ -13,6 +13,9 @@ import {WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
+import {VEDETTES, SCENE_FAM} from "../../data/vedettes";
+import {nameRank, namedArtists, type DzFound} from "../artist/find";
+import {artistPage} from "../artist/ui-artist";
 import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
 import {WORLD_LINKS} from "../../data/artistes";
 import {genreHistory, trimText} from "../../services/liner";
@@ -40,13 +43,15 @@ const COUNTRY_NAME: Record<string, string> = Object.fromEntries((COUNTRIES_JS as
 /** nom du pays dans la langue choisie, sinon le nom français */
 const cn = (c: string) => countryName(c, COUNTRY_NAME[c] || c);
 
+/** un genre à fiche détaillée, présenté comme tous les autres (plus de mise en avant) */
+const sceneHit = (sc: Scene): SearchHit => ({kind: "scene", id: sc.id, nom: sc.nom, sub: sc.lieu.split(" · ")[0] + " · " + cn(sc.pays) + " · " + sc.annees.replace(/\s/g, ""), acc: sc.acc, fam: SCENE_FAM[sc.id] || null});
 /* ---------- recherche (pure : testée) ---------- */
 export interface SearchHit { kind: "scene" | "world"; id: string; nom: string; sub: string; acc: string; fam: string | null }
 /** cherche un genre par son nom, sa ville, son pays, son ADN musical ou ses artistes fondateurs (sans accents ni majuscules) */
 export function searchGenres(q: string, fam: string | null = null, max = Infinity): SearchHit[] {
   const k = ukey(q), hits: (SearchHit & {score: number})[] = [];
   const score = (name: string, name0: string | undefined, extra: string[]) => { const N = [ukey(name), ukey(name0 || name)]; if (!k) return 1; if (N.some(n => n.startsWith(k))) return 3; if (N.some(n => n.includes(k))) return 2; return extra.some(x => ukey(x).includes(k)) ? 1 : 0; };
-  if (!fam) for (const sc of SCENES10) { const s = score(sc.nom, sc.nom0, [sc.lieu, COUNTRY_NAME[sc.pays] || "", cn(sc.pays)]); if (s) hits.push({kind: "scene", id: sc.id, nom: sc.nom, sub: T("Scène signée · {0} · {1}", {0: sc.lieu.split(" · ")[0], 1: sc.annees.replace(/\s/g, "")}), acc: sc.acc, fam: null, score: s + 1}); }
+  for (const sc of SCENES10) { if (fam && SCENE_FAM[sc.id] !== fam) continue; const s = score(sc.nom, sc.nom0, [sc.lieu, COUNTRY_NAME[sc.pays] || "", cn(sc.pays), ...sc.items.map(x => x.a)]); if (s) hits.push({...sceneHit(sc), score: s}); }
   for (const g of WORLD) {
     if (fam && g.fam !== fam) continue;
     const s = score(g.nom, g.nom0, [g.ville, COUNTRY_NAME[g.pays] || "", cn(g.pays), ...g.adn, ...g.fondateurs]);
@@ -78,18 +83,11 @@ function artistIndex() {
 /** genres nés dans un pays (scènes signées comprises) */
 export function genresIn(c: string): SearchHit[] {
   const out: SearchHit[] = [];
-  for (const sc of SCENES10) if (sc.pays === c) out.push({kind: "scene", id: sc.id, nom: sc.nom, sub: T("Scène signée · {0} · {1}", {0: sc.lieu.split(" · ")[0], 1: sc.annees.replace("–", "-")}), acc: sc.acc, fam: null});
+  for (const sc of SCENES10) if (sc.pays === c) out.push(sceneHit(sc));
   for (const g of WORLD) if (g.pays === c) out.push({kind: "world", id: g.id, nom: g.nom, sub: where(g) + " · " + g.annees, acc: g.acc, fam: g.fam});
-  return out.sort((a, b) => (a.kind === "scene" ? 0 : 1) - (b.kind === "scene" ? 0 : 1) || a.nom.localeCompare(b.nom, "fr"));
+  return out.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
-/** à quel point un nom correspond : 4 identique, 3 commence par, 2 un de ses mots commence par (« sting » ≠ « Casting ») */
-export function nameRank(name: string, k: string): number {
-  const n = ukey(name); if (!k || !n) return 0;
-  if (n === k) return 4; if (n.startsWith(k)) return 3;
-  const words = String(name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  for (let i = 1; i < words.length; i++) if (words.slice(i).join("").startsWith(k)) return 2;
-  return 0;
-}
+export {nameRank};
 /** tout ce qui correspond, sans accents ni majuscules ni espaces en trop : genres, pays, artistes, albums */
 export function searchCatalog(q: string, fam: string | null = null): CatHits {
   const k = ukey(q), out: CatHits = {genres: searchGenres(q, fam), countries: [], artists: [], albums: []};
@@ -139,35 +137,54 @@ export function mountAtlas(view: HTMLElement) {
   row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock); setGenreSearch(searchGenres);
   /* textes, redits quand la langue change (le globe n'est pas touché) */
   relabel = () => {
-    bk.textContent = T("Atlas · {0} scènes · {1} genres", {0: SCENES10.length, 1: WORLD.length});
+    bk.textContent = T("Atlas · {0} genres", {0: WORLD.length + SCENES10.length});
     find.setAttribute("aria-label", T("Rechercher"));
     far.querySelector("span")!.textContent = T("Ailleurs"); vol.querySelector("span")!.textContent = T("Avion"); quiz.querySelector("span")!.textContent = T("Défi");
     drawDecs(decs); aim.classList.remove("on"); fchip.querySelector("button")?.setAttribute("aria-label", T("Revenir au monde"));
   };
   relabel();
 
-  G = createGlobe(gh, SCENES10, {
-    onPick: sc => openScene(sc.id),
+  const {big, small} = globeLists();
+  G = createGlobe(gh, big, {
+    onPick: sc => openAny(sc.id),
     onPickMany: list => {
-      const root = el("div", "sh-pad"); root.append(el("div", "kick", T("Même ville")), el("h2", "sh-h", T("Quelle scène ?")));
-      list.forEach(sc => { const b = btn("scbtn wide", null, () => { closeSheet(); setTimeout(() => openScene(sc.id), 280); }); b.style.setProperty("--a", sc.acc); b.append(el("b", "", sc.nom), el("span", "", sc.lieu + " · " + sc.annees)); root.appendChild(b); });
+      const root = el("div", "sh-pad"); root.append(el("div", "kick", T("Même ville")), el("h2", "sh-h", T("Quel genre ?")));
+      list.forEach(sc => { const b = btn("scbtn wide", null, () => { closeSheet(); setTimeout(() => openAny(sc.id), 280); }); b.style.setProperty("--a", sc.acc); b.append(el("b", "", sc.nom), el("span", "", sc.lieu + " · " + sc.annees)); root.appendChild(b); });
       openSheet(root, {closeButton: true});
     },
-    onAim: sc => aimed(() => aimAt(sc, aim, ret)),
-    onAimWorld: g => { if (g) aimed(() => aimAtWorld(g, aim, ret)); },
-    onPickWorld: g => openWorld(g.id),
+    onAim: sc => aimed(() => aimAny(sc && sc.id, aim, ret)),
+    onAimWorld: g => { if (g) aimed(() => aimAny(g.id, aim, ret)); },
+    onPickWorld: g => openAny(g.id),
     onTouch: () => { touches++; landed(); stopPreview(); },
     canIdle: () => !sheetIsOpen(),
     onFocus: code => { fchip.textContent = ""; fchip.classList.toggle("on", !!code); if (code) { const x = svgBtn("", ICON.x, T("Revenir au monde"), () => G?.reset()); fchip.append(el("span", "", code), x); } }
-  }, WORLD);
-  G.setDim(sc => !!SET.dec && !itemsFor(sc, SET.dec).length);
+  }, small);
+  G.setDim(sc => { const f = famPick(), w = worldById.get(sc.id); return (!!f && famOf(sc.id) !== f) || (!!SET.dec && (w ? !activeIn(w, SET.dec) : !itemsFor(SC.get(sc.id)!, SET.dec).length)); });
   applyWorldFilter();
   pinchGlobeOnly(wrap, gh, () => G, () => NAV.view() === "atlas" && !sheetIsOpen());   // pincer = le globe, jamais la page
-  onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") travel("scene", al.sc, {k: 2.6}); });
+  onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") travel(al.sc, {k: 2.6}); });
   hideAim = () => aimAt(null, aim, ret);
   onSheetClosed(() => { const f = recentre; recentre = null; f?.(); });
   onPlayer("state", (s: string) => { if (s === "playing") stopPreview(); });
 }
+/* ---------- ce qu'on voit de loin (VEDETTES, les plus connus) et ce qui apparaît en zoomant (tous les autres, à égalité) ---------- */
+const BIG = new Set(VEDETTES), famOf = (id: string) => worldById.get(id)?.fam || SCENE_FAM[id] || null;
+/** les deux listes données au globe ; les textes restent des accès directs : ils suivent la langue */
+export function globeLists(): {big: Scene[]; small: WorldGenre[]} {
+  const big = VEDETTES.map(id => {
+    const s = SC.get(id), g = worldById.get(id); if (s) return s; if (!g) return null;
+    return Object.defineProperties({id, pays: g.pays, ll: g.ll, annees: g.annees, acc: g.acc, items: [], decs: []}, {nom: {get: () => g.nom, enumerable: true}, lieu: {get: () => g.ville, enumerable: true}}) as unknown as Scene;
+  }).filter((x): x is Scene => !!x);
+  const small = SCENES10.filter(s => !BIG.has(s.id)).map(s => { const y = /\d{4}/.exec(s.annees);
+    return Object.defineProperties({id: s.id, pays: s.pays, ll: s.ll, fam: SCENE_FAM[s.id], annees: s.annees.replace(/\s/g, ""), acc: (familyOf(SCENE_FAM[s.id]) || ["", "", s.acc])[2], debut: y ? +y[0] : null}, {nom: {get: () => s.nom, enumerable: true}, ville: {get: () => s.lieu.split(" · ")[0], enumerable: true}}) as unknown as WorldGenre; });
+  return {big, small: WORLD.filter(g => !BIG.has(g.id)).concat(small)};
+}
+/** le globe connaît un genre sous l'une de ses deux listes */
+const focusOn = (id: string, o: FocusOpts) => G![BIG.has(id) ? "focusScene" : "focusWorld"](id, o);
+const openAny = (id: string) => (SC.has(id) ? openScene(id) : openWorld(id));
+/** n'importe quel genre, d'après son identifiant */
+export const openGenre = (id: string, o: {dec?: number | null} = {}) => (SC.has(id) ? openScene(id, o) : openWorld(id));
+const aimAny = (id: string | null, box: HTMLElement, ret: HTMLElement) => { const g = id ? worldById.get(id) : null; if (g) aimAtWorld(g, box, ret); else aimAt((id && SC.get(id)) || null, box, ret); };
 let relabel: (() => void) | null = null;
 /** langue changée : redit les textes de l'Atlas */
 export const relabelAtlas = () => { if (relabel) relabel(); };
@@ -180,7 +197,7 @@ function drawDecs(box: HTMLElement) {
 }
 /** famille choisie (mémorisée dans les réglages ph17:set) : masque les genres des autres familles ; la décennie les estompe */
 const famPick = () => (typeof SET.fam === "string" && familyOf(SET.fam) ? SET.fam : null) as string | null;
-function applyWorldFilter() { const f = famPick(); G?.setWorldFilter(g => !!f && g.fam !== f, g => !activeIn(g, SET.dec)); }
+function applyWorldFilter() { const f = famPick(); G?.redraw(); G?.setWorldFilter(g => !!f && g.fam !== f, g => !activeIn(g, SET.dec)); }
 export const startGlobe = () => G && G.start();
 export const stopGlobe = () => { if (G) G.stop(); stopPreview(); };
 
@@ -194,24 +211,24 @@ let travelling = false, travelT: ReturnType<typeof setTimeout> | undefined, aimL
 let hideAim = () => {}, recentre: (() => void) | null = null;
 const aimed = (f: () => void) => { if (travelling) aimLater = f; else f(); };
 function landed() { clearTimeout(travelT); if (!travelling) return; travelling = false; const f = aimLater; aimLater = null; f?.(); }
-function travel(kind: "scene" | "world", id: string, o: FocusOpts = {}) {
+function travel(id: string, o: FocusOpts = {}) {
   if (!G) { o.done?.(); return; }
   hideAim(); travelling = true; aimLater = null; clearTimeout(travelT); travelT = setTimeout(landed, (o.ms || 1400) + 1500);   // filet : trajet interrompu
-  G[kind === "scene" ? "focusScene" : "focusWorld"](id, {...o, done: () => { landed(); o.done?.(); }});
+  focusOn(id, {...o, done: () => { landed(); o.done?.(); }});
 }
 /** voyage, puis ouvre la fiche (sauf si l'on a repris la main entre-temps) */
-function travelThen<X>(kind: "scene" | "world", id: string, o: FocusOpts, ready: Promise<X>, open: (x: X) => void) {
+function travelThen<X>(id: string, o: FocusOpts, ready: Promise<X>, open: (x: X) => void) {
   const my = ++touches;
-  travel(kind, id, {...o, done: async () => {
+  travel(id, {...o, done: async () => {
     const [x] = await Promise.all([ready, new Promise(r => setTimeout(r, ARRIVE_MS))]);
     if (my === touches && NAV.view() === "atlas" && !sheetIsOpen()) open(x);
   }});
 }
 /** place pour la fiche : le lieu monte au-dessus d'elle ; il reviendra dans le cercle à la fermeture */
-function makeRoom(kind: "scene" | "world", id: string, k: number) {
+function makeRoom(id: string, k: number) {
   landed(); if (!G) return;
-  G[kind === "scene" ? "focusScene" : "focusWorld"](id, {k, dy: Math.round(innerHeight * .27)});
-  recentre = () => { travel(kind, id, {k: G!.state.k, ms: 650}); G!.setActive(null); };
+  focusOn(id, {k, dy: Math.round(innerHeight * .27)});
+  recentre = () => { travel(id, {k: G!.state.k, ms: 650}); G!.setActive(null); };
 }
 
 /* ---------- viseur : encart + extrait discret ---------- */
@@ -290,7 +307,7 @@ const where = (g: WorldGenre) => { const c = cn(g.pays); return g.ville && g.vil
 export function openWorld(id: string, o: {artist?: string} = {}) {
   const g = worldById.get(id); if (!g) return; stopPreview();
   markExplore({g: g.id, c: g.pays});   // passeport : genre découvert, pays visité
-  makeRoom("world", id, 3.6);
+  makeRoom(id, 3.6);
   const fam = familyOf(g.fam), wsc = worldScene(g.id), link = WORLD_LINKS.get(g.id);
   const root = el("div", "scene wgenre"); root.style.setProperty("--a", g.acc);
   const hero = el("div", "sc-hero"); const u = worldPhoto(g, 900);
@@ -356,15 +373,14 @@ const link_ = (href: string, txt: string) => link("", txt, href);
 
 /* ---------- recherche : genres, pays, artistes, albums, titres (+ filtre par famille pour les genres) ----------
    Le catalogue d'abord (tout de suite, hors ligne) ; puis « Partout » : Deezer (artistes, albums, titres en écoute). */
-type DzFind = {artists: {n: string; dz: number; pic: string | null; fans: number}[]; albums: Album[]; tracks: {t: string; a: string; al: Album}[]};
-const find = dzFind as unknown as (q: string) => Promise<DzFind>;
+const find = dzFind as unknown as (q: string) => Promise<DzFound>;
 /** dernière recherche : proposée de nouveau, déjà sélectionnée (taper la remplace) ; avant, ouvrir un résultat la faisait perdre */
 let lastQ = "";
 function searchSheet() {
-  const root = el("div", "sh-pad gsearch");
-  root.append(el("div", "kick", T("Atlas")), el("h2", "sh-h", T("Rechercher")));
+  const root = el("div", "sh-pad gsearch"), stick = el("div", "stick");
+  root.append(el("div", "kick", T("Atlas")), el("h2", "sh-h", T("Rechercher")), stick);
   const inp = el("input", "gs-in"); inp.type = "search"; inp.placeholder = T("Artiste, titre, album, genre, pays…"); inp.enterKeyHint = "search"; inp.autocapitalize = "none"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", T("Rechercher"));
-  root.appendChild(inp);
+  stick.appendChild(inp);
   const fams = el("div", "sc-decs gs-fams"); root.appendChild(fams);
   const count = el("div", "kick gs-count"), res = el("div", "gs-res"), web = el("div", "gs-web"); root.append(count, res, web);
   let country: string | null = null, wtok = 0, wtimer: ReturnType<typeof setTimeout> | undefined;
@@ -379,18 +395,16 @@ function searchSheet() {
   const row = (cls: string, title: string, sub: string, go: () => void, acc?: string, pic?: string | null) => {
     const r = btn("gs-row " + cls, null, go); if (acc) r.style.setProperty("--a", acc);
     if (pic) { const im = el("img", "gs-pic") as HTMLImageElement; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.src = pic; r.appendChild(im); }
-    else r.appendChild(el("i", cls === "sig" ? "gs-dot sig" : "gs-dot"));
+    else r.appendChild(el("i", "gs-dot"));
     const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.appendChild(d); return r;
   };
   const goGenre = (h: SearchHit) => {
     closeSheet(); const sc = h.kind === "scene";
-    travelThen(sc ? "scene" : "world", h.id, {k: sc ? 3 : 3.6}, Promise.resolve(), () => sc ? openScene(h.id) : openWorld(h.id));
+    travelThen(h.id, {k: sc ? 3 : 3.6}, Promise.resolve(), () => sc ? openScene(h.id) : openWorld(h.id));
   };
-  const genreRows = (box: HTMLElement, hits: SearchHit[]) => { const frag = document.createDocumentFragment(); hits.forEach(h => frag.appendChild(row(h.kind === "scene" ? "sig" : "", h.nom, h.sub, () => goGenre(h), h.acc))); box.appendChild(frag); };
-  const goArtist = (a: CatArtist) => {
-    const at = a.at[0], sc = at.kind === "scene"; closeSheet();
-    travelThen(sc ? "scene" : "world", at.id, {k: sc ? 3 : 3.6}, Promise.resolve(), () => sc ? openScene(at.id) : openWorld(at.id, {artist: a.n}));
-  };
+  const genreRows = (box: HTMLElement, hits: SearchHit[]) => { const frag = document.createDocumentFragment(); hits.forEach(h => frag.appendChild(row("", h.nom, h.sub, () => goGenre(h), h.acc))); box.appendChild(frag); };
+  /* toujours la page de l'artiste (avant : un artiste du catalogue envoyait sur le lieu de son genre) */
+  const goArtist = (a: CatArtist) => artistPage(a.n, {dz: a.dz, ja: knownArtist(a.n)?.ja, genres: a.at.map(x => ({id: x.id, nom: x.nom})), retry: openArtist});
   const goPick = async (it: CurItem, scene: string, nom: string) => {
     const al = await resolve(it, -6);
     if (!al) { toast(T("Pas trouvé en écoute pour l'instant.")); return; }
@@ -416,7 +430,7 @@ function searchSheet() {
     if (has && hits.artists.length) { head(res, tk("Artistes"), hits.artists.length); capped(res, hits.artists, 5, a => row("art", a.n, a.at.map(x => x.nom).slice(0, 3).join(" · "), () => goArtist(a))); }
     if (has && hits.albums.length) { head(res, tk("Albums de la Sélection"), hits.albums.length); capped(res, hits.albums, 5, x => row("alb", x.it.t, x.it.a + " · " + x.it.y + " · " + x.nom, () => void goPick(x.it, x.scene, x.nom))); }
     if (has && hits.countries.length) { head(res, tk("Pays"), hits.countries.length); hits.countries.forEach(c => res.appendChild(row("cty", c.name, tn(c.n, "{n} genre", "{n} genres"), () => { country = c.c; draw(); }))); }
-    if (hits.genres.length) { if (has) head(res, tk("Genres"), hits.genres.length); const g = has ? hits.genres : hits.genres; if (has) capped(res, g, 8, h => row(h.kind === "scene" ? "sig" : "", h.nom, h.sub, () => goGenre(h), h.acc)); else genreRows(res, g); }
+    if (hits.genres.length) { if (has) head(res, tk("Genres"), hits.genres.length); const g = has ? hits.genres : hits.genres; if (has) capped(res, g, 8, h => row("", h.nom, h.sub, () => goGenre(h), h.acc)); else genreRows(res, g); }
     if (has && !total) res.appendChild(el("p", "empty sm", T("Rien dans l'Atlas pour l'instant.")));
     if (!has && !hits.genres.length) res.appendChild(el("p", "empty sm", T("Aucun genre trouvé.")));
     drawWeb(q, hits);
@@ -429,13 +443,11 @@ function searchSheet() {
     wtimer = setTimeout(() => {
       find(q).then(d => {
         if (tok !== wtok) return; web.textContent = "";
-        const known = new Set(hits.artists.map(a => ukey(a.n))), k = ukey(q);
-        /* Deezer ajoute des artistes « voisins » : on garde ceux dont le nom correspond (sinon le premier, le plus pertinent) */
-        const named = d.artists.filter(a => nameRank(a.n, k));
-        const arts = (named.length ? named : d.artists.slice(0, 1)).filter(a => !known.has(ukey(a.n))), any = arts.length || d.albums.length || d.tracks.length;
+        const known = new Set(hits.artists.map(a => ukey(a.n)));
+        const arts = namedArtists(d.artists, q).filter(a => !known.has(ukey(a.n))), any = arts.length || d.albums.length || d.tracks.length;
         if (!any) return;
         web.appendChild(el("p", "gs-sec gs-websec", T("Partout · en écoute sur Deezer")));
-        if (arts.length) { head(web, tk("Artistes")); arts.forEach(a => web.appendChild(row("art", a.n, a.fans ? tn(a.fans, "{n} fan", "{n} fans") : T("Artiste"), () => artistSheet(a.n, a.dz), undefined, a.pic))); }
+        if (arts.length) { head(web, tk("Artistes")); arts.forEach(a => web.appendChild(row("art", a.n, a.fans ? tn(a.fans, "{n} fan", "{n} fans") : T("Artiste"), () => artistPage(a.n, {dz: a.dz}), undefined, a.pic))); }
         if (d.albums.length) { head(web, tk("Albums")); d.albums.forEach(al => web.appendChild(row("alb", al.t, al.a, () => albumSheet(al, {ctx: {kind: "search", label: T("Recherche")}}), undefined, al.cover))); }
         if (d.tracks.length) { head(web, tk("Titres")); d.tracks.forEach(x => web.appendChild(row("trk", x.t, x.a + " · " + x.al.t, () => albumSheet({...x.al, why: x.t}, {ctx: {kind: "search", label: T("Recherche")}}), undefined, x.al.cover))); }
       }, () => { if (tok === wtok) { web.textContent = ""; web.appendChild(el("p", "gs-sec", T("Partout · recherche en ligne indisponible (réseau ?)"))); } });
@@ -444,37 +456,20 @@ function searchSheet() {
   inp.addEventListener("input", () => { country = null; lastQ = inp.value; draw(); });
   inp.value = lastQ;
   drawFams(); draw();
-  openSheet(root, {tall: true, closeButton: true, onClose: () => { clearTimeout(wtimer); wtok++; }});
-  setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 350);
+  openSheet(root, {tall: true, find: true, closeButton: true, onClose: () => { clearTimeout(wtimer); wtok++; }});
+  focusField(inp);
 }
-/** un artiste trouvé « partout » : ses albums en écoute (Deezer, par son identifiant : jamais un homonyme) */
-/** la même fiche, d'après le nom seul (Platine) ; « A & B » introuvable → A */
-export function openArtist(n: string) { const a = knownArtist(n), k = ukey(a?.n || n); artistSheet(a?.n || n, artistIndex().find(x => x.k === k)?.dz, a?.ja); }
-function artistSheet(n: string, dz?: number, ja: string | null = null) {
-  const root = el("div", "sh-pad gsartist");
-  root.append(el("div", "kick", T("Artiste")), el("h2", "sh-h", n));
-  const grid = el("div", "wg-albums"); grid.appendChild(el("p", "muted", "…")); root.appendChild(grid);
-  openSheet(root, {half: true, closeButton: true});
-  const a: Artist = {n, ja, c: "", dec: [], tier: 2, m: [], dz, am: null, anyEra: true};
-  artistAlbums(a, -4).then(list => {
-    grid.textContent = "";
-    const albums = list.filter(al => !COMP_T.test(al.t)).slice(0, 12), lead = n.split(/\s*(?:&|,|\bfeat\.?|\band\b|\s[x×]\s)\s*/i)[0];
-    if (!albums.length && !dz && lead && lead !== n) { if (root.isConnected) openArtist(lead); return; }
-    if (!albums.length) { grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); return; }
-    albums.forEach(al => {
-      const card = btn("acard", null); card.appendChild(cover(al));
-      const m = el("div", "am"); m.append(el("b", "", al.t), el("span", "", al.a + (al.year ? " · " + al.year : ""))); card.appendChild(m);
-      card.addEventListener("click", () => albumSheet({...al, why: n}, {ctx: {kind: "search", label: n}}));
-      grid.appendChild(card);
-    });
-  }, () => { grid.textContent = ""; grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); });
+/** la page d'un artiste, d'après son nom (Platine, Shop) ; « A & B » introuvable → A */
+export function openArtist(n: string, o: {dz?: number; shop?: boolean} = {}) {
+  const a = knownArtist(n), k = ukey(a?.n || n), c = artistIndex().find(x => x.k === k && (!o.dz || !x.dz || x.dz === o.dz));
+  artistPage(a?.n || n, {dz: o.dz || c?.dz, ja: a?.ja, shop: o.shop, genres: (c?.at || []).map(x => ({id: x.id, nom: x.nom})), retry: m => openArtist(m, {shop: o.shop})});
 }
 
 /* ---------- une scène : histoire, époques, disques ---------- */
 export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElement | null} = {}) {
   const sc = SC.get(id); if (!sc) return; curScene = sc; stopPreview();
   markExplore({sc: sc.id, c: sc.pays});
-  makeRoom("scene", id, 3);
+  makeRoom(id, 3);
   let dec = o.dec !== undefined ? o.dec : (SET.dec && itemsFor(sc, SET.dec).length ? SET.dec : null);
   const root = el("div", "scene"); root.style.setProperty("--a", sc.acc);
   const hero = el("div", "sc-hero"); const u = photoUrl(sc.photo, 900);
@@ -523,7 +518,7 @@ async function ailleurs() {
   toast(T("Cap sur {0}…", {0: pick.sc.lieu.split(" · ")[0]})); closeSheet();
   const s = makeStream({sc: pick.sc.id, dec: pick.dec, adv: 0});
   const pr = s.next(1);
-  travelThen("scene", pick.sc.id, {k: 3, ms: 1700}, pr, ([al]) => {
+  travelThen(pick.sc.id, {k: 3, ms: 1700}, pr, ([al]) => {
     let banner: HTMLElement | null = null;
     if (al) {
       banner = el("div", "farban"); banner.appendChild(cover(al));

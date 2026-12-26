@@ -91,19 +91,48 @@ export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; 
 let loadTok = 0;
 /** « lecture » touchée pendant que le disque charge : la musique partira dès qu'il est prêt (avant, l'appui était perdu) */
 let wanted = false;
+/* ---------- réseau coupé ----------
+   Rien n'est perdu : le disque reste posé, la position est gardée. Au retour du réseau, la musique repart si c'est lui qui l'a arrêtée ;
+   sinon (ou si l'iPhone refuse), la touche lecture recharge tout. */
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+const CUT = () => T("Plus de réseau. Touche lecture quand il revient.");
+/** la musique a été arrêtée par le réseau à cet instant (0 : non) ; au-delà de RESUME_MS, elle ne repart plus toute seule */
+let cutAt = 0, missed: LoadOpts["at"], reloads = 0, backT: ReturnType<typeof setTimeout> | undefined;
+export const RESUME_MS = 5 * 60000, BACK_MS = 800, RELOAD_MS = 3000;
+/** recharge le disque posé, dont les pistes n'ont pas pu arriver ; play = la musique part dès qu'il est prêt */
+function reload(play: boolean) { const al = P.al; if (!al) return; void load(al, {at: missed}); if (play) { wanted = true; setState("loading", ""); } }
+function backOnline() {
+  if (!P.al || offline()) return;
+  const play = cutAt > 0 && Date.now() - cutAt < RESUME_MS; cutAt = 0;
+  if (!P.tracks.length) { if (P.state !== "loading") reload(play); return; }
+  if (P.state === "paused" && play) { startTrack(P.i, P.pendingSeek); return; }
+  /* en pause depuis avant la coupure : le son préparé est peut-être mort, on le rechargera à la reprise */
+  if (P.state === "paused" && engine.isLoaded(current()) && !needsReload) { P.pendingSeek = engine.t || null; needsReload = true; return; }
+  /* le disque tourne : le son avance-t-il vraiment ? */
+  if (P.state === "playing") { const t = engine.t, i = P.i; backT = setTimeout(() => { if (P.state === "playing" && P.i === i && Math.abs(engine.t - t) < .05) startTrack(i, t); }, 1500); }
+}
+if (typeof window !== "undefined") window.addEventListener("online", () => { clearTimeout(backT); reloads = 0; backT = setTimeout(backOnline, BACK_MS); });
 export const playWanted = () => wanted;
 export async function load(al: Album, opts: LoadOpts = {}) {
-  const tok = ++loadTok; wanted = false; engine.pause(); clearTimeout(startT); turning = false;
+  const tok = ++loadTok; wanted = false; cutAt = 0; missed = opts.at; clearTimeout(backT); engine.pause(); clearTimeout(startT); turning = false;
   P.al = al; P.tracks = []; P.sides = []; P.side = 0; P.i = -1; P.started = false; P.pendingSeek = null;
   if (opts.queue) P.queue = opts.queue.slice(); if (opts.ctx !== undefined) P.ctx = opts.ctx;
   setState("loading", ""); emit("load", al);
-  let tr: Track[] = [];
-  try { tr = await albumTracks(al); } catch (e) { tr = []; }
+  let tr: Track[] = [], down = false;
+  try { tr = await albumTracks(al); } catch (e) { down = true; }
   if (tok !== loadTok) return false;
   P.tracks = tr; P.sides = sidesOf(tr);
   /* radio : un disque muet ne bloque pas la suite (4 d'affilée au plus : au-delà, c'est le réseau) */
-  if (isRadio() && !tr.some(t => t.src) && duds++ < 4 && advance()) return false;
+  if (isRadio() && !(down && offline()) && !tr.some(t => t.src) && duds++ < 4 && advance()) return false;
   duds = 0;
+  if (down) {
+    /* une panne, pas un disque introuvable : on le dit, et on réessaie (3 fois au plus si le téléphone se croit en ligne) */
+    const play = !!opts.autoplay || wanted; if (play) cutAt = Date.now();
+    setState("ready", CUT()); emit("load", al); if (play) emit("error", CUT());
+    if (!offline() && reloads < 3) { reloads++; backT = setTimeout(() => { if (P.al === al && !P.tracks.length && P.state === "ready") backOnline(); }, RELOAD_MS); }
+    return false;
+  }
+  reloads = 0;
   if (!tr.length) { setState("ready", T("Liste des pistes introuvable pour ce disque.")); emit("load", al); return false; }
   if (!tr.some(t => t.src)) { setState("ready", T("Aucun extrait disponible pour ce disque.")); emit("load", al); return false; }
   const at = opts.at;
@@ -131,7 +160,7 @@ export function drop(auto?: boolean) {
 function startTrack(i: number, at: number | null) {
   const tr = P.tracks[i]; if (!tr) return;
   clearTimeout(startT); turning = false;
-  P.i = i; P.side = Math.max(0, sideOfTrack(i)); P.pendingSeek = at || null; confirmSeek = null; needsReload = false;
+  P.i = i; P.side = Math.max(0, sideOfTrack(i)); P.pendingSeek = at || null; confirmSeek = null; needsReload = false; cutAt = 0;
   engine.load(tr, at || 0); watch();
   const p = engine.play(); if (p && p.catch) p.catch((err: {name?: string}) => { if (err && err.name === "NotAllowedError") { setState("paused", T("Touche lecture pour lancer le son.")); } });
   if (!P.started && P.al) { P.started = true; logPlay(P.al, {y: P.al.y0 || P.al.year, c: P.al.cc2 || null, sc: P.al.sc || null, g: P.al.genre || null}); markSeen(P.al); }
@@ -146,14 +175,20 @@ let stallT: ReturnType<typeof setTimeout> | undefined, watchTok = 0, heard = fal
 function watch() { clearTimeout(stallT); heard = false; const tok = ++watchTok; stallT = setTimeout(() => stalled(tok, 1), STALL_MS); }
 function stalled(tok: number, attempt: number) {
   if (tok !== watchTok || heard || P.state !== "playing") return;
-  if (attempt === 1) { const p = engine.retry(); if (p && p.catch) p.catch(() => {}); stallT = setTimeout(() => stalled(tok, 2), STALL_MS); return; }
-  const keep = P.pendingSeek ?? confirmSeek ?? (engine.t > 0 ? engine.t : null);
-  engine.pause(); needsReload = true; P.pendingSeek = keep; confirmSeek = null;
-  const m = T("Le son ne démarre pas (réseau ?). Touche lecture pour réessayer.");
+  if (attempt === 1 && !offline()) { if (P.pendingSeek == null && confirmSeek == null && engine.t > 0) confirmSeek = engine.t; const p = engine.retry(); if (p && p.catch) p.catch(() => {}); stallT = setTimeout(() => stalled(tok, 2), STALL_MS); return; }
+  cutOff();
+}
+const position0 = () => P.pendingSeek ?? confirmSeek ?? (engine.t > 0 ? engine.t : null);
+/** le réseau a arrêté la musique : pause au même endroit, avec la raison */
+function cutOff() {
+  const keep = position0(), m = offline() ? CUT() : T("Le son ne démarre pas (réseau ?). Touche lecture pour réessayer.");
+  clearTimeout(stallT); engine.pause(); needsReload = true; P.pendingSeek = keep; confirmSeek = null; cutAt = Date.now(); badRow = 0;
   setState("paused", m); emit("error", m); save();
 }
 export function toggle() {
   if (!P.al) return;
+  cutAt = 0;
+  if (P.state !== "loading" && !P.tracks.length) { unlock(); reloads = 0; reload(true); return; }     // les pistes n'ont pas pu arriver : on les redemande
   if (P.state === "loading") { wanted = !wanted; if (wanted) unlock(); setState("loading", ""); return; }
   if (P.state === "starting" || P.state === "flip") { clearTimeout(startT); turning = false; setState("ready", ""); return; }
   if (P.state === "playing") { engine.pause(); setState("paused"); save(); return; }
@@ -224,6 +259,8 @@ export function skip(sec: number) { engine.seek(engine.t + sec); }
 export const time = () => (P.pendingSeek != null && !engine.isLoaded(current())) ? {t: P.pendingSeek, d: engine.d} : {t: engine.t, d: engine.d};
 
 /* ---------- événements du moteur ---------- */
+/** pistes muettes d'affilée : à la deuxième, c'est le réseau, pas le disque (sinon il défilait jusqu'au bout, sans un son) */
+let badRow = 0;
 let errTries = 0, lastPos = 0, confirmSeek: number | null = null;
 const events = {
   ended() {
@@ -240,14 +277,25 @@ const events = {
   paused() { if (P.state === "playing") { setState("paused"); save(); } },
   resumed() { if (P.state === "paused" || P.state === "ready") setState("playing"); },
   playing() {
-    errTries = 0; heard = true; clearTimeout(stallT);
+    errTries = 0; badRow = 0; heard = true; clearTimeout(stallT);
     /* iOS ignore parfois un déplacement demandé trop tôt : on vérifie au vrai départ du son */
     if (confirmSeek != null) { if (engine.t < confirmSeek - 1.5) engine.seek(confirmSeek); confirmSeek = null; }
   },
+  /* en pleine lecture, le son n'arrive plus : même garde-fou qu'au départ */
+  waiting() { if (P.state === "playing" && heard) watch(); },
   async error() {
-    if (!P.al) return; const tr = current(); if (!tr) return;
-    if (errTries < 1) { errTries++; const u = await refreshTrack(tr); if (u) { tr.src = u; startTrack(P.i, 0); return; } forgetTracks(P.al); }
-    errTries = 0; emit("error", T("Extrait indisponible")); next();
+    const al = P.al, tr = current(); if (!al || !tr) return;
+    const keep = position0(), hold = () => { needsReload = true; P.pendingSeek = keep; };   // en pause : on rechargera à la reprise, sans relancer le son
+    if (offline()) { errTries = 0; if (P.state === "playing") cutOff(); else hold(); return; }
+    if (errTries < 1) {
+      errTries++; const u = await refreshTrack(tr);
+      if (current() !== tr) { errTries = 0; return; }        // autre disque ou autre piste entre-temps
+      if (u) { tr.src = u; if (P.state === "playing") startTrack(P.i, keep); else hold(); return; }
+      if (!offline()) forgetTracks(al);
+    }
+    errTries = 0; if (P.state !== "playing") { hold(); return; }
+    if (offline() || ++badRow > 1) { cutOff(); return; }
+    emit("error", T("Extrait indisponible")); next();
   },
   time() {
     emit("time", time());
@@ -292,7 +340,7 @@ function media() {
   const k = P.al.id + ":" + tr.i; if (k === metaKey) return; metaKey = k;
   try {
     const art = P.al.cover ? [{src: P.al.cover.replace(/\/\d+x\d+bb\./, "/600x600bb."), sizes: "600x600", type: "image/jpeg"}] : [];
-    ms.metadata = new MediaMetadata({title: tr.t, artist: tr.a || P.al.a, album: P.al.t + " · Face " + (P.sides[P.side] ? P.sides[P.side].l : "A"), artwork: art});
+    ms.metadata = new MediaMetadata({title: tr.t, artist: tr.a || P.al.a, album: P.al.t + " · " + T("Face {0}", {0: P.sides[P.side] ? P.sides[P.side].l : "A"}), artwork: art});
   } catch (e) { /* */ }
 }
 function position() { if (!ms || !ms.setPositionState) return; try { const {t, d} = time(); if (d > 0 && t <= d) ms.setPositionState({duration: d, position: t, playbackRate: 1}); } catch (e) { /* */ } }

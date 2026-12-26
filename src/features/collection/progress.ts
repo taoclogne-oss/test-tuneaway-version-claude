@@ -1,10 +1,10 @@
 /* =====================================================================
    PROGRESSION DU COLLECTIONNEUR : XP, grade, variété musicale, tampons du passeport.
    Tout est calculé à partir de ton activité réelle, sur ton téléphone (rien n'est envoyé) :
-   écoutes sur la platine (journal), fiches ouvertes dans l'Atlas, vols en Avion, vinyles « Je l'ai »,
+   écoutes sur la platine (journal), fiches ouvertes dans l'Atlas, vols en Avion, vinyles « Je l'ai », wishlist,
    bacs créés, disques mis de côté, coups de cœur, avis écrits.
    ===================================================================== */
-import {ld, log, past, albumHash, type Past, explore, owned, crates, side, hearts, reviewCount, type LogEntry, type Explore} from "../../core/store";
+import {ld, log, past, albumHash, type Past, explore, owned, wanted, crates, side, hearts, reviewCount, type LogEntry, type Explore} from "../../core/store";
 import {worldById} from "../../data/mondial";
 import {WORLD_ARTISTS} from "../../data/artistes";
 import {SCENE_ORDER} from "../../data/genres";
@@ -26,12 +26,12 @@ export const tierOf = (i: number) => Math.min(6, Math.floor(i * 7 / GRADES.lengt
 /** ce que rapporte chaque action (affiché tel quel dans l'app) */
 export const XP_RULES: [keyof Activity, number, string][] = [
   ["albums", 10, tk("disque écouté")], ["countries", 25, tk("nouveau pays")], ["decades", 15, tk("nouvelle décennie")], ["genres", 20, tk("nouveau genre")],
-  ["vinyls", 15, tk("vinyle « Je l'ai »")], ["flights", 20, tk("vol en Avion")], ["crates", 10, tk("playlist créée")], ["reviews", 25, tk("avis écrit")],
+  ["vinyls", 15, tk("vinyle « Je l'ai »")], ["wished", 5, tk("vinyle dans ta wishlist")], ["flights", 20, tk("vol en Avion")], ["crates", 10, tk("playlist créée")], ["reviews", 25, tk("avis écrit")],
   ["quiz", 15, tk("défi du jour terminé")],
   ["kept", 3, tk("disque mis de côté")], ["hearts", 3, tk("coup de cœur")]];
 
-export interface Activity { albums: number; countries: number; decades: number; genres: number; families: number; vinyls: number; flights: number; crates: number; reviews: number; kept: number; hearts: number; quiz: number; rareHeard: number; signedHeard: number }
-export interface Sources { log: LogEntry[]; explore: Explore; vinyls: number; crates: number; reviews: number; kept: number; hearts: number; quiz?: number; past?: Past }
+export interface Activity { albums: number; countries: number; decades: number; genres: number; families: number; vinyls: number; wished: number; flights: number; crates: number; reviews: number; kept: number; hearts: number; quiz: number; rareHeard: number; signedHeard: number }
+export interface Sources { log: LogEntry[]; explore: Explore; vinyls: number; wished?: number; crates: number; reviews: number; kept: number; hearts: number; quiz?: number; past?: Past }
 
 const isRare = (id: string) => { const a = WORLD_ARTISTS.get(id); return !!a && a.length <= 3; };
 /** ce que tu as fait, compté sans doublon (pur : testé) */
@@ -48,7 +48,7 @@ export function activity(s: Sources): Activity {
   Object.keys(s.explore.c).forEach(c => countries.add(c));
   Object.keys(s.explore.sc).forEach(id => genres.add(id));
   Object.keys(s.explore.g).forEach(id => { genres.add(id); const w = worldById.get(id); if (w) families.add(w.fam); });
-  return {albums: albums.size + old, countries: countries.size, decades: decades.size, genres: genres.size, families: families.size, vinyls: s.vinyls, flights: s.explore.fl,
+  return {albums: albums.size + old, countries: countries.size, decades: decades.size, genres: genres.size, families: families.size, vinyls: s.vinyls, wished: s.wished || 0, flights: s.explore.fl,
     crates: s.crates, reviews: s.reviews, kept: s.kept, hearts: s.hearts, quiz: s.quiz || 0, rareHeard: rare.size, signedHeard: SCENE_ORDER.filter(id => heardScenes.has(id)).length};
 }
 /** XP totale */
@@ -86,7 +86,7 @@ export function stamps(a: Activity): Stamp[] {
 
 /** tout, d'après tes données actuelles */
 export function myProgress() {
-  const a = activity({log: log(), past: past(), explore: explore(), vinyls: owned().length, crates: crates().length, reviews: reviewCount(), kept: side().length, hearts: hearts().length, quiz: Object.keys(ld<{days?: object}>("quiz", {}).days || {}).length});
+  const a = activity({log: log(), past: past(), explore: explore(), vinyls: owned().length, wished: wanted().length, crates: crates().length, reviews: reviewCount(), kept: side().length, hearts: hearts().length, quiz: Object.keys(ld<{days?: object}>("quiz", {}).days || {}).length});
   const xp = xpOf(a);
   return {a, xp, grade: gradeOf(xp), variety: variety(a), stamps: stamps(a)};
 }

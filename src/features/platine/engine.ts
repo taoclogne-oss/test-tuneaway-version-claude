@@ -14,6 +14,8 @@ export interface EngineEvents {
   paused(): void;
   resumed(): void;
   playing(): void;
+  /** le son attend la suite (réseau coupé ou trop lent) */
+  waiting(): void;
   error(): void;
   time(): void;
 }
@@ -50,6 +52,7 @@ export function createPreviewEngine(): Engine {
   au.addEventListener("pause", () => { if (real() && !au.ended) ev?.paused(); });
   au.addEventListener("play", () => { if (real()) ev?.resumed(); });
   au.addEventListener("playing", () => { if (real()) ev?.playing(); });
+  au.addEventListener("waiting", () => { if (real()) ev?.waiting(); });
   au.addEventListener("error", () => { if (real()) ev?.error(); });
   au.addEventListener("timeupdate", () => ev?.time());
   return {
@@ -58,12 +61,13 @@ export function createPreviewEngine(): Engine {
        le son démarre directement au bon endroit, sans déplacement après coup (qu'iPhone ignore parfois) */
     load(tr, at) { au.src = (tr.src || "") + (at && at > 0 ? "#t=" + at.toFixed(1) : ""); },
     play() { return au.play(); },
-    retry() { au.load(); return au.play(); },
+    /* relancé au même endroit : un simple load() repartirait du début */
+    retry() { const t = au.currentTime; if (t > 0) au.src = au.src.split("#")[0] + "#t=" + t.toFixed(1); else au.load(); return au.play(); },
     pause() { au.pause(); },
     seek(t) { try { au.currentTime = Math.max(0, t); } catch (e) { /* pas encore prêt */ } },
     get t() { return au.currentTime || 0; },
     get d() { return isFinite(au.duration) && au.duration > 0 ? au.duration : 30; },
-    isLoaded(tr) { return real() && !!tr && au.src.split("#")[0] === tr.src; },
+    isLoaded(tr) { return real() && !au.error && !!tr && au.src.split("#")[0] === tr.src; },
     unlock() {
       try { const n = navigator as Navigator & {audioSession?: {type: string}}; if (n.audioSession) n.audioSession.type = "playback"; } catch (e) { /* non géré */ }
       if (unlocked) return; unlocked = true;

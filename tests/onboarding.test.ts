@@ -195,7 +195,7 @@ describe("écran d'accueil (premier lancement)", () => {
     expect(w.querySelector(".vhead + .w-lab + .langs")).not.toBeNull();       // le sélecteur de langue en haut
     expect(w.querySelectorAll(".lang")).toHaveLength(6);
     expect(w.querySelectorAll(".w-list li")).toHaveLength(3);
-    expect(txt(w)).toContain("10 scènes signées");
+    expect(txt(w)).toMatch(/\d{4} genres du monde entier/);
     expect(document.getElementById("tabs")!.inert).toBe(true);               // l'app dessous est hors d'atteinte
     expect(txt(w)).not.toMatch(/Créer un compte|Se connecter/);        // le compte arrive au lot 4
     button(w, "Commencer").click();

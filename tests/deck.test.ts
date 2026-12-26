@@ -320,7 +320,7 @@ describe("textes de la Platine", () => {
     }
   });
 
-  it("platine sans boutons : on touche le disque (lecture, pause) et le levier du bras ; un glissement n'est pas un appui ; 45 tours sous la platine", async () => {
+  it("platine sans boutons : on touche le disque (lecture, pause) et le levier du bras ; un glissement n'est pas un appui ; pas de « 45 tours » sous la platine (demande de Tao)", async () => {
     const {pl, V} = await freshDeck(); await pl.load(FOR_YOU);
     const deck = V.querySelector<HTMLElement>(".rega")!, disc = deck.querySelector<HTMLElement>(".tt-hit.ss")!, lever = deck.querySelector<HTMLElement>(".tt-hit.cu")!, msg = () => document.getElementById("toast")!.textContent;
     expect(deck.querySelectorAll(".tt-hit")).toHaveLength(2);                                      // rien d'autre à toucher : comme la vraie
@@ -332,9 +332,7 @@ describe("textes de la Platine", () => {
     disc.click(); expect(pl.P.state).toBe("playing");
     lever.click(); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("spin")).toBe(true); expect(text(V, ".dk-msg")).toMatch(/petit levier/);
     lever.click(); vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
-    const t45 = [...V.querySelectorAll<HTMLButtonElement>(".dk-foot .tog")].find(b => b.textContent === "45 tours")!;
-    t45.click(); expect(deck.dataset.speed).toBe("45"); expect(t45.classList.contains("on")).toBe(true); expect(msg()).toMatch(/le son ne change pas/);
-    t45.click(); expect(deck.dataset.speed).toBe("33");
+    expect(V.querySelector(".dk-foot")!.textContent).not.toMatch(/45/);
   });
 
   it("choisir une autre platine : redessinée tout de suite, la musique continue, chacune garde sa finition, et la DJ retrouve l'ancien réglage", async () => {

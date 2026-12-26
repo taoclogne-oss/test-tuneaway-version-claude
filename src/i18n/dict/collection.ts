@@ -247,5 +247,6 @@ export const COLLECTION: Dict = {
   "Taille du texte": ["Text size", "Tamaño del texto", "Textgröße", "Dimensione del testo", "文字の大きさ"],
   "Normal": ["Normal", "Normal", "Normal", "Normale", "標準"],
   "Grand": ["Large", "Grande", "Groß", "Grande", "大"],
-  "Très grand": ["Very large", "Muy grande", "Sehr groß", "Molto grande", "特大"]
+  "Très grand": ["Very large", "Muy grande", "Sehr groß", "Molto grande", "特大"],
+  "vinyle dans ta wishlist": ["record in your wishlist", "vinilo en tu lista de deseos", "Platte auf deiner Wunschliste", "vinile nella tua wishlist", "ほしい物リストのレコード"],
 };

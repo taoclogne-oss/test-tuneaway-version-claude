@@ -28,10 +28,30 @@ export async function poster(w: number, h: number, kick: string, title: string) 
 export function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, weight: number, size: number, color: string, o: {font?: string; max?: number} = {}) {
   let z = size; do { c.font = `${weight} ${z}px ${o.font || DISP}`; z -= 2; } while (o.max && z > 20 && c.measureText(s).width > o.max); c.fillStyle = color; c.fillText(s, x, y); return c.measureText(s).width;
 }
+/** texte coupé avec « … » pour tenir dans max, à taille fixe */
+export function clip(c: CanvasRenderingContext2D, s: string, x: number, y: number, weight: number, size: number, color: string, max: number, font = DISP) {
+  c.font = `${weight} ${size}px ${font}`; c.fillStyle = color; let z = s; while (z && c.measureText(z === s ? z : z + "…").width > max) z = z.slice(0, -1).trimEnd(); c.fillText(z === s ? z : z + "…", x, y);
+}
+/** la même pochette, dans une taille que l'app ne demande nulle part ailleurs : la copie gardée par le téléphone pour l'affichage
+ *  ne peut pas être dessinée dans une image (Apple et Deezer l'autorisent, mais seulement si on le demande au chargement) */
+export const drawable = (u?: string | null, z = 480) => !u ? null : /mzstatic\.com\//.test(u) ? u.replace(/\/\d+x\d+bb\./, `/${z}x${z}bb.`) : /dzcdn\.net\//.test(u) ? u.replace(/\/\d+x\d+-/, `/${z}x${z}-`) : /^https:\/\/coverartarchive\.org\//.test(u) ? u : null;
+/** une pochette prête à dessiner ; null si elle n'arrive pas (réseau, refus).
+ *  Téléchargée d'abord, puis affichée depuis le téléphone : Safari refuse parfois d'enregistrer un dessin fait avec une image venue d'un autre site,
+ *  même autorisée, quand elle est passée par le service worker. */
+export async function loadPic(u: string | null, ms = 7000): Promise<HTMLImageElement | null> {
+  if (!u) return null; const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms); let url = "";
+  try {
+    const r = await fetch(u, {mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal: ac.signal}); if (!r.ok) return null;
+    url = URL.createObjectURL(await r.blob()); const im = new Image();
+    await new Promise<void>((ok, ko) => { im.onload = () => ok(); im.onerror = () => ko(new Error("image")); im.src = url; }); return im;
+  } catch (e) { return null; } finally { clearTimeout(t); if (url) setTimeout(() => URL.revokeObjectURL(url), 60000); }
+}
+/** avec des photos : JPEG, dix fois plus léger qu'un PNG (envoi, messageries) */
+export const jpg = (cv: HTMLCanvasElement) => new Promise<Blob | null>(res => cv.toBlob(res, "image/jpeg", .92));
 export const png = (cv: HTMLCanvasElement) => new Promise<Blob | null>(res => cv.toBlob(res, "image/png"));
-/** partage un fichier (feuille de partage du téléphone) ; sinon le télécharge */
+/** partage un fichier. Une image part SEULE : avec un texte à côté, l'iPhone ne montre plus l'image et plusieurs applis n'envoient que le texte (feuille de partage du téléphone) ; sinon le télécharge */
 export async function shareFile(blob: Blob, name: string, type: string, txt: string) {
   const file = new File([blob], name, {type});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: txt}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share(/^image\//.test(type) ? {files: [file]} : {files: [file], text: txt}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }

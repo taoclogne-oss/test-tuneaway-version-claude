@@ -50,7 +50,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     hero.append(im, el("p", "w-tag", T("La musique du monde, lieu par lieu, époque par époque, disque par disque.")));
     w.appendChild(hero);
     const ol = el("ol", "w-list");
-    [T("Un globe : {0} scènes signées et {1} genres du monde entier.", {0: SCENES10.length, 1: WORLD.length}), T("Un bac à feuilleter et une platine : extraits de 30 s."), T("Un shop : les prix vinyle de Discogs, en direct.")]
+    [T("Un globe : {0} genres du monde entier.", {0: SCENES10.length + WORLD.length}), T("Un bac à feuilleter et une platine : extraits de 30 s."), T("Un shop : les prix vinyle de Discogs, en direct.")]
       .forEach((s, k) => { const li = el("li"); li.append(el("i", "", String(k + 1).padStart(2, "0")), el("span", "", nb(s))); ol.appendChild(li); });
     w.appendChild(ol);
     if (accountReady()) foot(btn("big cop", T("Créer un compte"), () => { page = "signup"; draw(); }), btn("big ghost", T("Se connecter"), () => { page = "login"; draw(); }),

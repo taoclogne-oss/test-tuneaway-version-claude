@@ -5,6 +5,7 @@
    · Requêtes REST directes (PostgREST / Storage) : petites, et la base fait respecter les règles (RLS) quoi que l'appli envoie.
    · Aucun pistage : rien n'est envoyé tant qu'on n'ouvre pas « Tout le monde » ou qu'on ne publie pas.
    ===================================================================== */
+import {GRADES} from "../collection/progress";
 import {fetchT} from "../../services/net";
 import {SUPABASE_URL as U, SUPABASE_KEY as K} from "../account/config";
 import {accountReady, accountUser, accessToken} from "../account/account";
@@ -145,6 +146,13 @@ export async function saveMyProfile(x: {pseudo?: string; grade?: string; grade_i
     : await call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF, {method: "POST", body: {id, ...body}, auth: true, prefer: "return=representation"});
   const p = rows && rows[0]; if (!p) throw new PubError(pubWhy("", 500, ""), "", 500);
   mine = {uid: id, p}; return p;
+}
+/** mon grade a monté : mes avis déjà publiés doivent montrer le nouveau. Jamais vers le bas (un téléphone neuf, pas encore resynchronisé, effacerait un vrai grade). */
+export async function syncGrade(by: {grade: string; gi: number; v: number}): Promise<boolean> {
+  if (!myId()) return false; const p = await myProfile(); if (!p) return false;
+  const rank = (g: string | null) => GRADES.findIndex(x => x[0] === g), now = rank(by.grade), old = rank(p.grade);
+  if (now < old || (now === old && by.v <= p.variety)) return false;
+  await saveMyProfile({grade: by.grade, grade_i: by.gi, variety: Math.max(by.v, p.variety)}); return true;
 }
 const dataBlob = (d: string) => { const m = /^data:([^;]+);base64,(.*)$/.exec(d); if (!m) throw new PubError(T("Cette image n'a pas pu être lue"), "img"); const b = atob(m[2]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type: m[1]}); };
 /** envoie ma photo (petite image JPEG carrée) ; null = la retirer */

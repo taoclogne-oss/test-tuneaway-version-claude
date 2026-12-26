@@ -7,7 +7,7 @@ import {sceneById} from "../discovery/discover";
 import {COUNTRIES} from "../../data/countries";
 import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT, COP, MONO, type LL} from "../../shared/poster";
 import {t as T, tn, nb, countryName} from "../../i18n/i18n";
-import {portrait, posterPick, questionById, type Answer} from "./tastes";
+import {portrait, ofYear, posterPick, questionById, type Answer} from "./tastes";
 import {answerPic, answerText} from "./ui-tastes";
 import {hear, hush} from "./sound";
 
@@ -16,14 +16,14 @@ const label = (a: Answer) => T(questionById(a.q)!.s);
 const why = (a: Answer) => el("p", "tq-quote", "« " + a.why + " »");
 let layer: HTMLElement | null = null;
 
-export function openPortrait() {
+export function openPortrait(year: number) {
   if (layer) return;
-  const R = portrait(), w = el("section", "recap"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T("Mes goûts"));
+  const R = portrait(ofYear(year)), w = el("section", "recap"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T("Mes goûts"));
   (document.getElementById("app") || document.body).appendChild(w); layer = w;
   const under = [...document.querySelectorAll<HTMLElement>(".tq")]; under.forEach(n => { n.inert = true; });
   type Page = {kick: string; h: string; draw: (b: HTMLElement) => void; snd?: Answer};
   const row = (a: Answer, sub?: string) => { const r = el("div", "tq-row"), d = el("div"); d.append(el("span", "kick", label(a)), el("b", "", answerText(a))); const s = sub ?? a.a; if (s) d.appendChild(el("span", "", s)); if (a.why) d.appendChild(el("span", "tq-why", "« " + a.why + " »")); if (a.k !== "genre") r.appendChild(answerPic(a, "sm")); r.appendChild(d); return r; };
-  const P: Page[] = [{kick: T("Ce que j'aime vraiment"), h: SET.name || T("Mes goûts"), snd: R.songs[0], draw: b => {
+  const P: Page[] = [{kick: T("Ce que j'aime vraiment") + " · " + year, h: SET.name || T("Mes goûts"), snd: R.songs[0], draw: b => {
     const pics = [...R.songs, ...R.artists].filter(a => a.cover).slice(0, 9); if (pics.length >= 3) { const g = el("div", "rc-mosaic"); pics.slice(0, pics.length - pics.length % 3).forEach(a => g.appendChild(answerPic({...a, k: "song"}))); b.appendChild(g); }
     /* la richesse : comptée dans tes réponses, jamais dans tes écoutes */
     const names = new Set([...R.songs.map(a => ukey(a.a)), ...R.artists.map(a => ukey(a.t))].filter(Boolean)), g = new Set(R.genres.map(a => a.g)), lands = new Set(R.genres.map(a => sceneById(a.g)?.pays).filter(Boolean)), d = el("div", "pbig tq-rich");
@@ -44,7 +44,7 @@ export function openPortrait() {
   P.push({kick: T("À partager"), h: T("Mes goûts en une image"), draw: b => {
     const im = new Image(); im.className = "rc-img"; im.alt = T("Mes goûts en une image"); let blob: Blob | null = null, url = "";
     const go = btn("big cop", null, async ev => { ev.stopPropagation(); if (blob) await shareFile(blob, "tuneaway-mes-gouts.png", "image/png", T("Mes goûts sur Tuneaway")); }); go.innerHTML = ICON.share + "<span></span>"; go.querySelector("span")!.textContent = T("Partager l'image"); go.disabled = true; b.append(im, go);
-    void tastesPNG(posterPick(R)).then(x => { blob = x; if (!x) return; url = URL.createObjectURL(x); im.src = url; im.onload = () => URL.revokeObjectURL(url); go.disabled = false; });
+    void tastesPNG(posterPick(R), year).then(x => { blob = x; if (!x) return; url = URL.createObjectURL(x); im.src = url; im.onload = () => URL.revokeObjectURL(url); go.disabled = false; });
   }});
 
   let i = 0; const top = el("header", "rc-top"), segs = el("div", "qz-bar"), body = el("div", "rc-body"); P.forEach(() => segs.appendChild(el("i")));
@@ -62,8 +62,8 @@ export function openPortrait() {
 }
 
 /** l'affiche : tes réponses, en toutes lettres */
-async function tastesPNG(L: Answer[]) {
-  const W = 1080, H = 1920, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Mes goûts")), step = Math.min(215, 1500 / Math.max(1, L.length));
+async function tastesPNG(L: Answer[], year: number) {
+  const W = 1080, H = 1920, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Mes goûts") + " " + year), step = Math.min(215, 1500 / Math.max(1, L.length));
   L.forEach((a, k) => { const y = 345 + k * step; if (k) { c.fillStyle = "#26262B"; c.fillRect(80, y - 58, W - 160, 2); } text(c, label(a).toUpperCase(), 80, y, 500, 27, COP, {font: MONO, max: W - 160}); text(c, answerText(a), 77, y + 68, 800, 62, INK, {max: W - 160}); if (a.a) text(c, a.a, 80, y + 112, 600, 34, MUT, {max: W - 160}); });
   text(c, "TUNEAWAY.GITHUB.IO", 80, H - 60, 500, 26, COP, {font: MONO}); return png(cv);
 }
