@@ -95,3 +95,4 @@ Une ligne par changement (le commit porte le même nom), pour pouvoir les repren
 ## 26/12/2026 — demandes de Tao (12 points + genres à égalité)
 - Repris du site d’essai (/next/) : page artiste, recherche et import dans le Shop, « seulement en CD », affiche avec tous les disques, tous les genres à égalité, genres les plus connus visibles de loin. Détail dans phono/CLAUDE.md (« 26/12 »).
 - Test 2 remise au même niveau que le site principal (affiche de la wishlist, une seule question par jour, pannes réseau) ; restent propres à test 2 : sans compte, données et mémoire séparées.
+- 26/12 (soir) : globe vu de loin = top 25 mondial (IFPI + auditeurs Spotify), comme sur le site principal ; voir phono/CLAUDE.md.

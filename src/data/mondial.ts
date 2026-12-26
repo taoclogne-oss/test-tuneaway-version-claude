@@ -44,7 +44,7 @@ gamelan|Gamelan balinais|ID|Ubud|115.26,-8.51|art|—|Métallophones · gongs ·
 kroncong|Kroncong|ID|Surakarta|110.82,-7.57|roots|1900–|Ukulélé · violon · flûte|Gesang;Waldjinah;Hetty Koes Endang|Héritage portugais, devenu ballade javanaise.|violin
 opm|OPM|PH|Manille|120.98,14.6|pop|1970–|Ballades · folk · rock|Freddie Aguilar;APO Hiking Society;Eraserheads|L'Original Pilipino Music, contre la radio américaine.|concert
 malaypop|Pop malaise|MY|Kuala Lumpur|101.69,3.14|pop|1950–|Orchestre · voix · cinéma|P. Ramlee;Siti Nurhaliza;Sudirman|Du cinéma de P. Ramlee aux grandes voix.|stage
-bollywood|Inde : films & ragas|IN|Mumbai|72.88,19.08|pop|1950–|Cordes · tabla · voix playback|R.D. Burman;Lata Mangeshkar;Asha Bhosle|Les bandes originales du cinéma hindi.|crowd
+bollywood|Bollywood|IN|Mumbai|72.88,19.08|pop|1950–|Cordes · tabla · voix playback|R.D. Burman;Lata Mangeshkar;Asha Bhosle|Les bandes originales du cinéma hindi.|crowd
 hindustani|Musique hindoustanie|IN|Varanasi|83.0,25.32|art|—|Sitar · tabla · raga · tanpura|Ravi Shankar;Ali Akbar Khan;Zakir Hussain|La tradition savante du nord de l'Inde.|framedrum
 carnatic|Musique carnatique|IN|Chennai|80.27,13.08|art|—|Veena · mridangam · violon|M.S. Subbulakshmi;L. Subramaniam;U. Srinivas|La tradition savante du sud de l'Inde.|violin
 bhangra|Bhangra|IN|Amritsar|74.87,31.63|pop|1950–|Dhol · tumbi · danse|Gurdas Maan;Daler Mehndi;Malkit Singh|Danse des moissons du Pendjab, devenue tube mondial.|drums

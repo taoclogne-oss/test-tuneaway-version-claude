@@ -53,6 +53,15 @@ describe("logo", () => {
     l.setLogo("bleu-uni"); history.replaceState(null, "", "/index.html"); expect(l.logoLink()).toBe(location.origin + "/?logo=bleu-uni"); history.replaceState(null, "", "/");
   });
 
+  it("version d'essai (/next/) : orange au départ même si une couleur est choisie sur le site principal ; chaque version garde son choix", async () => {
+    let l = await fresh({logo: "violet-uni", accent: "violet"}); const a = await import("../src/app/accent");
+    expect(l.currentLogo()).toBe("violet-uni"); expect(a.currentAccent()).toBe("violet");
+    history.replaceState(null, "", "/next/"); expect(l.currentLogo()).toBe(LOGO_DEFAULT); expect(a.currentAccent()).toBe("orange");
+    l.setLogo("vert-uni"); a.setAccent("bleu"); expect(l.currentLogo()).toBe("vert-uni"); expect(a.currentAccent()).toBe("bleu");
+    history.replaceState(null, "", "/"); expect(l.currentLogo()).toBe("violet-uni"); expect(a.currentAccent()).toBe("violet");
+    l = await fresh(); expect(l.currentLogo()).toBe(LOGO_DEFAULT);
+  });
+
   it("changer l'icône d'un iPhone : l'ancienne n'est supprimée qu'à la toute fin ; export ou compte selon le cas", async () => {
     await fresh(); document.body.innerHTML = '<div id="scrim"></div><div id="sheet"><div id="sheetin"></div></div><div id="toast"></div>';
     const p = await import("../src/features/collection/logo-picker"), save = vi.fn(), steps = () => [...document.querySelectorAll("#sheetin li p")].map(x => x.textContent!);

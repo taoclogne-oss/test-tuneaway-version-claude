@@ -1,12 +1,12 @@
-/* LOGO CHOISI PAR CHACUN : SET.logo (dans « ph17:set ») = « couleur-style », voir design/logo-art.ts. Officiel = orange nuancé.
+/* LOGO CHOISI PAR CHACUN : SET.logo (SET.logoNext sur /next/ ; dans « ph17:set ») = « couleur-style », voir design/logo-art.ts. Officiel = orange nuancé.
    Dans l'app, il change tout de suite. Sur l'écran d'accueil, le téléphone prend l'icône au moment de l'installation : les liens de la page suivent le choix.
    Sur iPhone, l'app installée a sa propre mémoire : elle connaît sa couleur par « ?logo= » (start_url de sa fiche, public/logos/). */
-import {SET, saveSet} from "./store";
+import {SET, saveSet, lookKey} from "./store";
 import {LOGO_DEFAULT, LOGO_IDS, logoSvg} from "../design/logo-art";
 
 const known = (s: unknown): s is string => typeof s === "string" && LOGO_IDS.includes(s);
 export function currentLogo(search = typeof location === "undefined" ? "" : location.search): string {
-  if (known(SET.logo)) return SET.logo;
+  const own = SET[lookKey("logo")]; if (known(own)) return own;
   const q = new URLSearchParams(search).get("logo"); return known(q) ? q : LOGO_DEFAULT;
 }
 export const logoUrl = (id: string) => "data:image/svg+xml," + encodeURIComponent(logoSvg(id, {round: true}));
@@ -30,8 +30,8 @@ export function applyLogo(doc: Document = document) {
 /** lien « ?logo=… » ouvert dans le navigateur : la couleur demandée devient le choix, puis l'adresse redevient normale (dans l'app installée, l'adresse reste) */
 export function adoptLogo(installed: boolean) {
   const u = new URL(location.href), q = u.searchParams.get("logo"); if (installed || q === null) return;
-  if (known(q)) { SET.logo = q; saveSet(); }
+  if (known(q)) { SET[lookKey("logo")] = q; saveSet(); }
   u.searchParams.delete("logo"); try { history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) { /* */ }
 }
 export const logoLink = () => location.origin + location.pathname.replace(/index\.html$/, "") + "?logo=" + currentLogo();
-export function setLogo(id: string) { if (!known(id)) return; SET.logo = id; saveSet(); applyLogo(); }
+export function setLogo(id: string) { if (!known(id)) return; SET[lookKey("logo")] = id; saveSet(); applyLogo(); }

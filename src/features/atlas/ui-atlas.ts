@@ -13,7 +13,7 @@ import {WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
-import {VEDETTES, SCENE_FAM} from "../../data/vedettes";
+import {VEDETTES, VEDETTE_ERA, SCENE_FAM} from "../../data/vedettes";
 import {nameRank, namedArtists, type DzFound} from "../artist/find";
 import {artistPage} from "../artist/ui-artist";
 import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
@@ -173,7 +173,7 @@ const BIG = new Set(VEDETTES), famOf = (id: string) => worldById.get(id)?.fam ||
 export function globeLists(): {big: Scene[]; small: WorldGenre[]} {
   const big = VEDETTES.map(id => {
     const s = SC.get(id), g = worldById.get(id); if (s) return s; if (!g) return null;
-    return Object.defineProperties({id, pays: g.pays, ll: g.ll, annees: g.annees, acc: g.acc, items: [], decs: []}, {nom: {get: () => g.nom, enumerable: true}, lieu: {get: () => g.ville, enumerable: true}}) as unknown as Scene;
+    return Object.defineProperties({id, pays: g.pays, ll: g.ll, annees: VEDETTE_ERA[id] || g.annees, acc: g.acc, items: [], decs: []}, {nom: {get: () => g.nom, enumerable: true}, lieu: {get: () => g.ville, enumerable: true}}) as unknown as Scene;
   }).filter((x): x is Scene => !!x);
   const small = SCENES10.filter(s => !BIG.has(s.id)).map(s => { const y = /\d{4}/.exec(s.annees);
     return Object.defineProperties({id: s.id, pays: s.pays, ll: s.ll, fam: SCENE_FAM[s.id], annees: s.annees.replace(/\s/g, ""), acc: (familyOf(SCENE_FAM[s.id]) || ["", "", s.acc])[2], debut: y ? +y[0] : null}, {nom: {get: () => s.nom, enumerable: true}, ville: {get: () => s.lieu.split(" · ")[0], enumerable: true}}) as unknown as WorldGenre; });

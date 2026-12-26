@@ -24,7 +24,7 @@ gamelan|Balinese gamelan|Ubud|Metallophones · gongs · cycles|Metal percussion 
 kroncong|Kroncong|Surakarta|Ukulele · violin · flute|A Portuguese legacy turned Javanese ballad.
 opm|OPM|Manila|Ballads · folk · rock|Original Pilipino Music, against American radio.
 malaypop|Malay pop|Kuala Lumpur|Orchestra · voice · cinema|From P. Ramlee's films to the great voices.
-bollywood|India: films & ragas|Mumbai|Strings · tabla · playback singing|Soundtracks of Hindi cinema.
+bollywood|Bollywood|Mumbai|Strings · tabla · playback singing|Soundtracks of Hindi cinema.
 hindustani|Hindustani classical music|Varanasi|Sitar · tabla · raga · tanpura|The classical tradition of northern India.
 carnatic|Carnatic music|Chennai|Veena · mridangam · violin|The classical tradition of southern India.
 bhangra|Bhangra|Amritsar|Dhol · tumbi · dance|Punjab's harvest dance, turned global hit.

@@ -24,7 +24,7 @@ gamelan|Balinesisches Gamelan|Ubud|Metallofone · Gongs · Zyklen|Metallische Sc
 kroncong|Kroncong|Surakarta|Ukulele · Geige · Flöte|Portugiesisches Erbe, zur javanischen Ballade geworden.
 opm|OPM|Manila|Balladen · Folk · Rock|Original Pilipino Music, gegen das amerikanische Radio.
 malaypop|Malaiischer Pop|Kuala Lumpur|Orchester · Stimme · Kino|Von den Filmen P. Ramlees zu den großen Stimmen.
-bollywood|Indien: Filme & Ragas|Mumbai|Streicher · Tabla · Playback-Gesang|Die Soundtracks des Hindi-Kinos.
+bollywood|Bollywood|Mumbai|Streicher · Tabla · Playback-Gesang|Die Soundtracks des Hindi-Kinos.
 hindustani|Hindustanische Musik|Varanasi|Sitar · Tabla · Raga · Tanpura|Die klassische Tradition Nordindiens.
 carnatic|Karnatische Musik|Chennai|Veena · Mridangam · Geige|Die klassische Tradition Südindiens.
 bhangra|Bhangra|Amritsar|Dhol · Tumbi · Tanz|Der Erntetanz des Punjab, zum Welthit geworden.
